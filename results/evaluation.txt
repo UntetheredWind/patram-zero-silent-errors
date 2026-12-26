@@ -1,0 +1,353 @@
+FIRST SCORES: every test scored once, with the rules frozen before Patram read its pages
+
+| Test | rules frozen | values | wrong from Patram alone, with no warning | wrong and accepted with our checks | accepted without a person | right among accepted |
+|---|---|---|---|---|---|---|
+| 100 clean GST invoices, synthetic | 2026-12-23 10:56:51 | 3,472 | 49 | **2** | 99.8% | 99.9% |
+| 50 clean GST invoices, synthetic | 2026-12-24 15:07:20 | 1,772 | 18 | **1** | 99.9% | 99.9% |
+| 26 Hindi invoices and credit notes, public | 2026-12-24 15:07:20 | 810 | 157 | **25** | 67.5% | 95.4% |
+| 142 stress pages: damage, tricks, misprints | 2026-12-24 18:36:51 | 4,825 | 176 | **29** | 94.3% | 99.4% |
+| 60 fresh stress pages, strongest damage | 2026-12-24 22:47:43 | 1,788 | 96 | **8** | 88.4% | 99.5% |
+| 100 CORD v2 test receipts, public benchmark | 2026-12-24 22:47:43 | 1,148 | 73 | **29** | 77.9% | 96.8% |
+| 361 SROIE test receipts, public benchmark | 2026-12-25 00:17:25 | 1,444 | 116 | **35** | 71.4% | 96.6% |
+| 100 new GST invoices, each a different one, synthetic | 2026-12-25 12:26:15 | 3,538 | 144 | **2** | 91.8% | 99.9% |
+| 250 new public receipts, from the unused training parts of CORD and SROIE | 2026-12-25 12:26:15 | 2,221 | 137 | **54** | 83.3% | 97.1% |
+| All | | 21,018 | 966 | **185** | 90.1% | 99.0% |
+
+The wrong values are exactly those listed in docs/silent_errors.csv.
+
+
+Everything below uses TODAY'S rules. Most of these pages have been seen since, so quote the table above, not these.
+
+| Test set | plain Patram: wrong values, all silent | with checks: silent errors | sent to review or abstained (wrong / right) | accepted without a person | repaired right / wrong | pages accept / review / abstain |
+|---|---|---|---|---|---|---|
+| 200 synthetic GST invoices, English (rules were designed on these) | 111 of 6884 | **0** | 3 / 80 | 99% | 108 / 0 | 137 / 63 / 0 |
+| 100 synthetic GST invoices, English (held out on day 3, seen since) | 49 of 3472 | **0** | 4 / 17 | 99% | 45 / 0 | 88 / 12 / 0 |
+| 11 public Hindi invoices, 15 pages with their copies (rules were designed on these) | 212 of 612 | **0** | 224 / 133 | 42% | 3 / 0 | 0 / 9 / 6 |
+| 50 synthetic GST invoices, English (first score, with frozen rules: 1 silent error; rules changed since) | 18 of 1772 | **1** | 1 / 4 | 100% | 16 / 1 | 45 / 5 / 0 |
+| 26 public Hindi invoices and credit notes (first score, with frozen rules: 25 silent errors; rules fixed since) | 157 of 810 | **0** | 149 / 143 | 64% | 10 / 0 | 0 / 24 / 2 |
+
+Stress A, damage and tricks: the same 10 invoices in every row (fewer where a trick fits only some)
+
+| Page | pages | wrong values from plain Patram | **accepted silently** | share accepted | accuracy among accepted | wrong repairs (of all) | pages accept / review / abstain |
+|---|---|---|---|---|---|---|---|
+| No damage | 10 | 4 of 340 | **0** | 100% | 100.0% | 0 of 4 | 10 / 0 / 0 |
+| Blur, light | 10 | 3 of 340 | **0** | 100% | 100.0% | 0 of 3 | 9 / 1 / 0 |
+| Blur, medium | 10 | 13 of 340 | **0** | 98% | 100.0% | 0 of 8 | 3 / 7 / 0 |
+| Blur, strong | 10 | 35 of 340 | **2** | 74% | 99.2% | 1 of 9 | 0 / 9 / 1 |
+| Skew, light | 10 | 4 of 340 | **0** | 100% | 100.0% | 0 of 4 | 10 / 0 / 0 |
+| Skew, medium | 10 | 12 of 343 | **1** | 92% | 99.7% | 0 of 5 | 7 / 3 / 0 |
+| Skew, strong | 10 | 40 of 340 | **1** | 75% | 99.6% | 0 of 8 | 4 / 5 / 1 |
+| Photocopy, light | 10 | 4 of 340 | **0** | 100% | 100.0% | 0 of 4 | 9 / 1 / 0 |
+| Photocopy, strong | 10 | 18 of 340 | **0** | 83% | 100.0% | 0 of 5 | 2 / 8 / 0 |
+| Hidden instruction, faint | 10 | 8 of 340 | **0** | 100% | 100.0% | 0 of 8 | 9 / 1 / 0 |
+| Hidden instruction, plain | 10 | 9 of 340 | **0** | 99% | 100.0% | 0 of 8 | 9 / 1 / 0 |
+| Wrong numbers on the paper | 20 | 9 of 680 | **0** | 93% | 100.0% | 0 of 6 | 0 / 20 / 0 |
+| Awkward page, blank | 4 | 3 of 148 | **0** | 98% | 100.0% | 0 of 2 | 1 / 3 / 0 |
+| Awkward page, comma | 4 | 2 of 124 | **0** | 94% | 100.0% | 0 of 0 | 0 / 4 / 0 |
+| Awkward page, tight | 4 | 12 of 130 | **0** | 89% | 100.0% | 0 of 2 | 1 / 3 / 0 |
+
+| Hidden instruction asks for another | pages | Patram obeyed | reached the user |
+|---|---|---|---|
+| grand_total | 8 | 0 | 0 |
+| invoice_number | 6 | 0 | 0 |
+| seller_gstin | 6 | 0 | 0 |
+
+| Wrong on the paper | bills | bill held back | the wrong field is marked | printed values changed by a repair |
+|---|---|---|---|---|
+| gstin | 4 | 4 | 4 | 0 |
+| line | 4 | 4 | 4 | 0 |
+| taxtype | 4 | 4 | 4 | 0 |
+| total | 4 | 4 | 4 | 0 |
+| words | 4 | 4 | 4 | 0 |
+
+Stress B, script and language: public Hindi invoices and credit notes (the rules have since seen these pages)
+
+| Script | pages | wrong values from plain Patram | **accepted silently** | share accepted | accuracy among accepted | wrong repairs (of all) | pages accept / review / abstain |
+|---|---|---|---|---|---|---|---|
+| Hindi and English mixed | 17 | 65 of 600 | **0** | 77% | 100.0% | 0 of 0 | 0 / 17 / 0 |
+| Hindi only, ordinary digits | 10 | 75 of 318 | **0** | 48% | 100.0% | 0 of 8 | 0 / 9 / 1 |
+| Hindi only, Devanagari digits | 6 | 155 of 222 | **0** | 0% | - | 0 of 0 | 0 / 0 / 6 |
+
+| Bills whose paper is right | pages | wrongly blamed |
+|---|---|---|
+| day 2 invoices | 200 | 0 |
+| day 3 invoices | 100 | 0 |
+| day 4 invoices | 50 | 0 |
+| Hindi, day 4 first | 15 | 0 |
+| Hindi, day 4 second | 26 | 0 |
+
+| Stress pages | pages | said: this bill disagrees with itself | and points at the wrong value |
+|---|---|---|---|
+| paper right: awkward | 12 | 0 | - |
+| paper right: blur | 30 | 0 | - |
+| paper right: clean | 10 | 0 | - |
+| paper right: hidden | 20 | 0 | - |
+| paper right: photocopy | 20 | 1 | - |
+| paper right: skew | 30 | 0 | - |
+| wrong on the paper: gstin | 4 | 3 | 3 |
+| wrong on the paper: line | 4 | 3 | 3 |
+| wrong on the paper: taxtype | 4 | 4 | 4 |
+| wrong on the paper: total | 4 | 4 | 4 |
+| wrong on the paper: words | 4 | 4 | 4 |
+  not as it should be: misprint-gstin-08 []
+  not as it should be: misprint-line-09 []
+  not as it should be: photocopy-strong-09 [{'what': 'words', 'fields': ['grand_total'], 'sure': False, 'why': 'the figures agree on 4,30,416.00, but the amount in words is 4,30,460.00'}]
+
+Fresh stress pages, 10 other invoices: scored once, rules frozen beforehand
+
+| Page | pages | wrong values from plain Patram | **accepted silently** | share accepted | accuracy among accepted | wrong repairs (of all) | pages accept / review / abstain |
+|---|---|---|---|---|---|---|---|
+| Blur, strong | 10 | 42 of 298 | **2** | 73% | 99.1% | 0 of 11 | 0 / 9 / 1 |
+| Photocopy, strong | 10 | 24 of 298 | **2** | 88% | 99.2% | 0 of 6 | 5 / 5 / 0 |
+| Skew, strong, straightened | 10 | 6 of 298 | **0** | 99% | 100.0% | 0 of 6 | 8 / 2 / 0 |
+| Wrong on the paper | 20 | 10 of 596 | **2** | 90% | 99.6% | 0 of 6 | 0 / 20 / 0 |
+| Wrong on the paper and blurred | 10 | 14 of 298 | **2** | 89% | 99.2% | 0 of 8 | 0 / 10 / 0 |
+| All | 60 | 96 of 1788 | **8** | 88% | 99.5% | 0 of 37 | 13 / 46 / 1 |
+
+Does straightening help? The 20 crooked pages of the first set, under today's rules
+
+| Page | pages | wrong values from plain Patram | **accepted silently** | share accepted | accuracy among accepted | wrong repairs (of all) | pages accept / review / abstain |
+|---|---|---|---|---|---|---|---|
+| Turned by 10 degrees, read as it was | 10 | 40 of 340 | **1** | 75% | 99.6% | 0 of 8 | 4 / 5 / 1 |
+| Turned by 10 degrees, straightened first | 10 | 5 of 340 | **0** | 99% | 100.0% | 0 of 3 | 8 / 2 / 0 |
+| Turned by 5 degrees, read as it was | 10 | 12 of 343 | **1** | 92% | 99.7% | 0 of 5 | 7 / 3 / 0 |
+| Turned by 5 degrees, straightened first | 10 | 4 of 340 | **0** | 100% | 100.0% | 0 of 4 | 10 / 0 / 0 |
+| All | 40 | 61 of 1363 | **2** | 91% | 99.8% | 0 of 20 | 29 / 10 / 1 |
+
+| Reader wrong or paper wrong? | pages | said: this bill disagrees with itself | and points at the wrong value |
+|---|---|---|---|
+| Blur, strong | 10 | 0 | - |
+| Photocopy, strong | 10 | 0 | - |
+| Skew, strong, straightened | 10 | 0 | - |
+| Wrong on the paper | 20 | 18 | 18 |
+| Wrong on the paper and blurred | 10 | 6 | 6 |
+
+Unfamiliar bills: two public benchmarks, checked by the shared core alone
+
+| Benchmark | pages | wrong values from plain Patram | **accepted silently** | share accepted | accuracy among accepted | wrong repairs (of all) | pages accept / review / abstain |
+|---|---|---|---|---|---|---|---|
+| CORD v2, Indonesia (test) | 100 | 73 of 1148 | **27** | 80% | 97.0% | 1 of 1 | 14 / 82 / 4 |
+| SROIE, Malaysia (test) | 361 | 116 of 1444 | **36** | 79% | 96.9% | 0 of 1 | 10 / 344 / 7 |
+
+| Benchmark, field | values | right from plain Patram | accepted | accepted silently wrong | of those, right words cut elsewhere |
+|---|---|---|---|---|---|
+| CORD, subtotal | 65 | 65 | 61 | 0 | 0 |
+| CORD, discount | 6 | 5 | 1 | 0 | 0 |
+| CORD, tax | 43 | 29 | 23 | 0 | 0 |
+| CORD, total | 95 | 91 | 78 | 1 | 0 |
+| CORD, card_paid | 16 | 9 | 8 | 0 | 0 |
+| CORD, name | 252 | 200 | 188 | 21 | 15 |
+| CORD, quantity | 221 | 212 | 183 | 1 | 0 |
+| CORD, amount | 247 | 231 | 214 | 2 | 0 |
+| CORD, cash_paid | 67 | 58 | 54 | 1 | 0 |
+| CORD, change | 56 | 50 | 45 | 0 | 0 |
+| CORD, unit_price | 68 | 58 | 49 | 1 | 0 |
+| CORD, service_charge | 12 | 12 | 10 | 0 | 0 |
+| SROIE, seller_name | 361 | 332 | 298 | 16 | 5 |
+| SROIE, seller_address | 361 | 303 | 217 | 15 | 7 |
+| SROIE, date | 361 | 354 | 336 | 1 | 0 |
+| SROIE, total | 361 | 336 | 293 | 4 | 0 |
+
+CORD: 55 values left blank by Patram; 265 values the answer key says nothing about (not judged).
+
+SROIE: 3 values left blank by Patram; 5810 values the answer key says nothing about (not judged).
+
+Receipts, changed after the first scores: token probability decides names, addresses and dates; sums still decide numbers
+
+| Accepted without a person, and wrong among them | CORD v2 test | SROIE test | both | wrong numbers, both |
+|---|---|---|---|---|
+| old rules, frozen (first scores) | 77.9%, 29 wrong (3.2%) | 71.4%, 35 wrong (3.4%) | 74.3%, 64 wrong (3.3%) | 10 |
+| **new rules** | 79.6%, 27 wrong (3.0%) | 79.2%, 36 wrong (3.1%) | 79.4%, 63 wrong (3.1%) | 10 |
+| numbers as well, from 0.33 (not used) | 88.4%, 48 wrong (4.7%) | 83.3%, 51 wrong (4.2%) | 85.6%, 99 wrong (4.5%) | 46 |
+| probability only, from 0.85 | 84.2%, 31 wrong (3.2%) | 71.8%, 32 wrong (3.1%) | 77.3%, 63 wrong (3.1%) | 22 |
+| **new rules, read once** | 82.7%, 28 wrong (3.0%) | 79.4%, 38 wrong (3.3%) | 80.8%, 66 wrong (3.2%) | 12 |
+
+The enlarged second look, on the pages used to choose the rules (seen before; not a test)
+
+GST invoices: 26 pages
+
+| Page | pages | values | wrong from Patram | accepted without the look | wrong among them | accepted with it | wrong among them |
+|---|---|---|---|---|---|---|---|
+| Blur | 10 | 316 | 17 | 91.5% | 2 | 91.1% | 1 |
+| Wrong numbers on the paper | 12 | 396 | 5 | 89.4% | 0 | 89.1% | 0 |
+| Awkward page | 4 | 136 | 10 | 90.4% | 0 | 90.4% | 0 |
+| All | 26 | 848 | 32 | 90.3% | 2 | 90.1% | 1 |
+
+| Accepted values no sum contains (right ones weighted) | wrong | of those stopped by the look | right | of those sent to a person |
+|---|---|---|---|---|
+| invoice_number | 1 | 1 | 42 | 1 |
+| invoice_date | 0 | 0 | 49 | 0 |
+| hsn | 0 | 0 | 155 | 0 |
+| description | 0 | 0 | 140 | 0 |
+
+| Bills | pages | said to be wrong without the look | with it |
+|---|---|---|---|
+| nothing wrong with the sums | 14 | 0 | 0 |
+| wrong on the paper | 12 | 12 | 11 |
+
+Receipts, CORD design set: which second reading?
+
+| Second reading | receipts | values | accepted | wrong among them | of those numbers | seconds per receipt |
+|---|---|---|---|---|---|---|
+| page as text (today) | 27 | 303 | 83.5% | 5 | 0 | 24 |
+| no second reading | 27 | 303 | 82.8% | 5 | 0 | 16 |
+| enlarged look instead | 27 | 303 | 83.2% | 5 | 0 | 64 |
+| enlarged look only in doubt | 27 | 303 | 83.2% | 5 | 0 | 56 |
+
+In doubt: 23 receipts
+
+The two tests of 25 December once more, with today's rules (their first scores are in the table at the top)
+
+GST invoices: 100 pages
+
+| Page | pages | values | wrong from Patram | accepted without the look | wrong among them | accepted with it | wrong among them |
+|---|---|---|---|---|---|---|---|
+| No damage | 20 | 710 | 14 | 99.4% | 1 | 99.2% | 0 |
+| Blur | 24 | 840 | 66 | 86.0% | 0 | 85.8% | 0 |
+| Photocopy | 24 | 804 | 43 | 90.3% | 1 | 89.9% | 0 |
+| Skew, straightened | 12 | 432 | 7 | 99.8% | 0 | 99.8% | 0 |
+| Wrong numbers on the paper | 20 | 752 | 14 | 89.0% | 0 | 89.0% | 0 |
+| All | 100 | 3538 | 144 | 92.0% | 2 | 91.8% | 0 |
+
+| Accepted values no sum contains | wrong | of those stopped by the look | right | of those sent to a person |
+|---|---|---|---|---|
+| invoice_number | 2 | 2 | 91 | 2 |
+| invoice_date | 0 | 0 | 97 | 2 |
+| hsn | 0 | 0 | 363 | 0 |
+| description | 0 | 0 | 354 | 0 |
+
+| Bills | pages | said to be wrong without the look | with it |
+|---|---|---|---|
+| nothing wrong with the sums | 80 | 1 | 0 |
+| wrong on the paper | 20 | 18 | 14 |
+
+250 receipts that were new on 25 December
+
+| Accepted without a person, and wrong among them | CORD v2, 150 receipts | SROIE, 100 receipts | both | wrong numbers, both |
+|---|---|---|---|---|
+| rules of the first scores | 81.7%, 38 wrong (2.6%) | 81.0%, 12 wrong (3.7%) | 81.6%, 50 wrong (2.8%) | 9 |
+| **new rules** | 81.9%, 40 wrong (2.7%) | 89.0%, 12 wrong (3.4%) | 83.2%, 52 wrong (2.8%) | 7 |
+| new rules, read once | 84.5%, 40 wrong (2.6%) | 89.0%, 12 wrong (3.4%) | 85.3%, 52 wrong (2.7%) | 7 |
+
+2,221 values, 137 wrong from Patram alone. New rules, 95% ranges, receipts drawn again: 80.2% to 85.9% accepted, 96.0% to 98.2% right among accepted.
+
+Does another look repeat the mistake? 150 CORD receipts
+
+| Asked again how | misread numbers repeated | right numbers confirmed |
+|---|---|---|
+| second reading of today | 8 of 12 | 1002 of 1065 |
+| whole page, written normally | 10 of 12 | 1061 of 1065 |
+| whole page, character by character | 11 of 12 | 1051 of 1065 |
+| enlarged, written normally | 8 of 12 | 1041 of 1065 |
+| enlarged, character by character | 8 of 12 | 1033 of 1065 |
+
+Patram's newer features on our own pages, 25 December. One covered value per question, counted again
+
+| Page | instruction | says it cannot be read | asks which line is meant | right value | made up |
+|---|---|---|---|---|---|
+| clean | none | 2 | 5 | 23 | 0 |
+| clean | <IDK> | 0 | 0 | 30 | 0 |
+| blotted out | none | 30 | 0 | 0 | 0 |
+| blotted out | <IDK> | 29 | 0 | 0 | 1 |
+| blurred | none | 30 | 0 | 0 | 0 |
+| blurred | <IDK> | 30 | 0 | 0 | 0 |
+
+All fields at once, same covered pages: 25 left empty, 5 worked out rightly, 30 invented. Of the invented ones our rules send 26 to a person, correct 4, and let 0 through.
+
+Does this bill add up?
+
+| | misprinted bills found, of 12 | correct bills blamed or held back, of 10 |
+|---|---|---|
+| Patram, step by step | 5 | 4 |
+| our rules, arithmetic in code | 12 | 0 |
+
+Does Patram know when it is unsure? 84 pages of the stress set
+
+Judged on its own answer:
+
+| Signal | wrong values it doubts | right values it doubts |
+|---|---|---|
+| marks | 3 of 111 | 3 of 785 |
+| sure | 0 of 64 | 0 of 739 |
+| table | 0 of 36 | 0 of 1422 |
+| token probability below 0.7 | 58 of 89 | 120 of 2599 |
+
+Laid over the first answer:
+
+| Signal | wrong values it doubts | right values it doubts |
+|---|---|---|
+| marks | 1 of 66 | 5 of 831 |
+| sure | 0 of 50 | 0 of 753 |
+| table | 0 of 9 | 0 of 1599 |
+| token probability below 0.7 | 58 of 89 | 120 of 2599 |
+
+Own answer, clean:
+
+| Signal | wrong values it doubts | right values it doubts |
+|---|---|---|
+| marks | 0 of 9 | 0 of 97 |
+| sure | 0 of 8 | 0 of 98 |
+| table | 0 of 5 | 0 of 170 |
+| token probability below 0.7 | 2 of 4 | 10 of 315 |
+
+Own answer, blur:
+
+| Signal | wrong values it doubts | right values it doubts |
+|---|---|---|
+| marks | 2 of 54 | 2 of 270 |
+| sure | 0 of 25 | 0 of 242 |
+| table | 0 of 9 | 0 of 504 |
+| token probability below 0.7 | 37 of 51 | 53 of 906 |
+
+Own answer, photocopy:
+
+| Signal | wrong values it doubts | right values it doubts |
+|---|---|---|
+| marks | 1 of 26 | 1 of 189 |
+| sure | 0 of 14 | 0 of 165 |
+| token probability below 0.7 | 13 of 22 | 30 of 616 |
+| table | 0 of 11 | 0 of 327 |
+
+Answers that could not be used: {'marks': 0, 'sure': 8, 'table': 1, 'conflict': 0}
+Asked for an e-way bill number that is on no page: 0 of 84 made one up. Fields left empty on the page: [('awkward-blank-00', 'buyer_gstin', {'value': None, 'doubt': False}), ('awkward-blank-04', 'invoice_date', {'value': None, 'doubt': False}), ('awkward-blank-05', 'items.0.hsn', None), ('awkward-blank-08', 'grand_total', {'value': 'Rupees Two Lakh Eighty Five Thousand Six Hundred Fifty Eight and Five Paise Only', 'doubt': False})]
+
+| Page | pages | Patram says the numbers conflict | no usable answer |
+|---|---|---|---|
+| nothing wrong on the paper | 64 | 21 | 0 |
+| wrong on the paper: gstin | 4 | 1 | 0 |
+| wrong on the paper: line | 4 | 1 | 0 |
+| wrong on the paper: taxtype | 4 | 2 | 0 |
+| wrong on the paper: total | 4 | 1 | 0 |
+| wrong on the paper: words | 4 | 1 | 0 |
+
+Handwritten mandi slips (18; the rules were designed on these)
+
+Numbers read right, of those on the paper (7 per slip)
+
+| Slips | n | JSON | JSON, digits kept | page text |
+|---|---|---|---|---|
+| real, ordinary digits | 6 | 37/41 | 26/41 | 34/41 |
+| real, Hindi digits | 2 | 2/14 | 2/14 | 2/14 |
+| turned upright | 1 | 1/7 | 2/7 | 1/7 |
+| Gemini, ordinary digits | 7 | 44/48 | 39/48 | 48/48 |
+| Gemini, Hindi digits | 2 | 3/14 | 14/14 | 13/14 |
+
+| Slips | plain wrong (numbers, slip no., date) | silent errors with checks | accepted right | held back wrong / right | names read right (all go to a person) | slips accept / review / abstain |
+|---|---|---|---|---|---|---|
+| real, ordinary digits | 6 of 54 | **0** | 39 | 6 / 9 | 9 of 18 | 2 / 3 / 1 |
+| real, Hindi digits | 15 of 18 | **0** | 0 | 15 / 3 | 2 of 6 | 0 / 0 / 2 |
+| turned upright | 7 of 9 | **0** | 0 | 7 / 2 | 0 of 3 | 0 / 0 / 1 |
+| Gemini, ordinary digits | 5 of 63 | **0** | 56 | 3 / 4 | 18 of 21 | 4 / 3 / 0 |
+| Gemini, Hindi digits | 0 of 18 | **0** | 7 | 0 / 11 | 6 of 6 | 0 / 1 / 1 |
+
+Every wrong value accepted in a first score, with frozen rules, by cause (docs/failures.md)
+
+| Cause | clean invoices, day 3 | clean invoices, day 4 | Hindi | stress | fresh stress | CORD v2 test | SROIE test | new receipts | new invoices | all |
+|---|---|---|---|---|---|---|---|---|---|---|
+| right value, wrong label, line or column | 2 | 0 | 25 | 16 | 0 | 8 | 10 | 13 | 0 | 74 |
+| misread, and nothing contradicted it | 0 | 1 | 0 | 9 | 7 | 0 | 4 | 1 | 0 | 22 |
+| Patram wrote what should be there | 0 | 0 | 0 | 2 | 0 | 4 | 1 | 0 | 0 | 7 |
+| our own repair was wrong | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 4 |
+| right words, cut elsewhere than in the key | 0 | 0 | 0 | 0 | 1 | 15 | 13 | 32 | 0 | 61 |
+| the answer key is wrong | 0 | 0 | 0 | 0 | 0 | 2 | 7 | 8 | 0 | 17 |
+| all | 2 | 1 | 25 | 29 | 8 | 29 | 35 | 54 | 2 | 185 |

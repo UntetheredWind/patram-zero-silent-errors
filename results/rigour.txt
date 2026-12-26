@@ -1,0 +1,38 @@
+HOW SURE ARE THE FIRST SCORES? 95% ranges, documents drawn again with replacement
+
+| Test | documents | accepted without a person | right among accepted | Patram's wrong values stopped |
+|---|---|---|---|---|
+| 100 clean GST invoices, synthetic | 100 | 99.8% (99.4% to 100.0%) | 99.9% (99.8% to 100.0%) | 95.9% (87.0% to 100.0%) |
+| 50 clean GST invoices, synthetic | 50 | 99.9% (99.8% to 100.0%) | 99.9% (99.8% to 100.0%) | 94.4% (81.8% to 100.0%) |
+| 26 Hindi invoices and credit notes, public | 26 | 67.5% (58.9% to 74.5%) | 95.4% (92.2% to 97.9%) | 84.1% (72.7% to 92.8%) |
+| 142 stress pages: damage, tricks, misprints | 10 | 94.3% (92.4% to 95.8%) | 99.4% (99.1% to 99.5%) | 83.5% (76.3% to 88.9%) |
+| 60 fresh stress pages, strongest damage | 10 | 88.4% (84.5% to 91.5%) | 99.5% (99.1% to 99.9%) | 91.7% (85.8% to 97.8%) |
+| 100 CORD v2 test receipts, public benchmark | 100 | 77.9% (71.4% to 83.8%) | 96.8% (94.6% to 98.6%) | 60.3% (43.4% to 79.3%) |
+| 361 SROIE test receipts, public benchmark | 361 | 71.4% (69.0% to 73.9%) | 96.6% (95.4% to 97.6%) | 69.8% (61.9% to 78.0%) |
+| 100 new GST invoices, each a different one, synthetic | 100 | 91.8% (88.5% to 94.5%) | 99.9% (99.8% to 100.0%) | 98.6% (96.3% to 100.0%) |
+| 250 new public receipts, from the unused training parts of CORD and SROIE | 250 | 83.3% (80.3% to 86.1%) | 97.1% (95.9% to 98.1%) | 60.6% (51.9% to 69.5%) |
+| All | 1007 | 90.1% (89.1% to 91.0%) | 99.0% (98.8% to 99.2%) | 80.8% (77.3% to 84.0%) |
+
+WHAT DOES EACH CHECK ADD? One at a time stops objecting; the 100 clean invoices of day 3 are left out, their rules had no accept or review yet
+
+| | GST invoices and credit notes: accepted | wrong among them | Receipts: accepted | wrong among them | 100 new GST invoices, final rules: accepted | wrong among them | 250 new receipts, final rules: accepted | wrong among them |
+|---|---|---|---|---|---|---|---|---|
+| all checks | 91.9% | 63 | 74.3% | 64 | 91.8% | 2 | 83.3% | 54 |
+| without the sums | 95.5% | 181 | 80.2% | 101 | 96.6% | 47 | 87.9% | 91 |
+| without the second reading (it also proves repairs) | 84.4% | 53 | 73.3% | 66 | 79.7% | 2 | 85.8% | 55 |
+| without the GST number and state rules | 93.2% | 161 | no change | no change | 92.3% | 48 | no change | no change |
+| without token probability | 92.1% | 69 | 85.0% | 121 | 92.3% | 5 | 86.0% | 86 |
+| without repairs | 89.8% | 56 | 74.2% | 64 | 88.8% | 0 | no change | no change |
+| without the enlarged look (only the new invoices had one) | no change | no change | no change | no change | 92.0% | 4 | no change | no change |
+| without the check for errors on the paper (it explains, the sums already hold back) | no change | no change | no change | no change | 91.9% | 2 | no change | no change |
+
+Not yet in the rules of that day, so nothing to switch off: day4: in_total, paper_errors, token_probs; day5_stress: in_total, paper_errors, token_probs
+
+DO SIMPLER METHODS DO AS WELL? Same answers
+
+| | GST invoices and credit notes: accepted | wrong among them | Receipts: accepted | wrong among them | 100 new GST invoices, final rules: accepted | wrong among them | 250 new receipts, final rules: accepted | wrong among them |
+|---|---|---|---|---|---|---|---|---|
+| our checks | 91.9% | 63 (0.7%) | 74.3% | 64 (3.3%) | 91.8% | 2 (0.1%) | 83.3% | 54 (2.9%) |
+| Patram alone, everything accepted | 99.9% | 447 (4.9%) | 97.8% | 189 (7.5%) | 100.0% | 144 (4.1%) | 96.9% | 137 (6.4%) |
+| both readings show it | 96.6% | 298 (3.4%) | 93.9% | 158 (6.5%) | 95.8% | 68 (2.0%) | 94.2% | 122 (5.8%) |
+| token probability, best cut-off for our share of wrong values | 74.6% | 51 (0.7%) | 80.6% | 69 (3.3%) | 0.0% | 0 (0.0%) | 82.3% | 53 (2.9%) |

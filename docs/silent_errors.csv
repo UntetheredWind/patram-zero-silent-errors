@@ -1,0 +1,186 @@
+test,page,field,printed,accepted,cause
+"clean invoices, day 3",inv_0037,items.0.hsn,1006,1006280,place
+"clean invoices, day 3",inv_0037,items.1.hsn,0709,0709197,place
+"clean invoices, day 4",inv_0029,buyer_name,Janata Surgicals,Janata Surgeries,misread
+Hindi,hi-0007,invoice_number,CN/2026-27/0015,2026-27/1071,place
+Hindi,hi-0007,invoice_date,2026-04-17,03-04-2026,place
+Hindi,hi-0014,invoice_number,CN/2026-27/0096,INV/2026-27/1543,place
+Hindi,hi-0021,invoice_number,CN/2026-27/0162,2026-27/0821,place
+Hindi,hi-0035,invoice_number,CN/2026-27/0199,INV/2026-27/0095,place
+Hindi,hi-0035,invoice_date,2026-07-24,14-07-2026,place
+Hindi,hi-0049,invoice_number,CN/2026-27/0104,GST/2026-27/2266,place
+Hindi,hi-0049,invoice_date,2026-09-17,23-08-2026,place
+Hindi,hi-0063,invoice_number,CN/2026-27/0212,GST/2026-27/1163,place
+Hindi,hi-0077,invoice_number,CN/2026-27/0261,2026-27/0318,place
+Hindi,hi-0084,invoice_number,CN/2026-27/0350,INV/2026-27/2390,place
+Hindi,hi-0084,invoice_date,2026-06-13,22/05/2026,place
+Hindi,hi-0091,invoice_number,CN/2026-27/0234,INV/2026-27/2292,place
+Hindi,hi-0091,invoice_date,2026-05-07,18/04/2026,place
+Hindi,hi-0098,seller_gstin,07JIMFD9660X6Z9,07MLGPC0254R4ZK,place
+Hindi,hi-0098,items.0.quantity,501,136.32,place
+Hindi,hi-0098,items.0.unit_price,136.32,501,place
+Hindi,hi-0098,items.1.quantity,104,959.32,place
+Hindi,hi-0098,items.1.unit_price,959.32,104,place
+Hindi,hi-0098,items.2.quantity,10,66.85,place
+Hindi,hi-0098,items.2.unit_price,66.85,10,place
+Hindi,hi-0105,invoice_number,CN/2026-27/0183,GST/2026-27/1820,place
+Hindi,hi-0105,invoice_date,2026-07-04,24-06-2026,place
+Hindi,hi-0119,invoice_number,CN/2026-27/0045,2026-27/0424,place
+Hindi,hi-0119,invoice_date,2026-05-30,19/05/2026,place
+stress,awkward-blank-08,grand_total,None,285658.05,expected
+stress,awkward-tight-07,items.0.quantity,6.0,109620.0,place
+stress,awkward-tight-07,items.0.unit_price,18270.0,1,place
+stress,blur-medium-02,items.2.description,"Laptop 14"" i5 16GB/512GB","Laptop 14"" IS 16GB/512GB",misread
+stress,blur-strong-00,invoice_number,TI-003037,T1-003037,misread
+stress,blur-strong-00,items.0.hsn,8539,8530,misread
+stress,blur-strong-01,buyer_name,Kaveri Services LLP,Kavari Services LLP,misread
+stress,blur-strong-08,seller_gstin,03XVXCY5118Z2Z2,03INVCV5118Z2Z2,misread
+stress,blur-strong-09,invoice_number,B2771,82771,misread
+stress,blur-strong-09,seller_name,Iyer Handlooms Private Limited,Iyer Handloom Private Limited,misread
+stress,blur-strong-09,buyer_name,Vardhaman Electricals Limited,Vardhman Electricals Limited,misread
+stress,misprint-gstin-01,seller_gstin,21CVDCP3085O2Z1,21CVDCP3085OZZ1,repair
+stress,misprint-line-06,items.0.taxable_value,122000.0,126000.0,repair
+stress,misprint-line-09,items.0.taxable_value,407920.0,409920.0,expected
+stress,photocopy-strong-02,items.2.description,"Laptop 14"" i5 16GB/512GB","Laptop 14"" is 16GB/512GB",misread
+stress,skew-medium-03,items.4.description,Making Charges,Silver Anklet (pair),place
+stress,skew-medium-03,items.4.hsn,998892,7113,place
+stress,skew-medium-03,items.5.description,None,Making Charges,place
+stress,skew-medium-03,items.5.hsn,None,998892,place
+stress,skew-strong-03,items.4.hsn,998892,7113,place
+stress,skew-strong-04,items.3.description,Box File (pack of 10),Ball Pen (box of 50),place
+stress,skew-strong-04,items.3.hsn,4820,9608,place
+stress,skew-strong-04,items.4.description,Ball Pen (box of 50),Box File (pack of 10),place
+stress,skew-strong-04,items.4.hsn,9608,4820,place
+stress,skew-strong-05,items.1.description,Warehousing Charges,Goods Transport (GTA) Freight,place
+stress,skew-strong-05,items.1.hsn,996729,996511,place
+stress,skew-strong-05,items.1.quantity,8.0,4,place
+stress,skew-strong-05,items.1.unit_price,11990.0,10170.0,place
+stress,skew-strong-05,items.1.taxable_value,95920.0,40680.0,place
+fresh stress,misprint-gstin-08,invoice_number,26-27/VT&/3526,26-27/VT&3526,misread
+fresh stress,misprint-total-08,invoice_number,26-27/VT&/3526,26-27/VT&3526,misread
+fresh stress,blur-strong-03,items.2.description,"Laptop 14"" i5 16GB/512GB","Laptop 14"" (5 16GB/512GB",misread
+fresh stress,blur-strong-07,items.1.hsn,998719,996719,misread
+fresh stress,photocopy-strong-06,invoice_date,2026-02-08,08 Feb-26,misread
+fresh stress,photocopy-strong-08,buyer_name,Narmada Hardware,Narmada Hardware Panaji,cut
+fresh stress,misprint-gstin-03-blur,items.0.description,"Laptop 14"" i5 16GB/512GB","Laptop 14"" IS 16GB/512GB",misread
+fresh stress,misprint-gstin-03-blur,items.2.description,"Laptop 14"" i5 16GB/512GB","Laptop 14"" IS 16GB/512GB",misread
+CORD v2 test,test-004,items.0.name,ICE BLACKCOFFE,ICE BLACKCOFFEE,expected
+CORD v2 test,test-006,items.1.name,CHOCO CUS ARD PASTRY,CHOCO CUSTARD PASTRY,expected
+CORD v2 test,test-016,items.0.name,[LG] BLACK SAKURA,BLACK SAKURA,cut
+CORD v2 test,test-016,items.4.name,IVINERAL WATER (bundling) 5k,MINERAL WATER (bundling) 5k,key
+CORD v2 test,test-017,items.5.name,Plastik Putih Take Away,Plastik Putih,cut
+CORD v2 test,test-018,items.0.name,Propolis Cair,Propolis Cair 1,cut
+CORD v2 test,test-026,items.1.name,None,Minuman,place
+CORD v2 test,test-026,items.1.quantity,None,2,place
+CORD v2 test,test-026,items.1.unit_price,None,4.000,place
+CORD v2 test,test-026,items.1.amount,None,8.000,place
+CORD v2 test,test-026,items.2.name,Fu Yung Hai,Lain-lain,place
+CORD v2 test,test-038,items.3.name,DF Fish Fillet Garlc,DF Fish Fillet Garlic,expected
+CORD v2 test,test-039,items.1.name,RICE CASE 7L W/CUP,HPL500 RICE CASE 7L W/CUP,cut
+CORD v2 test,test-041,items.4.name,Hot Chocolate Marshmallo,Hot Chocolate Marshmallow,expected
+CORD v2 test,test-049,items.1.name,Choco Melt,1 Choco Melt,cut
+CORD v2 test,test-059,items.0.name,Tahu Isi,2 Tahu Isi,cut
+CORD v2 test,test-059,items.1.name,Tea,5 Tea,cut
+CORD v2 test,test-059,items.3.name,Udang Telur Asin - Regular,1 Udang Telur Asin - Regular,cut
+CORD v2 test,test-059,items.4.name,Kailan 2 Rasa,1 Kailan 2 Rasa,cut
+CORD v2 test,test-059,items.5.name,Mantau - 2 pcs,1 Mantau - 2 pcs,cut
+CORD v2 test,test-059,items.6.name,Sweet Tea,2 Sweet Tea,cut
+CORD v2 test,test-059,items.7.name,Nasi Putih,7 Nasi Putih,cut
+CORD v2 test,test-059,items.8.name,Mantau - 3 pcs,1 Mantau - 3 pcs,cut
+CORD v2 test,test-067,items.0.name,CHEESE JOHN,2005-CHEESE JOHN,cut
+CORD v2 test,test-087,items.0.name,PHOTAI CHIN,PHO TAI CHIN,cut
+CORD v2 test,test-095,total,"61,799","62,000",place
+CORD v2 test,test-097,items.1.amount,6.000,9.000,place
+CORD v2 test,test-098,items.0.name,BLACK PAPPER MEATBALL PAS,BLACK PEPPER MEATBALL PAS,key
+CORD v2 test,test-099,cash_paid,0,"75,000",place
+SROIE test,test-000,seller_address,"NO 2 & 4, JALAN BAYU 4, BANDAR SERI ALAM, B1750 MASAI, JOHOR","NO 2 & 4, JALAN BAYU 4, BANDAR SERI ALAM, 81750 MASAI, JOHOR",key
+SROIE test,test-013,seller_name,OLD TOWN KOPITAM SND BHD,OLDTOWN WHITE COFFEE,place
+SROIE test,test-025,seller_address,"12, JALAN TAMPOI 7/4,KAWASAN PARINDUSTRIAN TAMPOI,81200 JOHOR BAHRU,JOHOR","12, Jalan Tampoi 7/4,Kawasan Perindustrian Tampoi,81200 Johor Bahru,Johor",key
+SROIE test,test-027,seller_name,TRIPLE SIX POINT ENTERPRISE 666,Triple Six Point Enterprise,cut
+SROIE test,test-033,seller_address,"LOT P.T. 2811, JALAN ANGSA, TAMAN BERKELEY 41150 KLANG, SELANGOR 1572-TMN BKT PANDAN","LOT P.T. 2811, JALAN ANGSA, TAMAN BERKELEY 41150 KLANG, SELANGOR",cut
+SROIE test,test-046,seller_address,"NO.7-1, JALAN PUTERI 7/11, BANDAR PUTERI, 47100 PUCHONG, BELANGOR","NO.7-1, JALAN PUTERI 7/11, BANDAR PUTERI, 47100 PUCHONG, EELANGOR",misread
+SROIE test,test-091,seller_name,CPI ROCKU SDN. BHD.,ROCKU YAKINIKU,place
+SROIE test,test-119,seller_address,"28-G, GROUND FLOOR, JALAN DINAR A U3/A, TMN SUBANG PERDANA, 40150 SHAN ALAM, SELANGOR.","28-G, Ground Floor, Jalan Dinar A U3/A, Tmn Subang Perdana, 40150 Shah Alam, Selangor.",key
+SROIE test,test-134,total,7.20,7.65,key
+SROIE test,test-146,seller_name,DEWINA HOST SDN BHD,Burger King,place
+SROIE test,test-151,seller_name,KING'S CONFECTIONERY S/B,KING'S CONFECTIONERY,cut
+SROIE test,test-168,seller_name,TANJONGMAS BOOKCENTRE (PJ) SDN BHD,TANJONGHAS BOOKCENTRE (PJ) SDN BHD,misread
+SROIE test,test-174,seller_name,KING'S CONFECTIONERY S/B,KING'S CONFECTIONERY,cut
+SROIE test,test-176,seller_name,KING'S CONFECTIONERY S/B,KING'S CONFECTIONERY,cut
+SROIE test,test-190,seller_name,AEON CO. (M) SDN BHD,AEON CO. (M) BHD,key
+SROIE test,test-192,seller_name,TRIPLE SIX POINT ENTERPRISE 666,Triple Six Point Enterprise,cut
+SROIE test,test-198,total,RM42.88,RM42.90,place
+SROIE test,test-206,seller_address,"LOT 3, JALAN PELABUI 23/1, 40300 SHAH ALAM, SELANGOR.","Lot 3, Jalan Pelabur 23/1, 40300 Shah Alam, Selangor.",key
+SROIE test,test-239,seller_address,"LOT 1851-A & 1851-B, JALAN KPB 6, KAWASAN PERINDUSTRIAN BALAKONG, 43300 SERI KEMBANGAN, SELANGOR","LOT 1851-A & 1851-B, JALAN KPR 6, KAWASAN PERINDUSTRIAN BALAKONG, 43300 SERI KEMBANGAN, SELANGOR",misread
+SROIE test,test-240,total,8.00,6.00,misread
+SROIE test,test-242,seller_address,"NO.3, JALAN SS21/39,47400 PETALING JAYA SELANGOR","Level 6, Bangunan TH, Damansara Uptown3 No.3, Jalan SS21/39,47400 Petaling Jaya Selangor",cut
+SROIE test,test-244,seller_address,"LOT P.T. 2811, JALAN ANGSA, TAMAN BERKELEY 41150 KLANG, SELANGOR 1605-TMN SRI BINTANG","LOT P.T. 2811, JALAN ANGSA, TAMAN BERKELEY 41150 KLANG, SELANGOR",cut
+SROIE test,test-260,seller_address,"LOT P.T. 33198, BATU 4 JALAN KAPAR, MUKIM KAPAR 42100 KLANG, SELANGOR 1181-TMN SRI SINAR","LOT P.T. 33198, BATU 4 JALAN KAPAR, MUKIM KAPAR 42100 KLANG, SELANGOR",cut
+SROIE test,test-263,seller_name,PACIFIC ASIAN FOOD DELIGHTS S/B,Win Soon Cafe,place
+SROIE test,test-265,seller_address,"LOT P.T. 33198, BATU 4 JALAN KAPAR, MUKIM KAPAR 42100 KLANG, SELANGOR 1558-TMN PUSAT KEPONG","LOT P.T. 33198, BATU 4 JALAN KAPAR, MUKIM KAPAR 42100 KLANG, SELANGOR",cut
+SROIE test,test-267,seller_name,KECHARA VEGETARIAN RESTAURANT S/B,Kechara Oasis,place
+SROIE test,test-267,seller_address,"NO. 72A, JALAN UNIVERSITI, 46200, PETALING JAYA, SELANGOR.","63&67-P1, Block D, The Suite, Jaya One, No. 72A, Jalan Universiti, 46200, Petaling Jaya, Selangor.",cut
+SROIE test,test-269,seller_address,"LOT P.T. 33198, BATU 4 JALAN KAPAR, MUKIM KAPAR 42100 KLANG, SELANGOR 1558-TMN PUSAT KEPONG","LOT P.T. 33198, BATU 4 JALAN KAPAR, MUKIM KAPAR 42100 KLANG, SELANGOR",cut
+SROIE test,test-332,seller_name,EXQUISITE GARDEN SDN BHD,OLD TOWN WHITE COFFE,place
+SROIE test,test-333,seller_name,IKANO HANDEL SDN BHD,IKEA Tebrau,place
+SROIE test,test-341,seller_name,UNIHAKKA INTERANTIONAL SDN BHD,UNIHAKKA INTERNATIONAL SDN BHD,key
+SROIE test,test-342,seller_name,KOREAN DINE SDN BHD,NAM SAN SEOUL KOREAN BBQ,place
+SROIE test,test-350,seller_name,VEG FISH FARM THAI RESTAURANT S/B,FISH FARM THAI RESTAURANT,cut
+SROIE test,test-350,seller_address,"KM 4, JLN AMPANG, HULU LANGAT, 68000 AMAPNG, SELANGOR.","KM 4, Jln Ampang, Hulu Langat, 68000 Ampang, Selangor.",expected
+SROIE test,test-355,total,46.90,46.89,place
+new receipts,cord-unread-019,items.4.name,GURAME FILLET M ASAM MANIS,GURAME FILLET M,cut
+new receipts,cord-unread-020,items.4.name,None,DISC ITEM,place
+new receipts,cord-unread-020,items.5.name,None,AMOUNT,place
+new receipts,cord-unread-020,items.7.name,None,DISC ITEM,place
+new receipts,cord-unread-020,items.8.name,None,AMOUNT,place
+new receipts,cord-unread-028,total,"8,800","10,000",place
+new receipts,cord-unread-036,items.2.name,HAEMUL DENJANG JJIGAE,HAEMUL,cut
+new receipts,cord-unread-036,items.3.name,None,DENJANG,cut
+new receipts,cord-unread-036,items.4.name,None,JJIGAE,cut
+new receipts,cord-unread-036,items.6.name,None,N,cut
+new receipts,cord-unread-038,items.1.name,None,Tuna,cut
+new receipts,cord-unread-042,items.0.name,ALMOND CHOCO CREAMCHEESE,ALMOND CHOCO CREAM CHEESE,cut
+new receipts,cord-unread-045,items.1.name,Large *Plastik Kcl,Plastik kcl,cut
+new receipts,cord-unread-052,items.1.name,Tepung Jagung,Tepung Jagung 1,cut
+new receipts,cord-unread-052,items.1.quantity,1,15000,place
+new receipts,cord-unread-056,total,54.600,60.100,place
+new receipts,cord-unread-057,items.0.name,PL. MUFFIN BLUEBERRY,MUFFIN BLUEBERRY,cut
+new receipts,cord-unread-057,items.1.name,RB. ABON AYAM,ABON AYAM,cut
+new receipts,cord-unread-057,items.3.name,RB. RED BEAN,RED BEAN,cut
+new receipts,cord-unread-058,items.1.name,ROTI MAHKOTA/RING,1037-ROTİ MAHKOTA/RING,cut
+new receipts,cord-unread-058,items.2.name,ROTI KACANG MERAH,1022-ROTİ KACANG MERAH,cut
+new receipts,cord-unread-058,items.3.name,ROTI COKLAT,1001-ROTİ COKLAT,cut
+new receipts,cord-unread-062,items.0.name,RALPH BREAKS THE INTERNET : WR,RALPH BREAKS THE INTERNET,cut
+new receipts,cord-unread-064,items.2.name,MUSTELA BABY OIL 100ML,MUSTELA BABY OIL 100ML MU240036,cut
+new receipts,cord-unread-070,items.4.name,None,KIDS MEAL,cut
+new receipts,cord-unread-073,items.0.name,CHEESE JOHN,2005-CHEESE JOHN,cut
+new receipts,cord-unread-076,items.0.name,TAKOYAKI 12PCS,TAKOYAKI,cut
+new receipts,cord-unread-077,subtotal,"118,101","118,100",place
+new receipts,cord-unread-077,total,"118,100","120,000",place
+new receipts,cord-unread-077,items.4.name,CIPAIN PATCH 4S,CTPAIN PATCH 4S,key
+new receipts,cord-unread-081,cash_paid,"35,000","36,000",key
+new receipts,cord-unread-086,items.0.name,BUNCIS MUDA TE,BUNCIS MUDA,cut
+new receipts,cord-unread-103,items.1.name,CUMI GR JUNJAN =*MEDIUM*=,CUMI GR JUNJAN,cut
+new receipts,cord-unread-103,items.2.name,CUMI GR TEPUNG =*MEDIUM*=,CUMI GR TEPUNG,cut
+new receipts,cord-unread-103,items.3.name,AGSIO TH PC JMR =*MEDIUM*=,AGSIO TH PC JMR,cut
+new receipts,cord-unread-117,items.1.name,RTD Rosella Aloevera,RTD Rosella Aloe vera,cut
+new receipts,cord-unread-117,items.2.name,RTD Madu Aloevera,RTD Madu Aloe vera,cut
+new receipts,cord-unread-120,items.0.name,SAM DA S00 MINERAL WATER,SAM DA SOO MINERAL WATER,key
+new receipts,cord-unread-126,items.0.name,Round Wagyu ( 1gr ),133 Round Wagyu (1gr),cut
+new receipts,cord-unread-141,items.0.name,HOME CHARGER+KABEL 138 IP5 TS C,HOME CHARGER+KABEL 138 IPS TS,misread
+new receipts,cord-unread-153,total,"Rp 57,0000","Rp57,000",key
+new receipts,cord-unread-156,items.1.name,None,DISC ITEM,place
+new receipts,sroie-unread-068,date,20180304,04/03/2018,key
+new receipts,sroie-unread-069,seller_address,"LOT P.T. 2811, JALAN ANGSA, TAMAN BERKELEY 41150 KLANG, SELANGOR 1249-TMN PANDAN CAHAYA","LOT P.T. 2811, JALAN ANGSA, TAMAN BERKELEY 41150 KLANG, SELANGOR",cut
+new receipts,sroie-unread-091,seller_name,TRI SHAAS SDN BHD,MYDIN MART SRI MUDA,place
+new receipts,sroie-unread-107,seller_name,ZAWIAJAYA FOOD N BEVERAGE SDN BHD,AL MENDIS-THE MINES ZAWIAJAYA FOOD N BEVERAGE SDN BHD,cut
+new receipts,sroie-unread-132,seller_name,FARMASI MALURI S/B,Farmasi Maluri,cut
+new receipts,sroie-unread-132,seller_address,"23, JIN BURUNG JENTAYU, TMN BUKIT MALURI, KEPONG, 52100 KL.","23, Jln Burung Jentayu, Tmn Bukit Maluri, Kepong, 52100 KL.",key
+new receipts,sroie-unread-143,seller_name,RSTORAN WAN SHENG,RESTORAN WAN SHENG,key
+new receipts,sroie-unread-146,seller_address,"JALAN TEMENGGUNG 23/9 BANDAR MAHKOTA CHERAS 43200 SELANGOR DARUL EHSAN, MALAYSIA","NO.19 & 21 JALAN TEMENGGUNG 23/9 BANDAR MAHKOTA CHERAS 43200 SELANGOR DARUL EHSAN, MALAYSIA",cut
+new receipts,sroie-unread-146,total,72.93,72.95,place
+new receipts,sroie-unread-149,total,26.82,26.80,place
+new receipts,sroie-unread-153,seller_address,"NO 8, JALAN 7/118B, DESA TAN RAZAH 56000 KUALA LUMPUR, MALAYSIA KSL CITY","No 8, Jalan 7/118B, Desa Tun Razak 56000 Kuala Lumpur, Malaysia KSL CITY",key
+new receipts,sroie-unread-160,seller_name,CT281 - TEALIVE SHELL KEPONG OTTOGO ENTERPRISE,Tealive,cut
+new invoices,unread-036,buyer_gstin,06SJFFS2825J2Z3,06SJJJF2825J2Z3,repair
+new invoices,unread-090,buyer_gstin,30PIPCS8530U1ZM,30PIPCS8538Q1ZM,repair
