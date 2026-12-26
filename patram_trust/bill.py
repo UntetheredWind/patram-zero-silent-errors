@@ -154,11 +154,24 @@ def sums(f: dict[str, object]) -> list[dict]:
 HESITANT = {"name": 0.7, "seller_name": 0.7, "date": 0.7, "seller_address": 0.8, "quantity": 0.9}
 # Lowest token probability that is still trusted where no sum can confirm the value. 0.7 is the limit already used for invoices;
 # an address is long, and a quantity short, so theirs were set on the 120 design receipts.
+TEXT, TEXT_SURE = ("name", *HEAD), 0.72
+# No sum contains a name, an address or a date. Asking the second reading to agree held back mostly right ones, because Patram repeats its own misreadings;
+# so there its token probability decides alone. The one cut-off was chosen on the 120 design receipts: the lowest that lets through no larger share of
+# wrong text there than the old rule did. Changed on 25 December, after the first scores of CORD and SROIE; numbers are decided as before.
 UNRELIABLE = 0.6           # as for invoices: share of doubtful values at which the page is handed back
 
 
 def _text(s) -> str:
     return re.sub(r"[^\w]+", " ", re.sub(r"<[^>]+>", " ", str(s)).lower()).strip()
+
+
+def _own(f: dict) -> str:
+    """The answer itself written as lines. It stands in for the second reading where none was taken, and so confirms nothing by itself."""
+    lines: dict[str, list[str]] = {}
+    for k, v in f.items():
+        if v is not None:
+            lines.setdefault(k.rsplit(".", 1)[0], []).append(str(v))
+    return "\n".join(" ".join(x) for x in lines.values())
 
 
 def _vouched(f: dict, page: str | None) -> set[str]:
@@ -202,9 +215,12 @@ def _repair(f: dict, page: str | None) -> dict[str, float]:
     return {k: n for k, n in found} if len(found) == 1 else {}
 
 
-def decide_bill(answer: dict | None, page: str | None, probs: dict[str, dict] | None = None) -> dict:
-    """{"page": accept | review | abstain, "why": str, "fields": {name: {"decision", "value", "read", "why"}}}"""
-    f = flat(answer)
+def decide_bill(answer: dict | None, page: str | None, probs: dict[str, dict] | None = None, items_only: bool = False) -> dict:
+    """{"page": accept | review | abstain, "why": str, "fields": {name: {"decision", "value", "read", "why"}}}
+    `items_only`: this page text is an enlarged look, which shows articles and sums but no names, addresses or dates.
+    `page` None: no second reading was taken. Sums and token probability then decide alone; on 120 design receipts that let through no more misreads."""
+    f, once = flat(answer), page is None
+    page = _own(f) if once else page
     fixed = _repair(f, page)
     now = f | fixed
     good = _vouched(now, page)
@@ -221,7 +237,17 @@ def decide_bill(answer: dict | None, page: str | None, probs: dict[str, dict] | 
             continue
         row = {"decision": "accept", "value": v, "read": f[k], "why": "corrected: the only number on the page that makes the sums work" if k in fixed else ""}
         out[k] = row
-        if k in HEAD:
+        sure = (probs or {}).get(k, {}).get("min")
+        if kind in TEXT and once and sure is None:
+            row |= {"decision": "review", "why": "read only once, and no sum can confirm it"}
+            continue
+        if kind in TEXT and sure is not None:
+            if sure < TEXT_SURE:
+                row |= {"decision": "review", "why": f"Patram hesitated here (probability {sure:.2f}), and no sum can confirm it"}
+            elif page and not (items_only and k in HEAD) and any(f" {x} " not in text for x in re.findall(r"\w*\d\w*", _text(v))):
+                row |= {"decision": "review", "why": "it has a number in it that the second reading does not show"}     # numbers are what it misreads
+            continue
+        if k in HEAD:                          # without token probabilities, the second reading has to do
             same = set(dates(v)) & set(dates(page)) if k == "date" else plain(v) and plain(v) in plain(page)
             if not same:
                 row |= {"decision": "review", "why": "the second reading does not show it"}
@@ -237,10 +263,12 @@ def decide_bill(answer: dict | None, page: str | None, probs: dict[str, dict] | 
             pass                               # a total one sum confirms and another denies needs a second to speak for it
         elif kind == "quantity":
             name = _text(now.get(k.replace("quantity", "name")) or "")
-            if not number(v) or not name or not any(name in r and number(v) in n for r, n in zip(rows, raw)):
+            if once and (sure is None or any(k in s["fields"] for s in failing)):
+                row |= {"decision": "review", "why": "read only once, and no sum confirms it"}
+            elif not number(v) or not name or not any(name in r and number(v) in n for r, n in zip(rows, raw)):
                 row |= {"decision": "review", "why": "the second reading does not show it on this line"}
         elif bad := [s for s in failing if k in s["fields"]]:
-            both = all(abs(number(now[x])) in seen for x in bad[0]["fields"])
+            both = not once and all(abs(number(now[x])) in seen for x in bad[0]["fields"])
             row |= {"decision": "review", "why": ("both readings agree, but the bill does not add up: " if both else "does not add up: ") + bad[0]["name"]}
         else:
             row |= {"decision": "review", "why": "no sum confirms it"}

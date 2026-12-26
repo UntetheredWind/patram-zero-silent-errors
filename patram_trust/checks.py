@@ -63,7 +63,7 @@ def swapped_columns(pred: dict, markdown: str | None) -> list[int]:
     return out
 
 
-def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ()) -> dict[str, dict]:
+def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = (), look: list[dict] | None = None) -> dict[str, dict]:
     """{field: {"status", "value", "read", "check", "why"}} for every field that is not blank."""
     pred = rec.get("pred") or {}
     f = fields_of(pred)
@@ -152,9 +152,9 @@ def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ())
     for k, bad in rule_flags(fixed).get("state_vs_tax", {}).items():
         if bad:
             note(k, "state", "suspect", None, "states of seller and buyer do not match the tax type or place of supply")
-    for e in paper_errors(rec, markdown, rereads):
+    for e in paper_errors(rec, markdown, rereads, look):
         for k in e["fields"]:
             if k in out:        # what is printed stays as it is, whatever would fit better
-                out[k] = {"status": "suspect", "value": out[k]["read"], "read": out[k]["read"], "check": "paper" if e["sure"] else "words",
+                out[k] = {"status": "suspect", "value": out[k]["read"], "read": out[k]["read"], "check": "paper" if e["sure"] else e["what"],
                           "why": ("the paper is wrong: " if e["sure"] else "") + e["why"]}
     return out

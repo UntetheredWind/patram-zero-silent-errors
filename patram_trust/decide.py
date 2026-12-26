@@ -2,7 +2,7 @@
 
     accept    there is positive evidence for the value: a sum it takes part in works out, or a check character and its
               place on the page agree, or both readings of the page give the same code
-    review    a check failed, or nothing on the page can confirm the value; the reason is always given
+    review    a check failed, an enlarged second look did not show the value, or nothing on the page can confirm the value; the reason is always given
     abstain   there is no value to offer: Patram left it blank, or the page as a whole is unreliable
 
 No failed check is not enough to accept. Values in Devanagari digits and names in Hindi are what Patram reads worst (measured
@@ -13,6 +13,7 @@ from __future__ import annotations
 from . import hindi
 from .checks import check_page
 from .locate import page_numbers
+from .look import row_of, shows
 from .paper import in_total, paper_errors
 from .score import normalise
 from .signals import Equation, agreement_flags, equations, fields_of, token_probs, words_flag
@@ -20,15 +21,16 @@ from .signals import Equation, agreement_flags, equations, fields_of, token_prob
 MUST_HAVE = ("invoice_number", "invoice_date", "seller_name", "seller_gstin", "taxable_value", "grand_total")
 MANY_HINDI_DIGITS = 10     # below this a few stray ones may be a list number or a stamp
 HESITANT = 0.7             # names and codes take part in no sum; below this token probability a person looks
+LOOKED = ("invoice_number", "invoice_date", "hsn", "description")     # no sum contains these: if an enlarged look was taken, it has to show them too
 UNRELIABLE = 0.6           # share of doubtful fields at which the page is handed back instead of listing them one by one
 
 
-def decide(rec: dict, markdown: str | None = None, rereads: list[dict] = ()) -> dict:
+def decide(rec: dict, markdown: str | None = None, rereads: list[dict] = (), look: list[dict] | None = None) -> dict:
     """{"page": accept | review | abstain, "why": str, "fields": {name: {"decision", "value", "read", "why"}}, "paper": what is
     wrong on the paper itself, in plain words}"""
-    paper = [e["why"] for e in paper_errors(rec, markdown, rereads) if e["sure"]]
+    paper = [e["why"] for e in paper_errors(rec, markdown, rereads, look) if e["sure"]]
     probs = token_probs(rec) if rec.get("tokens") else {}
-    checked = check_page(rec, markdown, rereads)
+    checked = check_page(rec, markdown, rereads, look)
     f = fields_of(rec.get("pred"))
     hindi_numbers = hindi.hindi_digits(markdown) >= MANY_HINDI_DIGITS
     now = f | {k: c["value"] for k, c in checked.items() if c["status"] == "repaired"}
@@ -39,6 +41,8 @@ def decide(rec: dict, markdown: str | None = None, rereads: list[dict] = ()) -> 
     solid = bool(eqs) and not fails and words is False
     differs = agreement_flags(rec.get("pred"), markdown) if markdown else {}
     numbers = page_numbers((markdown or "").translate(hindi.DIGITS))
+
+    texts = [r.get("text") or "" for r in look or () if r["question"] == "lines"]
 
     out = {}
     for k, v in f.items():
@@ -81,6 +85,9 @@ def decide(rec: dict, markdown: str | None = None, rereads: list[dict] = ()) -> 
         if row["decision"] == "accept" and c["status"] == "ok" and kind in ("seller_name", "buyer_name", "description", "invoice_number", "hsn") \
                 and probs.get(k, {}).get("min", 1.0) < HESITANT:
             row |= {"decision": "review", "why": f"Patram hesitated here (probability {probs[k]['min']:.2f}), and no sum can confirm it"}
+        article, others = row_of(f, k)
+        if row["decision"] == "accept" and look is not None and kind in LOOKED and not shows(kind, row["value"], article, texts, others):
+            row |= {"decision": "review", "why": "an enlarged second look does not show it, and no sum can confirm it"}
     doubt = [k for k, r in out.items() if r["decision"] != "accept"]
     if not rec.get("pred"):
         return {"page": "abstain", "why": "Patram gave no usable answer", "fields": out, "paper": paper}

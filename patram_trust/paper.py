@@ -9,6 +9,9 @@ If the readings differ, the reader is the first suspect and nothing is said abou
 
 One trap (seen on day 5): asked for JSON, Patram sometimes writes the number that would be right instead of the one printed. The
 page text still shows the printed one, so a value that fits every sum but differs from its own cell there is not accepted.
+
+A second trap (real pharmacy bills, 25 December): Patram can misread a number the same way twice. If an enlarged second look was taken, the
+paper is blamed only when that shows the same numbers too.
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ from . import hindi
 from .discover import name_columns, table_of, values
 from .gst import GSTIN_RE, VALID_GST_RATES, is_valid_gstin
 from .locate import page_numbers
+from .look import lines_of, row_of, shows
 from .repair import clean, edits, fold
 from .reread import parse_gstins
 from .score import norm_text, normalise
@@ -121,7 +125,7 @@ def _explain(eq: Equation, vals: dict) -> str:
     return "the tax does not match the printed rates"
 
 
-def paper_errors(rec: dict, markdown: str | None, rereads: list[dict] = ()) -> list[dict]:
+def paper_errors(rec: dict, markdown: str | None, rereads: list[dict] = (), look: list[dict] | None = None) -> list[dict]:
     """[{"what": sum | words | gstin | tax type, "fields": those to look at, "why": in plain words, "sure"}]; empty if the paper
     is fine or if the readings differ, so that the reader may be to blame. The amount in words is read only once, so there it
     stays open whether the paper or the reader is wrong: "sure" is False."""
@@ -139,6 +143,13 @@ def paper_errors(rec: dict, markdown: str | None, rereads: list[dict] = ()) -> l
             return row is not None and in_cell(kind, f[k], row) is True
         return in_total(kind, f[k], markdown) is True
 
+    def looked(k: str) -> bool:
+        """The same in the enlarged look (look.py); True if none was taken."""
+        kind, m = k.split(".")[-1], k.startswith("items.")
+        texts = [r.get("text") or "" for r in look or () if r["question"] == ("lines" if m else "totals")]
+        article, others = row_of(f, k)
+        return look is None or (shows(kind, f[k], article, texts, others) if m else any(in_total(kind, f[k], "\n".join(lines_of(t))) for t in texts))
+
     failing = [eq for eq in eqs if not eq.holds(vals)]
     works = {k for eq in eqs if eq.holds(vals) for k in eq.fields}
     blamed = []
@@ -153,9 +164,12 @@ def paper_errors(rec: dict, markdown: str | None, rereads: list[dict] = ()) -> l
                 continue        # a tax the reader left out, or a rounding line left out or misread
         blamed.append(eq)
     if [eq for eq in blamed if eq.name != "tax matches the rates"]:      # that one alone rests on rates, which are read once
+        seen = [eq for eq in blamed if all(looked(k) for k in eq.fields if vals[k] and k != "round_off" and not k.endswith("gst_rate"))]
+        same = any(eq.name != "tax matches the rates" for eq in seen)
+        blamed = seen if same else blamed            # one sum that is wrong on paper is enough; the look need not confirm them all
         common = set.intersection(*(set(eq.fields) for eq in blamed)) - {"round_off"}
-        out.append({"what": "sum", "fields": sorted(common - works) or sorted(common) or list(blamed[0].fields), "sure": True,
-                    "why": "; ".join(_explain(eq, vals) for eq in blamed[:2])})
+        out.append({"what": "sum", "fields": sorted(common - works) or sorted(common) or list(blamed[0].fields), "sure": same,
+                    "why": "; ".join(_explain(eq, vals) for eq in blamed[:2]) + ("" if same else "; an enlarged second look does not show the same, so Patram may have misread it")})
     said = words_amount(markdown)
     if not failing and said and vals.get("grand_total") and "grand_total" in works and abs(said - vals["grand_total"]) > 0.005 and shown("grand_total"):
         out.append({"what": "words", "fields": ["grand_total"], "sure": False, "why": f"the figures agree on {money(vals['grand_total'])}, but the amount in words is {money(said)}"})
