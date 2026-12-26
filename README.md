@@ -217,6 +217,7 @@ filled in. A bill with the same supplier and invoice number as an earlier one ge
 
 **The same day: Hindi, and one gap closed.** The demo page and all reasons can be read in Hindi. The Hindi was written with an AI model; **a Hindi speaker still has to read it**. And "Tamil Nadu (13)" was accepted
 as the place of supply because only the name was compared: now the code next to it has to fit as well (Tamil Nadu is 33). No published number changed.
+The demo showed another gap: a misread rounding of more than a rupee made the page blame the bill. It no longer does; such a misread is corrected or goes to a person, as before.
 
 **Tried and dropped, 25 December:** one score learned from all signals together (logistic regression on the 120 design receipts). It gave no reliable gain over token probability alone.
 

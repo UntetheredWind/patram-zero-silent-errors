@@ -160,8 +160,8 @@ def paper_errors(rec: dict, markdown: str | None, rereads: list[dict] = (), look
             continue            # 9% is no GST rate, only half of one: the reader took CGST for the whole
         if eq.name == "parts add up to grand total":
             gap = abs(sum(vals[k] for k in eq.fields[:-1]) - vals["grand_total"])
-            if not any(vals[k] for k in TAX_HEADS) or gap <= 1.0:
-                continue        # a tax the reader left out, or a rounding line left out or misread
+            if not any(vals[k] for k in TAX_HEADS) or gap <= 1.0 or abs(vals["round_off"]) > 1.0:
+                continue        # a tax the reader left out, or a rounding line left out or misread: no bill is rounded by more than a rupee
         blamed.append(eq)
     if [eq for eq in blamed if eq.name != "tax matches the rates"]:      # that one alone rests on rates, which are read once
         seen = [eq for eq in blamed if all(looked(k) for k in eq.fields if vals[k] and k != "round_off" and not k.endswith("gst_rate"))]

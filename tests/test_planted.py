@@ -3,6 +3,7 @@
     python tests/test_planted.py
 """
 import json
+import random
 import re
 import sys
 import threading
@@ -14,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from patram_trust.document import judge  # noqa: E402
-from patram_trust.planted import _like, answer, equal, outcome, plant, trial  # noqa: E402
+from patram_trust.planted import _like, answer, candidates, equal, one_digit, outcome, plant, trial  # noqa: E402
 from patram_trust.translate import with_hindi  # noqa: E402
 
 EXAMPLES = json.loads((ROOT / "docs/demo/examples.json").read_text(encoding="utf-8"))
@@ -51,6 +52,13 @@ def main() -> None:
         a = answer({"reading": x["reading"]})
         assert a["before"] == a["after"] == with_hindi(judge(x["reading"])) and a["can_change"]
         assert answer({"reading": x["reading"], "changes": [{"key": "no.such.field", "new": "1"}]})["refused"] == ["no.such.field"]
+    # A misread in one of the two readings is Patram's: the bill is never blamed for it.
+    rng = random.Random(5)
+    for x in (x for x in EXAMPLES if x["reading"]["kind"] == "gst"):
+        said = judge(x["reading"])
+        for r in candidates(x["reading"], said) * 3:
+            changed = plant(x["reading"], r["key"], one_digit(r["read"], rng))
+            assert changed is None or set(judge(changed)["paper"]) <= set(said["paper"]), (x["id"], r["key"])
     invoice = next(x for x in EXAMPLES if x["id"] == "inv_0037")["reading"]
     before = json.dumps(invoice)
     changed = plant(invoice, "grand_total", "308471", both=True)
