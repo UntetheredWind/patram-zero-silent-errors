@@ -1,0 +1,16 @@
+{
+ "frozen_at": "2026-12-24 18:36:51",
+ "sha256": {
+  "patram_trust/checks.py": "8eef4e480548efa424455772c0a0ccf7a12161b3a622e572a95fd5f076bcb191",
+  "patram_trust/decide.py": "772bfc812d4070668cb487ae4739546daa0e3d749dc723988acd6626923e586f",
+  "patram_trust/extract.py": "868e00129fe7cb014fe8374f018802ac78df85059d1248b28e20b4c88d947476",
+  "patram_trust/gst.py": "e465df1779107668c0fa22b0509315b1d35d49d69d00b5b79781d07edc0c1eda",
+  "patram_trust/hindi.py": "be7ae5b4600907cbe560dd5d3d6c5713fb1614ce3a711050c0a43c73fc13f8e8",
+  "patram_trust/locate.py": "9bc10324d7ceae56d8839bd7e412fbcaa82f0a0041a93c4546ecdf3fe67d7f5d",
+  "patram_trust/names.py": "380feb5aaa7f9640c44f664ef35acbdca601e522a5bf849a7e141efc8b2c4fdd",
+  "patram_trust/repair.py": "1a2c840827e4ec98fb6f914573977a27e1efa872c3bc982850995c1fcf804969",
+  "patram_trust/reread.py": "5fb436f00ccbce10a326c8a22ecf1fd5f92321226950d1bf9970f17355eb8b6d",
+  "patram_trust/score.py": "f5455be6fb508d307fd6ae9ee231ed8ff5826e7eb00b9a6c568f6eeb8d2e1fa4",
+  "patram_trust/signals.py": "d0851e0b95c8722cb6ab7774b442951167a39f649845196458e717e0b8931cea"
+ }
+}

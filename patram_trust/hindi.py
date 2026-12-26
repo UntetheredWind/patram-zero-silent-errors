@@ -123,9 +123,11 @@ def words_say(text: str | None) -> tuple[int, bool] | None:
         best = min(_NUMBER, key=lambda k: _gap(w, k))
         d = _gap(w, best)
         near = {_NUMBER[k] for k in _NUMBER if _gap(w, k) == d}
-        if d > 2 or len(near) > 1:
-            return None
+        if d > 2 or len(near) > 1 or d and min(_gap(w, k) for k in _SCALES) <= d:
+            return None         # unclear, or just as close to सौ, हजार, लाख
         exact &= d == 0
+        if part is not None and part % 100:
+            return None         # two numbers in a row, as in "छह मौ पचास": the word between them was misread
         part = (part or 0) + _NUMBER[best]
     return total + (part or 0), exact
 

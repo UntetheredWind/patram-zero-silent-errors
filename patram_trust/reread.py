@@ -53,7 +53,7 @@ def run(model, processor, data: str, out: str, ids: list[str], deadline: float |
         if deadline and time.time() > deadline:
             print("time budget reached, stopping cleanly", flush=True)
             return len(todo) - n
-        image = Image.open(Path(data) / "images" / f"{i}.png").convert("RGB")
+        image = Image.open(next((Path(data) / "images").glob(f"{i}.*"))).convert("RGB")
         r = runner.ask(model, processor, cut(image, STRIPS[s]), GSTIN_PROMPT, max_new_tokens=200)
         with open(path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps({"id": i, "strip": s, **r}, ensure_ascii=False) + "\n")

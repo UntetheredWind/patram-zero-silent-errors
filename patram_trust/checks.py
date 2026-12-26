@@ -25,10 +25,41 @@ def gstins_by_place(markdown: str | None) -> tuple[list[str], list[str]]:
     """GSTIN-like strings printed (before, after) the buyer's heading: the seller's come first."""
     text = markdown or ""
     m = _BUYER.search(text)
-    cut = m.start() if m else len(text)
     near = [(g.start(), g.group()) for g in _GSTIN.finditer(text)
             if re.search(r"(?i)gst|जीएस|जी\.?\s?एस", text[max(0, g.start() - 25):g.start()])]
-    return [g for i, g in near if i < cut], [g for i, g in near if i >= cut]
+    if not m:       # the heading was misread: the seller's GSTIN still comes first
+        first = near[:1]
+        return [g for _, g in first], [g for _, g in near[1:] if first and edits(g.upper(), first[0][1].upper()) > MAX_EDITS]
+    return [g for i, g in near if i < m.start()], [g for i, g in near if i >= m.start()]
+
+
+_COLUMNS = {"quantity": re.compile(r"(?i)\bqty|quantity|मात्रा"), "unit_price": re.compile(r"(?i)\brate|price|(?<![\u0900-\u097f])दर(?![\u0900-\u097f])")}
+_OTHER_KIND = re.compile(r"(?i)credit\s*note|debit\s*note|क्रेडिट\s*नोट|डेबिट\s*नोट")
+
+
+def other_document(markdown: str | None) -> str | None:
+    """'credit note' if the page is one: it prints the number and date of the original invoice next to its own."""
+    m = _OTHER_KIND.search(markdown or "")
+    return ("debit note" if re.search("(?i)debit|डेबिट", m.group()) else "credit note") if m else None
+
+
+def swapped_columns(pred: dict, markdown: str | None) -> list[int]:
+    """Lines whose quantity and price changed places against the table in the page text. Their product is the same."""
+    num = lambda x: normalise("unit_price", str(x).translate(hindi.DIGITS)) if x is not None else None  # noqa: E731
+    pairs, where = set(), {}
+    for line in (markdown or "").splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        heads = {k: i for k, rx in _COLUMNS.items() for i, c in enumerate(cells) if rx.search(c) and not re.search(r"%|gst|जीएस", c, re.I)}
+        if len(heads) == 2:
+            where = heads
+        elif where and len(cells) > max(where.values()):
+            pairs.add((num(cells[where["quantity"]]), num(cells[where["unit_price"]])))
+    out = []
+    for i, it in enumerate(pred.get("line_items") or []):
+        q, p = (num(it.get(k)) if isinstance(it, dict) else None for k in ("quantity", "unit_price"))
+        if None not in (q, p) and q != p and (q, p) not in pairs and (p, q) in pairs:
+            out.append(i)
+    return out
 
 
 def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ()) -> dict[str, dict]:
@@ -91,6 +122,13 @@ def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ())
                 note(k, "totals", "suspect", None, why + (f". The totals imply {implied:g}" if implied is not None else ""))
     if markdown and words_flag(pred, markdown).get("grand_total"):
         note("grand_total", "words", "suspect", None, "differs from the amount in words")
+    for i in swapped_columns(pred, markdown):
+        for k in ("quantity", "unit_price"):
+            note(f"items.{i}.{k}", "columns", "suspect", None, "quantity and price changed places against the table on the page")
+    kind = other_document(markdown)
+    if kind:
+        for k in ("invoice_number", "invoice_date"):
+            note(k, "document", "suspect", None, f"this is a {kind}: it also prints the original invoice's number and date")
     for k in f:
         if k.endswith(".hsn") and k in out and not re.fullmatch(r"\d{4}(\d\d){0,2}", re.sub(r"\s", "", str(f[k]))):
             note(k, "hsn", "suspect", None, "an HSN or SAC code has 4, 6 or 8 digits")
