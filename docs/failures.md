@@ -29,6 +29,14 @@ Every one of the 185 is listed with its cause in [silent_errors.csv](silent_erro
 | **5. The right words, cut elsewhere than in the answer key** | 61 | "2 Tahu Isi" for "Tahu Isi" | Nothing was misread, but we count it as wrong. |
 | **6. The answer key is wrong** | 17 | The receipt prints "BLACK PEPPER"; the CORD key says "BLACK PAPPER" | Checked by eye. We left the score as it is. |
 
+**What a wrong value would cost.** Most of the 185 are wording, not money:
+
+| | invoices and credit notes (478) | receipts (711) | all |
+|---|---|---|---|
+| Amounts, prices, quantities, taxes | 14 | 19 | 33 |
+| GSTINs, invoice numbers, dates, HSN codes | 38 | 1 | 39 |
+| Names, descriptions, addresses | 15 | 98 | 113 |
+
 Causes 3 and 4 are the same trap, once for the model and once for us: on a bill that is wrong, the most plausible number is not the printed one.
 A second reading as plain page text still showed the printed number on these bills, which is why we ask for both.
 
@@ -36,7 +44,7 @@ A second reading as plain page text still showed the printed number on these bil
 
 - **Codes, dates and names are in no sum.** Plant the same one-digit misread in both readings of an invoice, and a wrong HSN code, invoice number or date passes, while a wrong
   amount is caught (`scripts/demo.py`, "Try 100 misreads").
-- **Rounding hides small errors.** An amount that is off by a few paise, on a slip by up to one rupee, fits the sum.
+- **Rounding hides small errors.** An amount that is off by a few paise, on a slip by up to one rupee, fits the sum. On slips such a value now goes to a person if another reading shows a different one.
 - **A bill that is wrong but consistent** looks right. We check that a bill agrees with itself, not that it is honest.
 - **A genuine GSTIN of the wrong branch** passes: the check character is right.
 - **Cash for total.** On three new receipts Patram gave the cash paid as the total and the change as "rounding", so the sum worked. A rounding above 2% of the total no longer counts as one.

@@ -22,8 +22,9 @@ def run(test: Path) -> tuple[str, int, float, str]:
 
 if __name__ == "__main__":
     unpack()
-    with ThreadPoolExecutor(4) as pool:
-        results = list(pool.map(run, sorted((ROOT / "tests").glob("test_*.py"))))
+    slow = ("test_document", "test_hindi")          # these two decide how long it takes, so they start first
+    with ThreadPoolExecutor(6) as pool:
+        results = list(pool.map(run, sorted((ROOT / "tests").glob("test_*.py"), key=lambda f: (f.stem not in slow, f.stem))))
     for name, code, seconds, out in results:
         print(f"{'ok  ' if code == 0 else 'FAIL'} {name} ({seconds:.0f} s)")
         if code:

@@ -241,6 +241,13 @@ Does another look repeat the mistake? 150 CORD receipts
 | enlarged, written normally | 8 of 12 | 1041 of 1065 |
 | enlarged, character by character | 8 of 12 | 1033 of 1065 |
 
+If the reader sends no token probabilities (today's rules, pages seen before)
+
+| | values | accepted with them | wrong among them | accepted without | wrong among them |
+|---|---|---|---|---|---|
+| 100 new GST invoices | 3538 | 91.8% | 0 | 63.7% | 0 |
+| 250 new receipts | 2221 | 83.2% | 52 | 48.3% | 6 |
+
 Patram's newer features on our own pages, 25 December. One covered value per question, counted again
 
 | Page | instruction | says it cannot be read | asks which line is meant | right value | made up |
@@ -334,7 +341,7 @@ Numbers read right, of those on the paper (7 per slip)
 
 | Slips | plain wrong (numbers, slip no., date) | silent errors with checks | accepted right | held back wrong / right | names read right (all go to a person) | slips accept / review / abstain |
 |---|---|---|---|---|---|---|
-| real, ordinary digits | 6 of 54 | **0** | 39 | 6 / 9 | 9 of 18 | 2 / 3 / 1 |
+| real, ordinary digits | 6 of 54 | **0** | 38 | 6 / 10 | 9 of 18 | 1 / 4 / 1 |
 | real, Hindi digits | 15 of 18 | **0** | 0 | 15 / 3 | 2 of 6 | 0 / 0 / 2 |
 | turned upright | 7 of 9 | **0** | 0 | 7 / 2 | 0 of 3 | 0 / 0 / 1 |
 | Gemini, ordinary digits | 5 of 63 | **0** | 56 | 3 / 4 | 18 of 21 | 4 / 3 / 0 |
@@ -351,3 +358,11 @@ Every wrong value accepted in a first score, with frozen rules, by cause (docs/f
 | right words, cut elsewhere than in the key | 0 | 0 | 0 | 0 | 1 | 15 | 13 | 32 | 0 | 61 |
 | the answer key is wrong | 0 | 0 | 0 | 0 | 0 | 2 | 7 | 8 | 0 | 17 |
 | all | 2 | 1 | 25 | 29 | 8 | 29 | 35 | 54 | 2 | 185 |
+
+The same by what a wrong value would cost
+
+| What kind of value | clean invoices, day 3 | clean invoices, day 4 | Hindi | stress | fresh stress | CORD v2 test | SROIE test | new receipts | new invoices | all |
+|---|---|---|---|---|---|---|---|---|---|---|
+| amounts, prices, quantities, taxes | 0 | 0 | 6 | 8 | 0 | 6 | 4 | 9 | 0 | 33 |
+| GSTINs, invoice numbers, dates, HSN codes | 2 | 0 | 19 | 11 | 4 | 0 | 0 | 1 | 2 | 39 |
+| names, descriptions, addresses | 0 | 1 | 0 | 10 | 4 | 23 | 31 | 44 | 0 | 113 |

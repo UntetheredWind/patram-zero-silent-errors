@@ -133,7 +133,12 @@ def main(argv: list[str] | None = None) -> None:
     print("| Cause | " + " | ".join(tests) + " | all |\n|---|" + "---|" * (len(tests) + 1))
     for c, words in CAUSES.items():
         print(f"| {words} | " + " | ".join(str(n[c, t]) for t in tests) + f" | {sum(n[c, t] for t in tests)} |")
+    from patram_trust.stakes import stakes
     print("| all | " + " | ".join(str(sum(n[c, t] for c in CAUSES)) for t in tests) + f" | {len(rows)} |")
+    kinds, m = {"amount": "amounts, prices, quantities, taxes", "code": "GSTINs, invoice numbers, dates, HSN codes", "text": "names, descriptions, addresses"}, Counter((stakes(x["field"]), x["test"]) for x in rows)
+    print("\nThe same by what a wrong value would cost\n\n| What kind of value | " + " | ".join(tests) + " | all |\n|---|" + "---|" * (len(tests) + 1))
+    for k, words in kinds.items():
+        print(f"| {words} | " + " | ".join(str(m[k, t]) for t in tests) + f" | {sum(m[k, t] for t in tests)} |")
 
 
 if __name__ == "__main__":
