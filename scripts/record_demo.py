@@ -185,7 +185,7 @@ async def act(film: Film, home: str, bill: Path | None, table: str, team: str, r
     await settled()
 
     async def code():
-        row = find("#rows tr.open", has_text="HSN").first
+        row = find("#rows tr", has=page.locator("input[aria-label='line 2, HSN']")).first
         await row.evaluate("e => { e.scrollIntoView({behavior: 'smooth', block: 'center'}); e.style.outline = '3px solid #d9480f'; }")
         await asyncio.sleep(0.8)
         await film.go(row, False, 0.35)
@@ -199,13 +199,13 @@ async def act(film: Film, home: str, bill: Path | None, table: str, team: str, r
                    "Patram reads. The bill checks. A person looks only where it matters.")
 
 
-JOIN = """async frames => {
+JOIN = """async ([frames, end]) => {
   const c = Object.assign(document.createElement('canvas'), {width: 1920, height: 1080}); document.body.append(c); const g = c.getContext('2d', {alpha: false});
   const get = async i => createImageBitmap(await (await fetch(i + '.jpg')).blob());
   const type = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9'].find(t => MediaRecorder.isTypeSupported(t));
   g.drawImage(await get(0), 0, 0, 1920, 1080);
   const rec = new MediaRecorder(c.captureStream(30), {mimeType: type, videoBitsPerSecond: 9e6}), parts = []; rec.ondataavailable = e => parts.push(e.data);
-  const ahead = new Map(); let last = 0; rec.start(1000); const t0 = performance.now(), end = frames[frames.length - 1];
+  const ahead = new Map(); let last = 0; rec.start(1000); const t0 = performance.now();
   await new Promise(done => { const timer = setInterval(() => {
     const t = (performance.now() - t0) / 1000; let i = last; while (i + 1 < frames.length && frames[i + 1] <= t) i++;
     for (let j = i; j < Math.min(i + 12, frames.length); j++) if (!ahead.has(j)) { ahead.set(j, null); get(j).then(b => ahead.set(j, b)); }
@@ -259,7 +259,7 @@ async def join(film: Film) -> Path:
         page.set_default_timeout(0)
         await page.goto(f"http://127.0.0.1:{server.server_port}/")
         async with page.expect_download(timeout=0) as d:
-            await page.evaluate(JOIN, [round(t, 3) for t, _ in film.frames[:-1]] + [round(film.spoken[-1][1], 3)])
+            await page.evaluate(JOIN, [[round(t, 3) for t, _ in film.frames], round(film.spoken[-1][1], 3)])
         got = await d.value
         path = OUT / got.suggested_filename
         await got.save_as(path)
