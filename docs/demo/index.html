@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero silent errors: Patram 1.5 with checks</title>
+<style>
+:root{--ink:#1c1b1a;--soft:#5d5a55;--line:#dedad2;--bg:#f6f4ef;--card:#fff;--ok:#1a7f4b;--warn:#9a5400;--bad:#b3261e;--accent:#27408b;--okbg:#e9f5ee;--warnbg:#fdf1df;--badbg:#fbe9e7}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,"Segoe UI","Nirmala UI","Noto Sans Devanagari",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:24px 28px 0;max-width:1480px;margin:auto}
+h1{font-size:26px;margin:0;letter-spacing:-.01em}
+#lang{float:right;font:inherit;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;padding:6px 14px;cursor:pointer}
+header p{margin:6px 0 0;color:var(--soft);max-width:78ch}
+nav{display:flex;gap:10px;overflow-x:auto;padding:18px 28px 6px;max-width:1480px;margin:auto}
+nav button{flex:0 0 148px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px;cursor:pointer;font:inherit;font-size:13px;line-height:1.3;color:inherit}
+nav button[aria-pressed=true]{outline:2px solid var(--accent);border-color:var(--accent)}
+nav img{width:100%;height:78px;object-fit:cover;object-position:top;border-radius:5px;display:block;margin-bottom:6px;background:#eee}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:24px;padding:14px 28px 60px;max-width:1480px;margin:auto}
+figure{margin:0;position:sticky;top:14px;align-self:start}
+figure img{width:100%;max-height:calc(100vh - 90px);object-fit:contain;object-position:top;border:1px solid var(--line);background:#fff;border-radius:6px}
+figcaption{color:var(--soft);font-size:13px;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.box h2{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 2px}
+.box b{font-size:21px;font-weight:650}
+.box div{font-size:13.5px;color:var(--soft)}
+.verdict{border-radius:10px;padding:12px 16px;margin:12px 0;color:#fff;font-weight:600;font-size:17px}
+.verdict small{display:block;font-weight:400;font-size:14px}
+.paper{border-left:4px solid var(--bad);background:var(--card);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+.paper b{color:var(--bad)}
+.play{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.play h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.play button,.up{font:inherit;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);padding:7px 12px;cursor:pointer}
+.play button.main{background:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+label.sw{color:var(--soft);font-size:14px;cursor:pointer}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;gap:2px;margin:10px 0 6px}
+.bar span{min-width:0;display:block}
+.key{font-size:13.5px;color:var(--soft)}
+.key b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line)}
+th,td{border-bottom:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:#efece5;font-weight:600;position:sticky;top:0}
+td input{font:inherit;width:100%;min-width:19ch;border:1px solid transparent;background:transparent;padding:2px 4px;border-radius:5px;color:inherit}
+td input:hover,td input:focus{border-color:var(--accent);background:#fff;outline:none}
+tr.changed td{background:#eef1fb}
+.accept{color:var(--ok)}.review{color:var(--warn)}.abstain{color:var(--bad)}
+.tag{display:inline-block;border-radius:5px;padding:1px 7px;font-size:12.5px;font-weight:600}
+.t-corrected{background:var(--okbg);color:var(--ok)}.t-held{background:var(--warnbg);color:var(--warn)}.t-through{background:var(--badbg);color:var(--bad)}
+.st{white-space:nowrap;font-weight:600}
+td small{color:var(--soft)}
+.tabs{display:flex;gap:4px;margin:12px 0 -1px}
+.tabs button{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:transparent;color:var(--soft);padding:9px 16px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink)}
+.tabs+.play{margin-top:0;border-radius:0 10px 10px 10px}
+.play p{margin:0 0 8px}#known button{padding:2px 8px;font-size:12.5px;border-radius:6px}.play ul{margin:4px 0 8px;padding-left:20px}
+.fix{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.fix button{font:inherit;font-size:12.5px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:6px;padding:2px 8px;cursor:pointer}
+tr.open td{background:var(--warnbg)}tr.open td input{background:#fff;border-color:#d9b98a}
+figure img{cursor:zoom-in}
+figure.zoom{position:fixed;inset:0;z-index:9;overflow:auto;background:#fff}figure.zoom img{width:200%;max-width:none;max-height:none;cursor:zoom-out}figure.zoom figcaption{display:none}
+footer{max-width:1480px;margin:auto;padding:0 28px 40px;color:var(--soft);font-size:13px}
+#busy{color:var(--soft)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}figure{position:static}figure img{max-height:60vh}header,nav,main,footer{padding-left:14px;padding-right:14px}}
+@media(max-width:600px){thead{display:none}table,tbody,tr,td{display:block}tr{padding:8px 0;border-bottom:1px solid var(--line)}td{border:none;padding:3px 10px}td:first-child{font-weight:600}.fix button{padding:7px 12px;font-size:14px}}
+</style>
+<header>
+  <button id="lang" lang="hi">हिन्दी</button>
+  <h1>Zero silent errors</h1>
+  <p data-t>Patram 1.5 reads a bill. Our checks decide which values can be trusted, and say why. Settle the marked values and save the bill, or try to fool the checks with a misread.</p>
+</header>
+<nav id="pick" aria-label="Example bills"></nav>
+<main>
+  <figure><img id="page" alt="The bill"><figcaption id="note"></figcaption></figure>
+  <section aria-live="polite">
+    <p id="busy">Loading ...</p>
+    <div id="result" hidden>
+      <div class="two">
+        <div class="box"><h2 data-t>Patram alone</h2><b id="plain"></b><div id="plain2"></div></div>
+        <div class="box"><h2 data-t>Patram with our checks</h2><b id="ours"></b><div id="ours2"></div></div>
+      </div>
+      <div id="verdict" class="verdict"></div>
+      <div id="paper"></div>
+      <div class="tabs" role="tablist"><button role="tab" id="t-save" aria-selected="true" data-t>Check and save</button><button role="tab" id="t-fool" aria-selected="false" data-t>Try to fool it</button></div>
+      <div class="play" id="save">
+        <p id="todo"></p>
+        <div id="wrong"></div>
+        <div class="row"><button class="main" id="xlsx" data-t>Save to Excel</button><button id="tally" data-t>Save for Tally</button><button id="all" hidden></button></div>
+        <p id="saved" class="key" style="margin:8px 0 0"></p>
+        <p id="known" class="key" style="margin:8px 0 0"></p>
+      </div>
+      <div class="play" id="fool" hidden>
+        <div class="row">
+          <button class="main" id="one" data-t>Misread one digit</button>
+          <button id="many" data-t>Try 100 misreads</button>
+          <button id="reset" data-t>Start over</button>
+          <label class="sw"><input type="checkbox" id="both"> <span data-t>the same mistake in both of Patram's readings</span></label>
+        </div>
+        <div id="played"></div>
+      </div>
+      <table><thead><tr><th data-t>Field</th><th data-t>Value (click to change)</th><th data-t>Status</th><th data-t>Why</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const WORD = /* words */ {accept: "✓ accepted", review: "! check", abstain: "✕ no value"};
+const TOLD = /* words */ {corrected: "caught and corrected", held: "caught, a person looks", through: "got through"};
+let examples = [], now = null, changes = {}, latest = null, server = null, python = null, turn = 0, mode = "save", state = null;
+const done = {};          // what a person settled, by bill: {id: {settled: {key: value or null}, insist}}
+const mine = x => done[x.id] ??= {settled: {}, insist: false, ticket: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)};
+const BY = /* words */ {checks: "✓ accepted", repair: "✓ accepted", memory: "✓ known from an earlier bill", confirmed: "✓ confirmed by you", typed: "✓ typed by you", empty: "left empty by you"};
+const bill = x => ({name: x.id, reading: x.reading, settled: mine(x).settled, ticket: mine(x).ticket, insist: mine(x).insist});
+const keep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+let memory = {}, lang = keep("patram-lang") === "hi" ? "hi" : "en", hindi = {};          // finished bills are remembered in this browser only
+try { memory = JSON.parse(keep("patram-memory")) || {}; } catch {}
+const T = (text, ...a) => (lang === "hi" && hindi[text] || text).replace(/\{(\d)\}/g, (_, i) => a[i]);
+const say = (o, k) => lang === "hi" ? o.hi?.[k] ?? o[k] : o[k];
+
+const show = v => v === null || v === undefined ? "" : typeof v === "number" && Math.abs(v) >= 1000
+  ? v.toLocaleString("en-IN", {maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(v) ? 0 : 2}) : String(v);
+
+async function browserPython() {            // the same rules, run in this browser: nothing is sent anywhere
+  $("busy").textContent = T("Loading the checks into your browser (about 10 MB, once) ...");
+  await new Promise((ok, no) => document.head.append(make("script", {src: "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js", onload: ok, onerror: no})));
+  const py = await loadPyodide();
+  py.unpackArchive(await (await fetch("code.zip")).arrayBuffer(), "zip");
+  return py.runPython("import json\nfrom patram_trust.planted import answer\nlambda text: json.dumps(answer(json.loads(text)))");
+}
+async function ask(request) {
+  const body = JSON.stringify(request);
+  if (server) {
+    const r = await fetch("api/answer", {method: "POST", body, headers: {"Content-Type": "application/json"}});
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  }
+  python ??= browserPython();
+  return JSON.parse((await python)(body));
+}
+const listed = () => Object.entries(changes).map(([key, c]) => ({key, ...c}));
+
+async function judge() {
+  const at = ++turn;
+  $("busy").textContent = T("Checking ...");
+  try {
+    const a = await ask({reading: now.reading, changes: listed()});
+    const f = mode === "save" ? await ask({finish: {bills: [bill(now)], memory}}) : null;
+    if (at !== turn) return;
+    latest = a; state = f?.bills[0];
+    draw();
+    $("busy").textContent = "";
+    $("result").hidden = false;
+  } catch (e) {
+    if (at === turn) $("busy").textContent = T("The checks could not run: {0}. Without internet, start it with: python scripts/demo.py", e.message);
+  }
+}
+function draw() {
+  const d = latest.after, rows = d.rows, good = rows.filter(r => r.decision === "accept"), look = rows.length - good.length;
+  const given = rows.filter(r => r.read !== null).length, planted = Object.keys(latest.outcomes).length;
+  const misread = Object.keys(now.misread).filter(k => !(k in latest.outcomes));
+  const wrong = misread.length + planted;
+  $("plain").textContent = T("{0} values, no warning", given);
+  $("plain2").textContent = wrong ? T("{0} of them wrong, and nothing says so", wrong) : now.known ? T("all of them right on this page") : T("nothing says which could be wrong");
+  $("ours").textContent = d.page === "abstain" ? T("handed back") : T("{0} accepted, {1} to check", good.length, look);
+  const by = Object.fromEntries(rows.map(r => [r.key, r]));
+  const missed = d.page === "abstain" ? 0 : misread.filter(k => by[k]?.decision === "accept" && same(by[k].value, by[k].read)).length
+    + Object.values(latest.outcomes).filter(o => o === "through").length;
+  $("ours2").textContent = missed ? T("wrong values accepted: {0}", missed) : wrong || now.known ? T("no wrong value was accepted") : "";
+  const only = d.page === "accept" && look;
+  const [text, colour] = {accept: [only ? T("✓ The numbers are confirmed; compare the rest by eye") : T("✓ Nothing to check"), "var(--ok)"], review: [T("! Look at the marked values"), "var(--warn)"],
+    abstain: [T("✕ Not reliable, enter this one by hand"), "var(--bad)"]}[d.page];
+  $("verdict").style.background = colour;
+  $("verdict").replaceChildren(text, make("small", {textContent: d.paper.length ? T("{0} of {1} values need a look; the bill itself is wrong", look, rows.length) : say(d, "why")}));
+  $("paper").replaceChildren(...say(d, "paper").map(p => make("div", {className: "paper"}, make("b", {textContent: T("Wrong on the paper itself, not misread:") + " "}), p)));
+  if (mode === "save") return drawSave();
+  const place = r => r.key in changes ? 0 : r.decision !== "accept" ? 1 : r.key in now.misread ? 2 : 3;
+  $("rows").replaceChildren(...[...rows].sort((a, b) => place(a) - place(b)).map(line));
+}
+const same = (a, b) => show(a) === show(b);
+function drawSave() {
+  const {settled, insist} = mine(now), odd = new Set(state.problems.flatMap(p => p.keys));
+  const n = state.open.length, bad = state.problems.length && !insist;
+  $("todo").textContent = n ? T("{0} left to settle. Compare each with the page (click the page to enlarge it): confirm it, type the right one, or leave it empty.", n)
+    : bad ? T("Every value is settled, but look once more:")
+    : state.problems.length ? T("Every value is settled. You looked again; the file will note what does not fit.") : state.rechecked ? T("Every value is settled, and the sums still hold.") : T("Every value is settled. Your entries on this kind of bill are not checked again.");
+  $("wrong").replaceChildren();
+  if (state.problems.length) {
+    const sure = make("input", {type: "checkbox", checked: insist, onchange: e => { mine(now).insist = e.target.checked; drawSave(); }});
+    $("wrong").append(make("ul", {}, ...state.problems.map(p => make("li", {textContent: say(p, "text")}))), make("label", {className: "sw"}, sure, " " + T("I looked again. Save it like this, with a note.")));
+  }
+  for (const b of ["xlsx", "tally"]) $(b).disabled = n > 0 || bad;
+  const ready = examples.filter(x => mine(x).ready);
+  if (!n && !bad) mine(now).ready = true; else delete mine(now).ready;
+  const all = [...new Set([...ready.filter(x => x !== now), ...(mine(now).ready ? [now] : [])])];
+  $("all").hidden = all.length < 2;
+  $("all").textContent = T("All {0} finished bills to Excel", all.length);
+  $("all").onclick = () => save("xlsx", all);
+  if (!n && !bad) { $("verdict").style.background = "var(--ok)"; $("verdict").replaceChildren(T("✓ Ready to save"), make("small", {textContent: d0()})); }
+  const place = r => r.by === null ? 0 : odd.has(r.key) ? 1 : r.key in settled ? 2 : 3;
+  $("rows").replaceChildren(...[...state.rows].sort((a, b) => place(a) - place(b)).map(r => {
+    const open = r.by === null, unread = open && r.decision === "abstain", box = make("input", {value: unread ? "" : show(r.value), spellcheck: false, placeholder: unread ? T("type what the bill says") : ""});
+    box.setAttribute("aria-label", say(r, "field"));
+    const put = v => { mine(now).settled[r.key] = v; mine(now).insist = false; $("saved").textContent = ""; judge(); };
+    box.onchange = () => put(box.value.trim() ? box.value : null);
+    const value = make("td", {}, box);
+    if (open && !unread && show(r.value).length > 19) value.append(make("small", {textContent: show(r.value)}));          // too long for the box: show it whole
+    if (r.read !== null && (unread || r.by === "typed" || r.by === "repair")) value.append(make("small", {textContent: T("Patram read {0}", show(r.read))}));
+    const status = make("td", {className: "st " + (open ? "review" : "accept"), textContent: open ? T("! your turn") : T(BY[r.by])}), fix = make("div", {className: "fix"});
+    if (open) {
+      if (r.known) fix.append(make("button", {textContent: T("Known: {0}", r.known), onclick: () => put(r.known)}));
+      if (!unread) fix.append(make("button", {textContent: T("✓ Matches the bill"), onclick: () => put(box.value)}));
+      fix.append(make("button", {textContent: T("Leave empty"), onclick: () => put(null)}));
+    } else if (r.key in settled) fix.append(make("button", {textContent: T("Undo"), onclick: () => { delete mine(now).settled[r.key]; mine(now).insist = false; judge(); }}));
+    status.append(fix);
+    return make("tr", {className: open || odd.has(r.key) && bad ? "open" : r.key in settled ? "changed" : ""}, make("td", {textContent: say(r, "field")}), value, status, make("td", {textContent: say(r, "why")}));
+  }));
+  const parties = new Set((memory.parties || []).map(p => p.who + p.gstin)).size, saved = (memory.bills || []).length;
+  $("known").replaceChildren(...(saved ? [T("Remembered in this browser only: {0} suppliers and buyers, {1} finished bills.", parties, saved) + " ",
+    make("button", {textContent: T("Forget all"), onclick: () => { memory = {}; keep("patram-memory", null); judge(); }})] : []));
+}
+const ENDS = /* words */ {corrected: "{0} corrected", held: "{0} held for a person", through: "{0} got through"};
+const COUNT = /* words */ {checks: "{0} accepted by the checks", repair: "{0} corrected by the checks", memory: "{0} known from an earlier bill", confirmed: "{0} confirmed by you", typed: "{0} typed by you", empty: "{0} left empty"};
+const d0 = () => { const c = {}; state.rows.forEach(r => c[r.by] = (c[r.by] || 0) + 1);
+  return Object.entries(COUNT).filter(([k]) => c[k]).map(([k, text]) => T(text, c[k])).join(", "); };
+async function save(format, list) {
+  try {
+    const f = await ask({finish: {bills: list.map(bill), format, memory}});
+    if (f.refused) { $("saved").textContent = say(f, "refused") + "."; return; }
+    const a = make("a", {href: `data:${f.file.type};base64,${f.file.data}`, download: f.file.name});
+    document.body.append(a); a.click(); a.remove();
+    memory = f.memory; keep("patram-memory", JSON.stringify(memory));
+    drawSave();
+    $("saved").textContent = f.ledgers ? T("Saved {0}. Before importing, these ledgers must exist in Tally: {1}.", f.file.name, f.ledgers.join(", ")) : T("Saved {0}. It also lists who decided each value.", f.file.name);
+  } catch (e) { $("saved").textContent = T("That did not work: {0}", e.message); }
+}
+$("xlsx").onclick = () => save("xlsx", [now]);
+$("tally").onclick = () => save("tally", [now]);
+function tab(to) {
+  mode = to; changes = {}; $("played").replaceChildren();
+  for (const t of ["save", "fool"]) { $(t).hidden = t !== to; $("t-" + t).setAttribute("aria-selected", t === to); }
+  judge();
+}
+$("t-save").onclick = () => tab("save");
+$("t-fool").onclick = () => tab("fool");
+$("page").onclick = () => $("page").parentElement.classList.toggle("zoom");
+function line(r) {
+  const was = latest.before.rows.find(b => b.key === r.key), told = latest.outcomes[r.key];
+  const box = make("input", {value: show(r.read), readOnly: !latest.can_change.includes(r.key), spellcheck: false});
+  box.setAttribute("aria-label", say(r, "field"));
+  box.onchange = () => { plant(r.key, box.value, was); };
+  const value = make("td", {}, box);
+  if (told && was) value.append(make("small", {textContent: T("really: {0}", show(was.read))}));
+  else if (r.key in now.misread) value.append(make("small", {textContent: T("misread by Patram; the bill prints {0}", show(now.misread[r.key]))}));
+  if (r.value !== null && !same(r.value, r.read)) value.append(make("br"), make("small", {textContent: T("corrected to {0}", show(r.value))}));
+  const status = make("td", {className: "st " + r.decision, textContent: T(WORD[r.decision])});
+  if (told) status.append(make("br"), make("span", {className: "tag t-" + told, textContent: T(TOLD[told])}));
+  return make("tr", {className: told ? "changed" : ""}, make("td", {textContent: say(r, "field")}), value, status, make("td", {textContent: say(r, "why")}));
+}
+function plant(key, value, was) {
+  if (same(value.replace(/,/g, ""), String(was.read).replace(/,/g, ""))) delete changes[key];
+  else changes[key] = {new: value, both: $("both").checked};
+  $("played").replaceChildren();
+  judge();
+}
+$("one").onclick = () => {
+  const can = latest.after.rows.filter(r => r.decision === "accept" && latest.can_change.includes(r.key) && !(r.key in changes) && /\d/.test(String(r.read)));
+  if (!can.length) return;
+  const r = can[Math.floor(Math.random() * can.length)], s = String(r.read), at = [...s].flatMap((c, i) => /\d/.test(c) ? [i] : []);
+  const i = at[Math.floor(Math.random() * at.length)], digits = [..."0123456789"].filter(d => d !== s[i] && !(i === at[0] && d === "0"));
+  plant(r.key, s.slice(0, i) + digits[Math.floor(Math.random() * digits.length)] + s.slice(i + 1), latest.before.rows.find(b => b.key === r.key));
+};
+$("many").onclick = async () => {
+  $("many").disabled = true;
+  $("played").textContent = T("Misreading one digit, 100 times ...");
+  try {
+    const t = await ask({reading: now.reading, trial: 100, both: $("both").checked, seed: Math.floor(Math.random() * 1e6)});
+    const parts = [[ENDS.corrected, t.corrected, "var(--ok)"], [ENDS.held, t.held, "#d99a3d"], [ENDS.through, t.through.length, "var(--bad)"]];
+    const bar = make("div", {className: "bar", ariaHidden: "true"}, ...parts.filter(p => p[1]).map(p => { const s = make("span"); s.style.cssText = `flex:${p[1]};background:${p[2]}`; return s; }));
+    const key = make("div", {className: "key"}, ($("both").checked ? T("Of {0} misreads, one at a time, the same in both readings:", t.n) : T("Of {0} misreads, one at a time:", t.n)) + " ");
+    parts.forEach(([w, n], i) => key.append(make("b", {textContent: T(w, n)}), i < 2 ? ", " : "."));
+    const kinds = {};
+    const shown = {};
+    t.through.forEach(x => { const f = x.field.replace(/^line \d+, /, ""); kinds[f] = (kinds[f] || 0) + 1; shown[f] = say(x, "field").replace(/^\S+ \d+, /, ""); });
+    if (t.through.length) key.append(make("br"), T("What got through: {0}.", Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([f, n]) => shown[f] + " (" + n + ")").join(", ")) +
+      (Object.keys(kinds).every(f => /HSN|number|date|name|description/i.test(f)) ? " " + T("No sum on the bill contains these.") : ""));
+    $("played").replaceChildren(bar, key);
+  } catch (e) { $("played").textContent = T("That did not work: {0}", e.message); }
+  $("many").disabled = false;
+};
+$("reset").onclick = () => { changes = {}; $("played").replaceChildren(); judge(); };
+
+function choose(x) {
+  now = x; changes = {}; latest = null; $("saved").textContent = ""; $("page").parentElement.classList.remove("zoom");
+  $("page").src = x.image; $("note").textContent = T(x.note); $("played").replaceChildren(); $("result").hidden = true;
+  [...$("pick").children].forEach(b => b.dataset.id && b.setAttribute("aria-pressed", b.dataset.id === x.id));
+  judge();
+}
+function thumb(x) {
+  const b = make("button", {onclick: () => choose(x)}, make("img", {src: x.image, alt: ""}), make("span", {textContent: T(x.title)}));
+  b.dataset.id = x.id;
+  return b;
+}
+async function upload(file) {
+  $("busy").textContent = T("Patram is reading {0} (half a minute to two minutes) ...", file.name);
+  $("result").hidden = true;
+  const r = await fetch("api/read?name=" + encodeURIComponent(file.name), {method: "POST", body: file});
+  if (!r.ok) { $("busy").textContent = T("Reading failed: {0}", await r.text()); return; }
+  for (const x of await r.json()) { examples.push(x); $("pick").append(thumb(x)); choose(x); }
+}
+function frame() {          // everything around the bill, in the language chosen
+  document.documentElement.lang = lang;
+  $("lang").textContent = lang === "hi" ? "English" : "हिन्दी"; $("lang").lang = lang === "hi" ? "en" : "hi";
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = T(e.dataset.t ||= e.textContent.replace(/\s+/g, " ").trim()));
+  $("pick").replaceChildren(...examples.map(thumb));
+  if (server?.reads) {
+    const input = make("input", {type: "file", accept: "image/*,.pdf", hidden: true, onchange: e => e.target.files[0] && upload(e.target.files[0])});
+    $("pick").prepend(make("button", {onclick: () => input.click()}, make("b", {textContent: T("+ Your own bill")}), make("br"), server.reads === "api" ? T("Photo, scan or PDF. It is sent to BharatGen's Patram API") : T("Photo, scan or PDF, read by Patram on this machine")), input);
+  }
+  $("foot").textContent = [T("Patram's answers were saved from real runs of Patram 1.5 7B at full precision. A changed value keeps the high confidence Patram had in the right one, so nothing gives it away."),
+    server ? T("The checks run on this computer.") : T("The checks run in your browser; nothing is sent anywhere."),
+    T("Invoices and the slip are synthetic. Hindi credit note: hyperbots-inc/synthetic-hindi-business-documents, CC BY 4.0. Receipt: CORD v2, CC BY 4.0."),
+    lang === "hi" ? T("The Hindi was written with an AI model.") : ""].join(" ");
+}
+$("lang").onclick = () => {
+  lang = lang === "hi" ? "en" : "hi"; keep("patram-lang", lang); frame();
+  if (!now) return;
+  $("saved").textContent = ""; $("played").replaceChildren(); $("note").textContent = T(now.note);
+  [...$("pick").children].forEach(b => b.dataset.id && b.setAttribute("aria-pressed", b.dataset.id === now.id));
+  if (latest) draw();
+};
+(async () => {
+  try { const r = await fetch("api/health"); server = r.ok ? await r.json() : null; } catch { server = null; }
+  try { examples = await (await fetch(server ? "api/examples" : "examples.json")).json(); }
+  catch { $("busy").textContent = "Open this page through: python scripts/demo.py"; return; }
+  try { hindi = await (await fetch("hindi.json")).json(); } catch {}
+  frame();
+  choose(examples[0]);
+})();
+</script>
+</html>
