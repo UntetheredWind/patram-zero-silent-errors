@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checking bills: a short test</title>
+<style>
+:root{--ink:#1c1b1a;--soft:#5d5a55;--line:#dedad2;--bg:#f6f4ef;--ok:#1a7f4b;--warn:#9a5400;--accent:#27408b;--warnbg:#fdf1df}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+.card{max-width:720px;margin:6vh auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 30px;font-size:16px}
+.card h1{font-size:24px;margin:0 0 10px}.card li{margin:5px 0}
+button{font:inherit;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);padding:6px 12px;cursor:pointer}
+button.main{background:var(--accent);color:#fff;font-weight:600;padding:9px 20px}button:disabled{opacity:.45;cursor:default}
+label{display:block;margin:12px 0}input[type=number]{width:80px;font:inherit;padding:5px 8px}
+#work{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);height:100vh}
+#left{overflow:auto;background:#e9e6df;padding:10px}#left img{width:100%;display:block;cursor:zoom-in}#left.zoom img{width:210%;max-width:none;cursor:zoom-out}
+#right{overflow:auto;padding:0 14px 20px}
+#top{position:sticky;top:0;background:var(--bg);padding:12px 0;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);z-index:2}#top span{flex:1}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);margin-top:10px}td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top;font-size:14px}
+table.marked{table-layout:fixed}table.marked td:nth-child(1){width:20%}table.marked td:nth-child(2){width:44%}
+td input{font:inherit;width:100%;border:1px solid var(--line);border-radius:5px;padding:3px 6px}tr.open td{background:var(--warnbg)}tr.open input{border-color:#d9b98a}
+td small{color:var(--soft);display:block}td button{font-size:12.5px;padding:2px 8px;margin:0 4px 4px 0}.ok{color:var(--ok);font-weight:600}
+</style>
+<div id="app"></div>
+<script>
+"use strict";
+const DATA = /*DATA*/null;
+const app = document.getElementById("app");
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const show = v => v === null || v === undefined ? "" : typeof v === "number" && Math.abs(v) >= 1000 ? v.toLocaleString("en-IN", {maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(v) ? 0 : 2}) : String(v);
+// Four orders, so that neither way of working always comes first or always gets the same bills.
+const ORDERS = [[["all", "X"], ["marked", "Y"]], [["marked", "X"], ["all", "Y"]], [["all", "Y"], ["marked", "X"]], [["marked", "Y"], ["all", "X"]]];
+const TELL = {
+  all: ["Way A: check everything", ["On the right are the values a computer read from the bill. Some are wrong, and nothing tells you which.", "Compare every value with the bill. Correct what is wrong. Leave a box empty if the bill does not say it.", "Click Done."]],
+  marked: ["Way B: check only the marked values", ["On the right are the values a computer read from the bill. The yellow ones at the top could not be proven. The others were accepted by a program.", "Look only at the yellow ones: click \"Matches the bill\", type the right value, or \"Leave empty\".", "You may correct any other value too, but you do not have to check them.", "Click Done."]]};
+let result = null, steps = [], at = 0;
+const store = () => { try { localStorage.setItem("people-test", JSON.stringify({result, at})); } catch {} };
+
+function card(title, ...kids) { app.replaceChildren(make("div", {className: "card"}, make("h1", {textContent: title}), ...kids)); scrollTo(0, 0); }
+const list = items => make("ul", {}, ...items.map(t => make("li", {textContent: t})));
+const go = (text, onclick) => make("button", {className: "main", textContent: text, onclick});
+
+function plan(n) {
+  return ORDERS[(n - 1) % 4].flatMap(([way, half]) => [{tell: way}, {way, bill: DATA.practice[way], practice: true}, ...DATA.halves[half].map((bill, i) => ({way, bill, n: i + 1}))]);
+}
+function welcome() {
+  const number = make("input", {type: "number", min: 1, max: 99, required: true}), project = make("input", {type: "checkbox"}), work = make("input", {type: "checkbox"});
+  const old = (() => { try { return JSON.parse(localStorage.getItem("people-test")); } catch { return null; } })();
+  card("Checking bills: a short test", make("p", {textContent: "About 20 minutes on a laptop or computer. You check 10 made-up bills in two different ways, with one practice bill before each way. We test the program, not you."}),
+    list(["Do it in one sitting, at the speed you would work at normally. Take breaks only between two bills.", "Click on the bill to enlarge it.", "Commas and capital letters do not matter. 1,200 and 1200 are the same.", "Please do not talk about the bills with others who will do the test."]),
+    make("label", {}, "Your number (you were given one): ", number), make("label", {}, project, " I worked on this project"), make("label", {}, work, " I check or enter bills at work or in my shop"),
+    go("Start", () => { if (!number.reportValidity()) return; result = {version: 1, person: +number.value, project: project.checked, work: work.checked, started: new Date().toISOString().slice(0, 10), bills: []}; steps = plan(result.person); at = 0; store(); next(); }),
+    ...(old?.result && old.at < plan(old.result.person).length ? [" ", make("button", {textContent: "Go on where I stopped", onclick: () => { result = old.result; at = old.at; steps = plan(result.person); next(); }})] : []),
+    make("p", {}, make("small", {textContent: "Nothing is sent anywhere. At the end you save one small file: your number, the two ticks, the times, and the values you entered. No name."})));
+}
+function next() {
+  const s = steps[at];
+  if (!s) return finish();
+  if (s.tell) return card(TELL[s.tell][0], list(TELL[s.tell][1]), go("Go to the practice bill", () => { at++; store(); next(); }));
+  card(s.practice ? "Practice bill" : "Bill " + s.n + " of 5", make("p", {textContent: s.practice ? "This one does not count. Take your time." : TELL[s.way][0] + ". The time starts when you click. You can take a break now."}), go("Show the bill", () => work(s)));
+}
+function work(s) {
+  const bill = DATA.bills[s.bill], marked = s.way === "marked", value = {}, open = new Set(), touched = new Set(), began = performance.now();
+  let away = 0, left = null;
+  const seen = () => { if (document.hidden) left = performance.now(); else if (left !== null) { away += performance.now() - left; left = null; } };
+  document.addEventListener("visibilitychange", seen);
+  bill.rows.forEach(r => { value[r.key] = marked ? r.ours : r.read; if (marked && r.open) open.add(r.key); });
+  const done = go("Done", () => {
+    document.removeEventListener("visibilitychange", seen);
+    result.bills.push({bill: s.bill, way: s.way, practice: !!s.practice, seconds: Math.round((performance.now() - began) / 100) / 10, away: Math.round(away / 100) / 10, touched: [...touched], values: value});
+    at++; store(); next();
+  });
+  const say = make("span"), rows = marked ? [...bill.rows].sort((a, b) => b.open - a.open) : bill.rows;
+  const refresh = () => { done.disabled = open.size > 0; say.textContent = marked ? (open.size ? "Marked values left: " + open.size : "All marked values are settled") : "Compare every value with the bill"; };
+  const body = make("tbody", {}, ...rows.map(r => {
+    const box = make("input", {value: show(value[r.key]), spellcheck: false, autocomplete: "off"}), tr = make("tr", {className: open.has(r.key) ? "open" : ""}), last = make("td");
+    box.setAttribute("aria-label", r.field);
+    const settle = v => { value[r.key] = v; touched.add(r.key); open.delete(r.key); tr.className = ""; if (marked && r.open) last.replaceChildren(make("span", {className: "ok", textContent: "✓"})); refresh(); };
+    box.onchange = () => settle(box.value.trim() || null);
+    if (open.has(r.key)) last.append(make("button", {textContent: "✓ Matches the bill", onclick: () => settle(box.value.trim() || null)}), make("button", {textContent: "Leave empty", onclick: () => { box.value = ""; settle(null); }}), make("small", {textContent: r.why}));
+    tr.append(make("td", {textContent: r.field}), make("td", {}, box, ...(show(value[r.key]).length > 32 ? [make("small", {textContent: show(value[r.key])})] : [])), ...(marked ? [last] : []));
+    return tr;
+  }));
+  const pane = make("div", {id: "left"}, make("img", {src: bill.image, alt: "The bill", onclick: () => pane.classList.toggle("zoom")}));
+  app.replaceChildren(make("div", {id: "work"}, pane, make("div", {id: "right"}, make("div", {id: "top"}, say, done), make("table", {className: s.way}, body))));
+  refresh();
+}
+function finish() {
+  const file = () => { const a = make("a", {href: URL.createObjectURL(new Blob([JSON.stringify(result)], {type: "application/json"})), download: "people-" + result.person + ".json"}); document.body.append(a); a.click(); a.remove(); };
+  card("Finished, thank you!", make("p", {textContent: "Save the file and send it to the person who gave you this test."}), go("Save people-" + result.person + ".json", file));
+}
+if (innerWidth < 900) card("Please use a laptop or computer", make("p", {textContent: "The bill and the values must fit side by side. Open this file on a larger screen, or make the window wider and reload."}));
+else welcome();
+</script>
+</html>
