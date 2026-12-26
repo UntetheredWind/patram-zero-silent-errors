@@ -1,0 +1,156 @@
+% Zero silent errors: the two-page write-up.
+%
+% To edit: upload this file with tradeoff.png and demo.png to overleaf.com (New project > Upload), compiler pdfLaTeX.
+% On this computer: python scripts/make_writeup.py  (needs tectonic, latexmk or pdflatex). It stops if there are more than two pages.
+% Everything still open is marked with \open{...} and shows up yellow in the PDF.
+
+\documentclass[a4paper,9pt]{extarticle}
+
+% ---------------------------------------------------------------- fill in here
+\newcommand{\team}{\open{team name}}
+\newcommand{\repo}{\open{repository}}            % \href{https://github.com/...}{github.com/...}
+\newcommand{\demolink}{\open{link}}
+
+% ---------------------------------------------------------------- look
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=15mm,right=15mm,top=12mm,bottom=11mm]{geometry}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,booktabs,tabularx,array,enumitem,titlesec,caption}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Zero silent errors: let the bill prove the reader right}}
+
+\definecolor{ink}{HTML}{27408B}
+\definecolor{soft}{HTML}{5D5A55}
+\definecolor{band}{HTML}{EEF1F8}
+\definecolor{gap}{HTML}{FFF1B8}
+\newcommand{\open}[1]{\colorbox{gap}{#1}}
+\newcommand{\step}[1]{\textcolor{ink}{\textbf{#1}}}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\fboxsep}{1.5pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\titleformat{\section}{\normalfont\large\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{6pt plus 1pt}{1.5pt}
+\setlist[itemize]{leftmargin=11pt,itemsep=1pt,topsep=1pt,parsep=0pt}
+\captionsetup{font={footnotesize,color=soft},skip=2pt,labelformat=empty,justification=raggedright,singlelinecheck=false}
+\pagestyle{empty}
+
+\begin{document}
+
+{\LARGE\bfseries Zero silent errors: let the bill prove the reader right}\\[2pt]
+{\color{soft}Patram Innovision Hackathon, Track 3 \,$\cdot$\, \team{} \,$\cdot$\, Code: \repo{} \,$\cdot$\, Demo: \demolink}
+
+\section{Problem}
+Shopkeepers and accountants in India copy numbers from paper bills into their books, by hand or with AI. A wrong digit looks just like a right one, so nobody notices
+until it costs money. India's national auditor found 8.28 lakh GST records in which CGST and SGST differed by more than Rs~1,000 (CAG Report 5 of 2022). Checking everything
+again by eye is slow and misses errors. A person needs to know \textbf{which} numbers to look at, and why.
+
+\section{Approach}
+Patram 1.5 7B reads the bill as it is, with no fine-tuning and no second model. The checks around it are plain code. A bill is full of numbers that prove each other, and we use that:
+
+\smallskip
+\colorbox{band}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+\step{1. Level} a crooked page. \step{2. Read} it as fields, as page text, and enlarged. \step{3. Check} quantity $\times$ price, line totals, tax, the amount in words (English and Hindi), the GSTIN
+check character, the readings against each other, and token probability. \step{4. Repair} a value only if the page itself shows the other one. \step{5. Ask again}, alone, for each value in doubt.
+\step{6. Decide} for every value: \textbf{accept}, \textbf{review} or \textbf{abstain}, with the reason in plain words. What decides money or tax is shown first, names after it.}}
+
+\begin{itemize}
+\item \textbf{One core for any bill.} On an unknown layout it finds by itself which columns multiply and which numbers add up. A few extra rules cover GST invoices and mandi slips.
+\item \textbf{Misread, or wrong on the paper?} If every reading shows the same numbers and the sum still fails, the bill itself is most likely wrong. We say so and correct nothing.
+\end{itemize}
+
+\section{What we learned about Patram 1.5}
+\begin{itemize}
+\item \textbf{It knows when it cannot see, if you ask for one value at a time.} We covered 60 values. Asked for the whole invoice at once, Patram invented 30 of them. Asked for each alone, it invented none,
+or one with a different wording. So every doubtful value is asked for again, alone.
+\item \textbf{It does not know when it has misread.} Told to mark doubtful values, it marked 3 of 111 wrong ones. Its token probability knows more, so we use that and not its word.
+\item \textbf{Reading twice is weak proof.} The second reading repeated 26 of 49 misreads. Enlarged parts, read character by character, repeated 12. That helped on invoices; on new receipts it did not.
+\item \textbf{Arithmetic belongs in code.} Asked step by step whether a bill adds up, Patram found 5 of 12 misprinted bills and blamed 4 of 10 correct ones. Our rules: 12 and 0, on bills they had seen before.
+On a mandi slip in quintals it converted all three weights to kg by itself, all three wrongly; the slip's own sums put them right.
+\end{itemize}
+
+\section{Results}
+Every row was scored \textbf{once, with the rules frozen before Patram read the pages}. We changed rules only afterwards, and then tested them on new pages.
+
+\smallskip
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{75mm}rRRRR@{}}
+\toprule
+Test, first score (documents) & values & wrong from Patram alone, no warning & wrong and accepted with our checks & accepted without a person & right among accepted\\
+\midrule
+Clean GST invoices, synthetic (150) & 5,244 & 67 & \textbf{3} & 99.8\% & 99.9\%\\
+Stress: blur, skew, copies, hidden instructions, misprints (142) & 4,825 & 176 & \textbf{29} & 94.3\% & 99.4\%\\
+Fresh stress pages, strongest damage (60) & 1,788 & 96 & \textbf{8} & 88.4\% & 99.5\%\\
+Hindi invoices and credit notes, public (26) & 810 & 157 & \textbf{25} & 67.5\% & 95.4\%\\
+CORD v2 test receipts, public benchmark (100) & 1,148 & 73 & \textbf{29} & 77.9\% & 96.8\%\\
+SROIE test receipts, public benchmark (361) & 1,444 & 116 & \textbf{35} & 71.4\% & 96.6\%\\
+\rowcolor{band}\textbf{Final rules:} new GST invoices, all different (100) & 3,538 & 144 & \textbf{2} & 91.8\% & 99.9\%\\
+\rowcolor{band}\textbf{Final rules:} new CORD and SROIE receipts (250) & 2,221 & 137 & \textbf{54} & 83.3\% & 97.1\%\\
+\midrule
+\textbf{All} & 21,018 & 966 & \textbf{185} & 90.1\% & 99.0\%\\
+{\color{soft}\quad 95\% range, by document} & & & & {\color{soft}89.1--91.0} & {\color{soft}98.8--99.2}\\
+Real pharmacy bills, 44 layouts, medicine lines only (101) & 628 & 31 & \textbf{6} & 90\% & 98.9\%\\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+\textbf{Against simpler methods}, on the same answers of Patram, in the two tests of the final rules:
+
+\smallskip
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{75mm}RRRR@{}}
+\toprule
+ & 100 invoices: accepted & wrong among them & 250 receipts: accepted & wrong among them\\
+\midrule
+Patram alone, everything accepted & 100.0\% & 144 & 96.9\% & 137\\
+Accept what both readings show & 95.8\% & 68 & 94.2\% & 122\\
+Token probability, cut-off set to our share of errors & 0.0\% & 0 & 82.3\% & 53\\
+\rowcolor{band}\textbf{Our checks} & \textbf{91.8\%} & \textbf{2} & \textbf{83.3\%} & \textbf{54}\\
+\bottomrule
+\end{tabularx}}
+
+\begin{itemize}
+\item \textbf{On receipts token probability alone does as well as we do,} because no sum contains a name. There it decides the names, and sums the numbers.
+\item \textbf{What carries it:} on the new invoices 47 wrong values pass without the sums, 48 without the GST number and state rules, 2 with everything.
+\item \textbf{Real bills, checked by eye:} 25 of the 31 disagreements are real misreads. 22 went to a person, 2 were corrected, \textbf{1} got through. The other 6 are gaps in the labels.
+\item \textbf{Hidden instructions:} 20 pages told AI readers to report something else. Patram obeyed on none. \textbf{Bills wrong on the paper:} all 30 fresh ones were held back, no correct one was blamed.
+\end{itemize}
+
+\begin{figure}[h!]
+\begin{minipage}[t]{0.515\linewidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{tradeoff.png}
+\caption{The trade-off, with today's rules. All five sets have been seen since their first score, so the table is the fair number.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.465\linewidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{demo.png}
+\caption{The demo: plant 100 misreads and see what is caught. Runs in a browser, without a GPU.}
+\end{minipage}
+\end{figure}
+
+\section{What got through, and why}
+We looked at all 185 wrong values accepted in the first scores: 113 names, descriptions and addresses, 39 GSTINs, invoice numbers, dates and HSN codes, and 33 amounts, prices and quantities. The repository lists each with its cause.
+\begin{itemize}
+\item \textbf{74: right value, wrong place.} The original invoice's number on a credit note; HSN codes of two lines swapped on a crooked page.
+\item \textbf{22: misread, and nothing contradicted it.} HSN 998719 read as 996719, in both readings. Codes, dates and names are in no sum and remain our weak spot.
+\item \textbf{7: Patram wrote what should be there.} A bill printed 4,07,920 where 4,09,920 would be right, and Patram answered 4,09,920. \textbf{4: our own repair was wrong,} two of them blurred GSTINs that fitted the check character by chance.
+\item \textbf{78: not misread at all.} 61 names cut differently than in the answer key, 17 errors in the key. We still count them.
+\end{itemize}
+A bill that is wrong but consistent looks right to us: we check that a bill agrees with itself, not that it is honest. A separate warning names pages that are no bill and values that cannot be true, such as a date in 2099 (false alarms: 19 of 1,696 bills); a careful fake still passes. Names in Hindi have no check, so a person compares every one.
+
+\section{Use today, and next steps}
+A person settles only the marked values. The sums then run once more, because a typing slip is a silent error too, and the bill goes to Excel, or as a purchase entry to Tally \open{not tried in Tally yet},
+with a list of who decided each value. The tool \textbf{remembers suppliers}: on 180 test pages it confirmed 17 marked GSTINs and names, none wrongly, offered the known one on 40 more, and it warns before a bill is
+entered twice. Page and reasons also come in Hindi. It runs on one 20~GB GPU or on Kaggle's free ones, in about 2.6 minutes per invoice, or without a GPU through BharatGen's API in about a minute (10 invoices tried: 321 of
+322 fields as on our GPUs). If a server sends no token probabilities, more goes to a person: 64\% of invoice values are accepted instead of 92\%, none of them wrong. \open{If done: measured with people, minutes and missed errors per bill.}
+\textbf{Next:} check HSN codes against the goods described, as no sum contains them, and spend a week with a shop's accountant, on their own bills.
+
+\smallskip
+{\footnotesize\color{soft}\textbf{python scripts/evaluate.py --check} recomputes every result from Patram's saved answers and the frozen rules in under a minute, without a GPU. \textbf{scripts/check\_document.py} reads your own bill;
+\textbf{scripts/smoke\_test.py} tells you first whether your computer is ready. Data: CORD v2, SROIE, Hyperbots' Hindi documents and the pharmacy bills, all listed as CC BY 4.0; the rest is synthetic. No benchmark data was used for training.\par}
+
+\end{document}
