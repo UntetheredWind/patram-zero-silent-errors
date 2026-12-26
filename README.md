@@ -18,7 +18,7 @@ python scripts/demo.py                  # settle a bill and save it to Excel or 
 python scripts/evaluate.py --check      # compute every result again from Patram's saved answers, in seconds
 ```
 
-Both need only Python 3.12 or newer, nothing to install.
+Both need only Python 3.12 or newer, nothing to install. For your own bills see [below](#check-your-own-document); `python scripts/smoke_test.py` first tells you whether this computer is ready.
 
 ## Results
 
@@ -37,6 +37,18 @@ Every test was scored **once, with the rules frozen before Patram read its pages
 | **All** | **21,018** | **966** | **185** | **90.1%** | **99.0%** |
 | 101 real pharmacy bills, 44 layouts; labelled medicine lines only | 628 | 31 | **6** | 90% | 98.9% |
 
+**Against simpler methods**, on the same answers of Patram (`python scripts/rigour.py`):
+
+| The two tests of the final rules | 100 new invoices: accepted | wrong among them | 250 new receipts: accepted | wrong among them |
+|---|---|---|---|---|
+| Patram alone, everything accepted | 100.0% | 144 | 96.9% | 137 |
+| Accept what both readings show | 95.8% | 68 | 94.2% | 122 |
+| Accept by token probability, cut-off set to our share of errors | 0.0% | 0 | 82.3% | 53 |
+| **Our checks** | **91.8%** | **2** | **83.3%** | **54** |
+
+On invoices nothing simpler comes close. On receipts token probability alone does as well as we do. Asking Patram itself whether a bill adds up, step by step, found 5 of 12 misprinted bills and blamed 4 of 10
+correct ones; our arithmetic found 12 and blamed none, on bills it had seen before.
+
 - **Final rules, new invoices:** 2 of 144 misreads got through. Accepting whatever both readings show would let 68 through. Token probability alone cannot do it: even among the values Patram
   is surest of (21% of all) 3 are wrong. Both that got through were our own repairs of a badly blurred GSTIN; that is fixed (see the log).
 - **Final rules, new receipts:** of the 54, 40 are not misread: 32 names cut elsewhere than in the answer key, 8 errors in the key. 13 are the right value in the wrong place, 1 is a misread.
@@ -51,6 +63,7 @@ Every test was scored **once, with the rules frozen before Patram read its pages
   against our 78%, SROIE 82% against 71%). On CORD's numbers our checks were far ahead (84% against 45%); names and addresses, which no sum contains, tipped the balance.
   So we changed who decides those: see the next section.
 - **Weak spots:** codes, dates and names are in no sum. A misread that appears in both readings passes there. [All 185, by cause](docs/failures.md).
+- **What the 185 are:** 113 names, descriptions and addresses, 39 GSTINs, invoice numbers, dates and HSN codes, and 33 amounts, prices and quantities.
 
 ![Share of values accepted against share wrong among them, with our checks and with Patram's token probability alone, on five sets](docs/tradeoff.png)
 
@@ -80,6 +93,8 @@ Every test was scored **once, with the rules frozen before Patram read its pages
 | Without the second reading | 84.4% | 53 | 79.7% | 2 | 73.3% | 66 | 85.8% | 55 |
 | Without the enlarged look | | | 92.0% | 4 | | | | |
 
+- **Why 63 here and 65 in the table at the top:** this table leaves out the first 100 clean invoices, with their 2 wrong values. The rules of that day only marked values as suspect or repaired; there was no
+  accept or review yet, so no check can be switched off in the same way.
 - **The sums and the GST rules carry the invoices, token probability carries the receipts.** Repairs save work (2 to 3 points) but let 7 wrong values
   through in the first tests and 2 in the last.
 - **Simpler methods on the first invoice tests:** accepting what both readings show lets 298 wrong values through against our 63. Token probability, even with its best cut-off chosen with the answers,
@@ -219,6 +234,18 @@ filled in. A bill with the same supplier and invoice number as an earlier one ge
 as the place of supply because only the name was compared: now the code next to it has to fit as well (Tamil Nadu is 33). No published number changed.
 The demo showed another gap: a misread rounding of more than a rupee made the page blame the bill. It no longer does; such a misread is corrected or goes to a person, as before.
 
+**26 December, later: money first, mandi units, odd files.** None of this changes a decision on an invoice or a receipt, and no published score of theirs moved.
+
+- **What decides money or tax comes first** (`patram_trust/stakes.py`). The report and the demo list doubtful amounts, GSTINs, numbers, dates and HSN codes before names and descriptions, and say so when only names are left.
+  A name that nothing confirms still goes to a person.
+- **Mandi slips in other units** (`patram_trust/slip.py`): weights in quintals or tonnes, rates per kg or per 20 kg, and bags x weight of one bag. Patram often misreads the word after a number: it wrote "per kg" for
+  "per quintal" on 6 of our 17 slips. So a converted value is accepted only if the page text shows the unit **and** net weight x rate = amount works with it. Wide limits stop numbers of the wrong size, such
+  as bags that weigh more than a tenth of the load.
+- **Two gaps found on the way.** Quintals misread as kg could pass for two of the three weights, because 18.6 - 0.6 = 18 holds in any unit. And of two readings one rupee apart either could pass, because the sum allows for
+  rounding. Both go to a person now. On our 17 slips that costs one right value, 101 accepted instead of 102, and still none wrong.
+- **Tested on made-up readings** (`tests/test_slip_units.py`, 5,400 of them, none wrong and accepted) **and on one slip that Patram really read.** Asked for kg, Patram converted the quintals itself and got all three weights
+  wrong (22 quintals became 1,100 kg). The page text had the printed numbers, and the sums chose them. One drawn slip is an example, not a score.
+
 **Tried and dropped, 25 December:** one score learned from all signals together (logistic regression on the 120 design receipts). It gave no reliable gain over token probability alone.
 
 ## Check your own document
@@ -250,6 +277,59 @@ that machine. The 100 new invoices took 2.6 minutes each (median).
 a mandi slip. The kind was right on all five, both misprints were found and explained, and all 135 accepted values are right. It took 57 to 127 seconds per page after
 under 3 minutes of loading. Not tried this way yet: a plain receipt.
 
+### Is it ready? One command, bills nobody has seen
+
+```bash
+python scripts/smoke_test.py          # no GPU, no key, seconds: everything except Patram, with a stand-in reader
+python scripts/smoke_test.py --api    # Patram reads the same kind of bills through the API (or --gpu on this machine)
+```
+
+It draws new bills at that moment, a different set each time: a GST invoice, a PDF of two invoices, a till receipt 14 times as long as wide, and a mandi slip in quintals. Beside them it puts a damaged picture and
+a file that is no PDF. It checks that every page gets its report, that the broken files are named and skipped, and compares each accepted value with what it printed. The stand-in misreads one digit per page and sends no
+token probabilities: on 120 sets of bills no wrong value was accepted. That says nothing about Patram's reading.
+
+**One run with Patram itself** (API, 26 December, `--seed 2612`, five pages, 37 questions, under 3 minutes): all five reported, both broken files named, 113 of 123 printed values accepted, all of them right. Patram had four
+values wrong: the three weights of the slip, which were corrected, and an IGST that is not on the invoice, which was held back along with seven right values beside it. These are clean drawn pages, easier than photos.
+
+### Does the document make sense?
+
+Our other checks ask whether Patram read the page rightly and whether the numbers agree. An invented bill passes both: of 100 made-up invoices with correct sums, all 100 were fully accepted, and so was a cricket
+table that adds up. So the report and the demo now carry a separate warning (`patram_trust/sense.py`). **It changes no decision and no score.** It speaks up if
+
+- the page is not a bill: no words a bill has, or it calls itself a quotation, pro forma, specimen or salary slip, or says "this is not a receipt";
+- it cannot be true: a date that is in the future, not in the calendar or before GST began, an HSN chapter or service code that does not exist, 17% GST, an example GSTIN, the same GSTIN for seller and buyer, an invoice
+  number longer than the 16 characters [Rule 46](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter6/rule46_v1.00.html) allows, or a GST invoice without number, date or seller.
+
+`python scripts/score_sense.py` counts false alarms on 1,696 saved pages that are bills (134 of them, the pharmacy bills, are not in the repository): **19 were warned about, 1.1%**. Three of those really print "THIS IS NOT A
+RECEIPT", and 11 are short Indonesian receipts with few words. These pages have been seen, and the word lists were chosen on some of them, so expect a little more on new ones. What it catches we only tried on pages written by
+hand, as if Patram had read them perfectly: 8 of 9 pages that are no bill were noticed.
+
+**What it cannot do: say that a document is genuine.** A careful fake with sensible values gives no warning, whether a person or an AI made it. A strange name such as "Donald Duck" gives none either. We have no detector for
+AI-made pictures and do not claim one. The report never says more than "nothing odd found", and whether a seller exists only the [GST portal](https://www.gst.gov.in) can tell.
+
+### When something is missing
+
+| Situation | What happens |
+|---|---|
+| One GPU with 20 GB or more | Full precision (bfloat16, or float16 on older GPUs), as in our tests |
+| Two GPUs with 15 GB, such as Kaggle's free T4s | Full precision, split over both. Every result here comes from this setup |
+| One smaller GPU | Loads in 4-bit by itself and says so (`pip install bitsandbytes`). On 10 invoices it read 309 of 316 fields right, against 310 in full precision. That is all we know about 4-bit: **no score here was made with it** |
+| The GPU runs out of memory on a page | That page is named as not read, with the advice to use `--api`. The other pages are still done |
+| No GPU | `--api` with a key, the free Kaggle notebook, or the demo with saved answers |
+| The API sends no token probabilities | Every answer counts as hesitant: what no sum or check character confirms goes to a person. Measured below |
+| The API is busy or cannot be reached | Up to six tries with a pause between them, then the page is named as not read |
+| Patram's answer is cut off | The page is never accepted as a whole, and says why |
+| A file is damaged, locked or no picture | It is named at the end; the others are still done |
+
+Without token probabilities more goes to a person, and fewer wrong values pass (`python scripts/score_fallback.py`; the two final tests with today's rules, pages seen before):
+
+| | accepted with them | wrong among them | accepted without | wrong among them |
+|---|---|---|---|---|
+| 100 new GST invoices | 91.8% | 0 | 63.7% | 0 |
+| 250 new receipts | 83.2% | 52 | 48.3% | 6 |
+
+### How far it was tested
+
 The kind was recognised on 326 of 327 saved pages, among them the ones the rule was written on, so this is not a test result.
 How far to trust each kind: the results above. Straightening was measured on GST invoices only.
 
@@ -272,7 +352,7 @@ How far to trust each kind: the results above. Straightening was measured on GST
 | Rules for one kind of bill | State |
 |---|---|
 | **GST invoice:** GSTIN format, state, PAN type and check character; valid tax rate; CGST = SGST within a state, IGST between states; whose GSTIN it is, by its place on the page; HSN length | Built |
-| **Mandi sale slip:** total weight minus bags = net weight; net weight x rate per quintal = amount; amount minus deductions = paid | Built; other units and bag counts are *planned* |
+| **Mandi sale slip:** total weight minus bags = net weight; net weight x rate per quintal = amount; amount minus deductions = paid | Built. Quintals, tonnes, rates per kg or per 20 kg, and bag counts too, but those were tested on made-up readings and one slip that Patram read |
 
 On a bill that is neither, only the core runs, so more goes to review.
 
@@ -287,6 +367,19 @@ No model was trained on any of this. Benchmark test pages were read and scored o
 | [SROIE, ICDAR 2019](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE), a copy with corrected labels | Public benchmark | CC BY 4.0 according to that copy; the official page needs an account, so we could not confirm it there |
 | [synthetic-hindi-business-documents](https://huggingface.co/datasets/hyperbots-inc/synthetic-hindi-business-documents), Hyperbots | Hindi tests; one page in the demo, made smaller | CC BY 4.0 |
 | [indian-pharmacy-invoices](https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices) | Real bills | CC BY 4.0. They name real businesses, so we publish scores only, no pages and no answers |
+
+### Data safety
+
+`python scripts/check_release.py` looks through every file, inside the archives, and through every earlier commit. Last run on 26 December:
+
+| | |
+|---|---|
+| Keys, tokens, `.env` | None. `.env.example` shows what to fill in; git ignores `.env` |
+| Aadhaar numbers, PANs | None found by their labels. Every GSTIN contains a PAN by design; ours are made up |
+| Our own invoices and slips | Synthetic: names, GSTINs and numbers are made by a random generator or invented. A GSTIN with a valid check character could by chance belong to somebody |
+| Real pharmacy bills | Not in the repository, neither the pages nor what Patram read on them. The licence would allow it, but they name real businesses |
+| Public receipts (SROIE, CORD) | We publish the answer keys and Patram's text of these receipts so that every score can be recomputed. **They are real receipts**, and the text contains what the data sets contain: shops' names and phone numbers, 9 bank account numbers of shops, 5 loyalty card numbers, and names of cashiers |
+| SROIE's licence | CC BY 4.0 according to the copy we used. The official page needs an account, so we could not confirm it there |
 
 ## Why it matters
 
@@ -306,7 +399,8 @@ No model was trained on any of this. Benchmark test pages were read and scored o
   [Barchard and Pace, 2011](https://doi.org/10.1016/j.chb.2011.04.004)
 - **Mandi slips decide what farmers are paid.** In one reported case in Karnal, the slip totalled Rs 91,635 while the bank
   credit was Rs 1,09,296, and the farmer was asked to return the difference. This is an allegation, and about pricing, not
-  misreading. We can check that a slip's numbers agree with each other; we cannot detect fraud.
+  misreading. We can check that a slip's numbers agree with each other; we cannot detect fraud
+  ([what we can notice](#does-the-document-make-sense)).
   [The Tribune, Oct 2025](https://www.tribuneindia.com/news/haryana/farmers-being-paid-below-msp-through-kachi-parchi-in-karnal-mandis)
 - **Machines make silent digit errors too.** In 2013 a researcher showed Xerox scanners replacing digits in clean-looking
   scans, such as 65 becoming 85; by his account Xerox confirmed the bug and released patches.
@@ -322,7 +416,10 @@ We found no reliable figure for how often small Indian businesses mistype bills,
 | `docs/people_test/` | A small test with people, prepared and not done yet: does checking only the marked values save time, and do more errors stay in? |
 | `scripts/record_demo.py`, `docs/video_script.md` | Records the demo for the video, and how the video is made |
 | `scripts/demo.py`, `docs/demo/` | The demo. The page also works from any static web server; the checks then run in the browser |
-| `scripts/check_document.py` | Your own bill, on a GPU |
+| `scripts/check_document.py` | Your own bill, on a GPU or through the API |
+| `scripts/smoke_test.py` | Is this computer ready? New bills through the whole command |
+| `patram_trust/sense.py`, `scripts/score_sense.py` | Does the document make sense? A warning beside the decisions, and how often it is wrong |
+| `scripts/check_release.py` | Looks for keys, identity numbers and private bills in every file and commit |
 | `patram_trust/` | The checks. Start with `decide.py` (GST invoices), `bill.py` (any receipt), `slip.py` (mandi slips), `paper.py` (is the paper wrong?) |
 | `results/` | Patram's saved answers, the frozen rules with their fingerprints, and the published numbers |
 | `tests/run_all.py` | All tests, about a minute |
