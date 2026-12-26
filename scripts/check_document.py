@@ -7,6 +7,8 @@
 
 To correct marked values and save to Excel or Tally: python scripts/demo.py reports/bill.json
 
+A file that cannot be opened or read is named at the end, and the others are still done. Is this computer ready? python scripts/smoke_test.py
+
 Writes reports/<name>.html (the page next to what to look at) and reports/<name>.json (Patram's raw answers and every decision).
 Without --api nothing leaves this computer, apart from downloading the model the first time (HF_TOKEN set, terms accepted on its page).
 """
@@ -22,6 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from patram_trust import report  # noqa: E402
 from patram_trust.document import KINDS, judge, read  # noqa: E402
 
+LARGEST = 25_000_000      # pixels of a page; A4 at 300 dpi has under 9 million
+LEAST, NARROW = 56, 50    # a page thinner than this many pixels, or this many times longer than wide, gets a white margin: the model cannot take it as it is
 IMAGES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 
 
@@ -38,7 +42,22 @@ def pages(path: Path):
     else:
         found = [ImageOps.exif_transpose(p.copy()) for p in ImageSequence.Iterator(Image.open(path))]
     for n, image in enumerate(found, 1):
-        yield path.stem + (f"-page{n}" if len(found) > 1 else ""), image.convert("RGB")
+        yield path.stem + (f"-page{n}" if len(found) > 1 else ""), usable(image.convert("RGB"))
+
+
+def usable(image):
+    """An ordinary page comes back untouched. A tiny or extremely narrow one gets a margin, a huge one is made smaller."""
+    from PIL import Image
+    w, h = image.size
+    if w * h > LARGEST:
+        image.thumbnail([int(x * (LARGEST / (w * h)) ** 0.5) for x in (w, h)])
+        w, h = image.size
+    size = max(w, LEAST, -(-h // NARROW)), max(h, LEAST, -(-w // NARROW))
+    if size == (w, h):
+        return image
+    page = Image.new("RGB", size, "white")
+    page.paste(image, ((size[0] - w) // 2, (size[1] - h) // 2))
+    return page
 
 
 def level(image):
@@ -74,20 +93,48 @@ def main(argv: list[str] | None = None, load=None) -> list[dict]:
     for f in files:
         if not f.exists() or f.suffix.lower() not in IMAGES | {".pdf", ".json"}:
             sys.exit(f"{f}: " + ("this kind of file cannot be read; use a photo, a scan or a PDF" if f.exists() else "no such file"))
-    done, ask = [], None
+    done, failed, taken, ask = [], [], set(), None
+
+    def own_name(name: str, f: Path) -> str:       # bill.jpg and bill.pdf must not overwrite each other's report
+        name = name if name.lower() not in taken else f"{name}-{f.suffix[1:].lower()}"
+        while name.lower() in taken:
+            name += "-2"
+        taken.add(name.lower())
+        return name
+
+    def fail(f: Path | str, e: Exception) -> None:
+        said = " ".join(str(e).split())[:300]
+        if "out of memory" in said.lower():
+            said = "the GPU ran out of memory. Close other programs that use it, or use --api"
+        failed.append(str(f))
+        print(f"\n{f}: could not be read ({type(e).__name__}: {said})", flush=True)
+
     for f in files:
         if f.suffix.lower() == ".json":
-            saved = json.loads(f.read_text(encoding="utf-8"))
-            done.append(finish(f.stem, saved["reading"], a.out, saved.get("image"), save=False))
+            try:
+                saved = json.loads(f.read_text(encoding="utf-8"))
+                done.append(finish(own_name(f.stem, f), saved["reading"], a.out, saved.get("image"), save=False))
+            except (ValueError, KeyError, TypeError) as e:
+                fail(f, e)
+            continue
+        try:
+            sheets = list(pages(f))
+        except Exception as e:  # noqa: BLE001  (a broken file, a locked PDF: name it and go on)
+            fail(f, e)
             continue
         if ask is None:
             ask = hosted() if a.api else (load or patram)(a.model)
-        for name, image in pages(f):
-            turned = 0.0
-            if not a.no_straighten:
-                image, turned = level(image)
-            print(f"\nreading {name}" + (f", turned level by {turned} degrees" if turned else "") + " ...", flush=True)
-            done.append(finish(name, read(ask, image, a.kind), a.out, report.data_url(image)))
+        for name, image in sheets:
+            name, turned = own_name(name, f), 0.0
+            try:
+                if not a.no_straighten:
+                    image, turned = level(image)
+                print(f"\nreading {name}" + (f", turned level by {turned} degrees" if turned else "") + " ...", flush=True)
+                done.append(finish(name, read(ask, image, a.kind), a.out, report.data_url(image)))
+            except Exception as e:  # noqa: BLE001  (one page that fails must not cost the others)
+                fail(name, e)
+    if failed:
+        sys.exit(f"\n{len(done)} pages done, {len(failed)} could not be read: {', '.join(failed)}")
     return done
 
 

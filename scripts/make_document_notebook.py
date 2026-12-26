@@ -57,7 +57,10 @@ OUT = "/kaggle/working/reports"
 ask = lambda image, prompt, budget: runner.ask(model, processor, image, prompt, max_new_tokens=budget)
 for doc in DOCS:
     t = time.time()
-    check_document.main([doc, "--out", OUT, *(["--kind", KIND] if KIND else [])], load=lambda _: ask)
+    try:
+        check_document.main([doc, "--out", OUT, *(["--kind", KIND] if KIND else [])], load=lambda _: ask)
+    except SystemExit as stopped:          # a file that cannot be read: it is named, the others go on
+        print(stopped)
     print(f"  {time.time() - t:.0f} s")
 if len(DOCS) <= 5:
     for page in sorted(glob.glob(OUT + "/*.html")):
