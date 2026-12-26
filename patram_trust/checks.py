@@ -5,11 +5,30 @@ keeps the original answer next to it.
 """
 from __future__ import annotations
 
+import re
+
+from . import hindi
 from .locate import locate, page_numbers
 from .names import check_name
-from .repair import check_gstin
+from .repair import MAX_EDITS, check_gstin, clean, edits, fold, plausible
 from .score import normalise
 from .signals import fields_of, rule_flags, words_flag
+
+
+# The heading above the buyer's block, in English and Hindi.
+_BUYER = re.compile(r"(?i)bill(?:ed)?[ -]*to|buyer|customer|recipient|consignee|ship(?:ped)?[ -]*to|प्राप्तकर्ता|क्रेता|खरीद|ग्राहक|"
+                    r"माल भेजने")
+_GSTIN = re.compile(r"(?<![0-9A-Za-z])(?=[0-9A-Za-z]*\d[0-9A-Za-z]*\d)[0-9A-Za-z]{13,17}(?![0-9A-Za-z])")
+
+
+def gstins_by_place(markdown: str | None) -> tuple[list[str], list[str]]:
+    """GSTIN-like strings printed (before, after) the buyer's heading: the seller's come first."""
+    text = markdown or ""
+    m = _BUYER.search(text)
+    cut = m.start() if m else len(text)
+    near = [(g.start(), g.group()) for g in _GSTIN.finditer(text)
+            if re.search(r"(?i)gst|जीएस|जी\.?\s?एस", text[max(0, g.start() - 25):g.start()])]
+    return [g for i, g in near if i < cut], [g for i, g in near if i >= cut]
 
 
 def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ()) -> dict[str, dict]:
@@ -30,6 +49,25 @@ def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ())
             note(k, "gstin", r["status"], r["value"], f"{r['why']} [{r['source']}]")
         if r:
             fixed[k] = r["value"]
+    # Whose GSTIN is it? The JSON answer sometimes gives the buyer's number to the seller, and a valid check character
+    # says nothing about that. The page text shows which one stands above the buyer's heading.
+    before, after = gstins_by_place(markdown)
+    same = lambda g, places: any(edits(clean(g).upper(), p.upper()) <= MAX_EDITS for p in places)  # noqa: E731
+    seller, buyer = fixed.get("seller_gstin"), fixed.get("buyer_gstin")
+    if seller and same(seller, after) and before and not same(seller, before):
+        real = {fold(g) for g in before}
+        g = real.pop() if len(real) == 1 else ""
+        why = "this is the buyer's GSTIN; another one stands above the buyer's heading"
+        out["seller_gstin"] = {"status": "suspect", "value": out["seller_gstin"]["read"], "read": out["seller_gstin"]["read"],
+                               "check": "whose", "why": why + (f": {g}" if plausible(g) else "")}
+        fixed["seller_gstin"] = None
+    elif seller and buyer and clean(seller).upper() == clean(buyer).upper():
+        for k in ("seller_gstin", "buyer_gstin"):
+            out[k] = {"status": "suspect", "value": out[k]["read"], "read": out[k]["read"], "check": "whose",
+                      "why": "the same GSTIN was read for seller and buyer"}
+            fixed[k] = None
+    elif seller and not buyer and not (markdown and same(seller, before)):
+        note("seller_gstin", "whose", "suspect", None, "the only GSTIN read; it may be the buyer's")
     for who in ("seller", "buyer"):
         r = check_name(pred.get(f"{who}_name"), fixed.get(f"{who}_gstin"))
         if r and r["status"] != "ok":
@@ -53,6 +91,9 @@ def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ())
                 note(k, "totals", "suspect", None, why + (f". The totals imply {implied:g}" if implied is not None else ""))
     if markdown and words_flag(pred, markdown).get("grand_total"):
         note("grand_total", "words", "suspect", None, "differs from the amount in words")
+    for k in f:
+        if k.endswith(".hsn") and k in out and not re.fullmatch(r"\d{4}(\d\d){0,2}", re.sub(r"\s", "", str(f[k]))):
+            note(k, "hsn", "suspect", None, "an HSN or SAC code has 4, 6 or 8 digits")
     for k, bad in rule_flags(fixed).get("state_vs_tax", {}).items():
         if bad:
             note(k, "state", "suspect", None, "states of seller and buyer do not match the tax type or place of supply")

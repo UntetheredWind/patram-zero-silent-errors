@@ -79,6 +79,27 @@ def locate(rec: dict, markdown: str | None = None) -> dict | None:
     halves = {k: 2 * vals[k] for k in involved if k.endswith("gst_rate")
               and vals[k] not in VALID_GST_RATES and 2 * vals[k] in VALID_GST_RATES}
     starts = [{}] + ([halves] if halves and vals["cgst"] and vals["sgst"] else [])
+    # One tax amount copied into all three tax boxes: a supply has CGST + SGST or IGST, so this is one mistake as well.
+    if vals["igst"] and vals["igst"] == vals["cgst"] == vals["sgst"]:
+        starts = [{"cgst": 0.0, "sgst": 0.0}, {"igst": 0.0}]
+
+    # Lines whose amount is confirmed by the column total: the slip is in that line's quantity or price, nothing else.
+    # Settling those first keeps one shifted column from looking like a page full of errors.
+    settled = {}
+    total = next((eq for eq in eqs if eq.name == "lines add up to taxable value"), None)
+    bad_lines = [e for e in failing if e.name.startswith("line ")]
+    if len(bad_lines) >= 3 and total and total.holds(vals):
+        for eq in bad_lines:
+            q, p, _ = eq.fields
+            fix = {k: eq.solve(vals, k) for k in (q, p)}
+            score = {k: evidence(k, v) + (2.0 if v and k == q and v == int(v) else 0.0) for k, v in fix.items()}
+            a, b = sorted(score, key=score.get, reverse=True)
+            settled |= {a: fix[a]} if score[a] - score[b] > MARGIN else {a: None, b: None}
+        eqs = [eq for eq in eqs if eq.holds(vals) or not eq.name.startswith("line ")]
+        failing = [eq for eq in eqs if not eq.holds(vals)]
+    mends = {k: 1 for k in settled}
+    if settled and not failing:
+        return result | {"suspects": settled, "explained": all(v is not None for v in settled.values()), "mends": mends}
 
     for size in range(1, MAX_WRONG + 1):
         found = []
@@ -102,9 +123,9 @@ def locate(rec: dict, markdown: str | None = None) -> dict | None:
                     close.append(fix)
             suspects = {k: v if len(close) == 1 else None for fix in close for k, v in fix.items()}
             # The smallest explanation can be too small. Keep what the second reading disputes, and impossible rates.
-            for k in involved:
+            for k in dict.fromkeys(k for eq in failing for k in eq.fields):
                 if disagree.get(k) or k.endswith("gst_rate") and vals[k] not in VALID_GST_RATES:
                     suspects.setdefault(k, None)
-            return result | {"suspects": suspects, "explained": len(close) == 1,
-                             "mends": {k: sum(k in eq.fields for eq in failing) for k in suspects}}
-    return result | {"suspects": {k: None for k in involved}}
+            return result | {"suspects": suspects | settled, "explained": len(close) == 1,
+                             "mends": {k: sum(k in eq.fields for eq in failing) for k in suspects} | mends}
+    return result | {"suspects": {k: None for eq in failing for k in eq.fields} | settled}

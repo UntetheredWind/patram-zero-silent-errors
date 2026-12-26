@@ -11,6 +11,7 @@ import math
 import re
 
 from .extract import HEADER_FIELDS, ITEM_FIELDS
+from . import hindi
 from .gst import STATE_NAME_TO_CODE, VALID_GST_RATES, amount_in_words, is_valid_gstin
 from .score import MONEY_FIELDS, norm_date, norm_money, norm_state, norm_text, normalise
 
@@ -155,7 +156,7 @@ def equations(f: dict) -> list[Equation]:
             fits = [r for r in VALID_GST_RATES if abs(gap(x) + x[lines[i]] * (r - x[k]) / 100) <= tol]
             return fits[0] if len(fits) == 1 else None
         add("tax matches the rates", lines + rates + list(TAX_HEADS), lambda x: abs(gap(x)) <= tol, solve_tax)
-    add("CGST equals SGST", ["cgst", "sgst"], lambda x: abs(x["cgst"] - x["sgst"]) <= 0.005,
+    add("CGST equals SGST", ["cgst", "sgst"], lambda x: abs(x["cgst"] - x["sgst"]) <= 0.0151,  # an odd paisa goes to one of them
         lambda x, k: x["sgst" if k == "cgst" else "cgst"])
     parts = ["taxable_value", *TAX_HEADS, "round_off"]
 
@@ -190,7 +191,8 @@ def rule_flags(pred: dict | None) -> dict[str, dict[str, bool]]:
     # State code of the buyer's GSTIN against the place of supply, and seller vs buyer state against tax type.
     s_code = str(f["seller_gstin"] or "")[:2]
     b_code = str(f["buyer_gstin"] or "")[:2]
-    pos = STATE_NAME_TO_CODE.get(str(norm_state(f["place_of_supply"]) or "").lower())
+    pos = (hindi.state_code(f["place_of_supply"]) if hindi.is_hindi(f["place_of_supply"]) else
+           STATE_NAME_TO_CODE.get(str(norm_state(f["place_of_supply"]) or "").lower()))
     if pos and b_code:
         add("state_vs_tax", ["buyer_gstin", "place_of_supply"], pos != b_code)
     if pos and s_code and (zero("cgst") or zero("sgst") or zero("igst")):
@@ -214,6 +216,9 @@ def words_flag(pred: dict | None, markdown: str) -> dict[str, bool]:
     """Grand total against the amount in words, which only the Markdown reading contains."""
     total = norm_money((pred or {}).get("grand_total"))
     m = re.search(r"\bRup[a-z]*\s([^|<]*?)\bOnly\b", markdown, flags=re.I | re.S)  # "Rupess" happens
+    if total is not None and hindi.words_in(markdown):
+        same = hindi.words_match(total, markdown)
+        return {} if same is None else {"grand_total": not same}
     if total is None or not m:
         return {}
     return {"grand_total": _letters(amount_in_words(total)) != "rupees" + _letters(m.group(1)) + "only"}
