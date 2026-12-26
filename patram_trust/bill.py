@@ -103,6 +103,8 @@ def sums(f: dict[str, object]) -> list[dict]:
     """
     v = {k: number(x) if k.endswith("amount") or k == "rounding" else abs(number(x)) for k, x in f.items()  # both may be below zero
          if not k.endswith("name") and k not in HEAD and number(x) is not None}
+    if v.get("rounding") and v.get("total") and abs(v["rounding"]) > 0.02 * v["total"]:
+        del v["rounding"]              # that is no rounding: with cash paid taken for the total and the change for the rounding, the sum would work
     n = len({k.split(".")[1] for k in f if k.startswith("items.")})
     unit = 1.0 if all(x == int(x) for x in v.values()) else 0.01       # smallest step on this bill: tax is rounded to it
     near = lambda a, b, slack=0.0: abs(a - b) <= 0.001 + slack  # noqa: E731

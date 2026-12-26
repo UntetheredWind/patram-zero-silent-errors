@@ -128,6 +128,10 @@ def check_gstin(rec: dict, field: str, markdown: str | None = None, rereads: lis
     # as likely a faulty bill as a misread (day 5: 3 of 6 such repairs were wrong), so the candidate is offered, not taken.
     if alts and own in re.sub(r"<[^>]+>|[*`|\\]", " ", markdown or "").upper():
         return {"status": "suspect", "value": own, "source": "first answer", "why": f"check character failed, yet both readings agree; perhaps {alts[0][1]}"}
+    # No other reading shows it, and one in 36 wrong GSTINs fits the check character by chance. On the 100 new invoices this happened three
+    # times, each with more than one character changed: one was right, two were wrong, the only wrong values we accepted there. So those are offered as well.
+    if alts and edits(alts[0][1], own) > 1:
+        return {"status": "suspect", "value": own, "source": "first answer", "why": f"check character failed, and no reading shows a valid one; perhaps {alts[0][1]}"}
     if alts and alts[0][0] >= -MAX_LOSS and (len(alts) == 1 or alts[0][0] - alts[1][0] >= LEAD):
         return {"status": "repaired", "value": alts[0][1], "source": "runner-up tokens",
                 "why": "check character failed; the only valid runner-up"}

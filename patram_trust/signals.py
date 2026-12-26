@@ -193,6 +193,9 @@ def rule_flags(pred: dict | None) -> dict[str, dict[str, bool]]:
     b_code = str(f["buyer_gstin"] or "")[:2]
     pos = (hindi.state_code(f["place_of_supply"]) if hindi.is_hindi(f["place_of_supply"]) else
            STATE_NAME_TO_CODE.get(str(norm_state(f["place_of_supply"]) or "").lower()))
+    printed = re.search(r"\d+", str(f["place_of_supply"] or "").translate(hindi.DIGITS))
+    if pos and printed:                     # "Tamil Nadu (13)": the name says 33
+        add("state_vs_tax", ["place_of_supply"], printed.group().zfill(2) != pos)
     if pos and b_code:
         add("state_vs_tax", ["buyer_gstin", "place_of_supply"], pos != b_code)
     if pos and s_code and (zero("cgst") or zero("sgst") or zero("igst")):
