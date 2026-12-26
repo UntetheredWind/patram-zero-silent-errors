@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Zero silent errors: write-up</title>
+<style>
+@page{size:A4;margin:11mm 14mm 10mm}
+body{font:9.3pt/1.33 "Segoe UI","Nirmala UI",system-ui,sans-serif;color:#1c1b1a;margin:0}
+h1{font-size:17pt;margin:0;letter-spacing:-.01em}
+.by{color:#5d5a55;margin:1pt 0 6pt}
+h2{font-size:11pt;margin:7pt 0 2pt;color:#27408b}
+p{margin:0 0 4pt}
+table{border-collapse:collapse;width:100%;margin:3pt 0 4pt;font-size:8.7pt}
+th,td{border-bottom:.6pt solid #cfcac0;padding:2pt 5pt;text-align:right;vertical-align:top}
+th{background:#efece5;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+ul{margin:1pt 0 4pt;padding-left:13pt}li{margin:0 0 1.5pt}
+.todo{background:#fff1b8}
+.pics{display:flex;justify-content:space-between;align-items:flex-start;margin:6pt 0 2pt;break-inside:avoid}
+figure{margin:0}
+figure img{width:100%;display:block;margin-bottom:2pt}
+figcaption{font-size:7.8pt;color:#5d5a55;line-height:1.25}
+.flow{border:.8pt solid #cfcac0;border-radius:4pt;padding:4pt 8pt;margin:3pt 0 4pt;background:#faf9f6}
+small{color:#5d5a55}
+</style>
+
+<h1>Zero silent errors: let the bill prove the reader right</h1>
+<p class="by">Patram Innovision Hackathon, Track 3. <span class="todo">[team name]</span> · Code: <span class="todo">[repository]</span> · Demo: <span class="todo">[link]</span></p>
+
+<h2>Problem</h2>
+<p>Shopkeepers and accountants in India copy numbers from paper bills into their books, by hand or with AI. A wrong digit looks just like a right one, so nobody notices
+until it costs money. India's national auditor found 8.28 lakh GST records in which CGST and SGST differed by more than Rs 1,000 (CAG Report 5 of 2022). Checking
+everything again by eye is slow and misses errors. A person needs to know <b>which</b> numbers to look at, and why.</p>
+
+<h2>Approach</h2>
+<p>Patram 1.5 7B reads the bill as it is, with no fine-tuning and no second model. The checks around it are plain code. A bill is full of numbers that prove each other, and we use that:</p>
+<div class="flow"><b>1. Level</b> a crooked page → <b>2. Read</b> it as fields, as page text, and enlarged → <b>3. Check</b>: quantity × price, line totals, tax, amount in words
+(English and Hindi), GSTIN check character, the readings against each other, token probability → <b>4. Repair</b> a value only if the page itself shows the other one →
+<b>5. Ask again</b>, alone, for each value in doubt → <b>6. Decide</b> for every value: <b>accept</b>, <b>review</b> or <b>abstain</b>, with the reason in plain words.</div>
+<ul>
+<li><b>One core for any bill.</b> On an unknown layout it finds by itself which columns multiply and which numbers add up. A few extra rules cover GST invoices and mandi slips.</li>
+<li><b>Misread, or wrong on the paper?</b> If every reading shows the same numbers and the sum still fails, the bill itself is most likely wrong. We say so and correct nothing.</li>
+</ul>
+
+<h2>What we learned about Patram 1.5</h2>
+<ul>
+<li><b>It knows when it cannot see, if you ask for one value at a time.</b> We covered 60 values. Asked for the whole invoice at once, Patram invented 30 of them. Asked for each alone, it
+invented none, or one with a different wording. So every doubtful value is asked for again, alone.</li>
+<li><b>It does not know when it has misread.</b> Told to mark doubtful values, it marked 3 of 111 wrong ones. Its token probability knows more, so we use that and not its word.</li>
+<li><b>Reading twice is weak proof.</b> The second reading repeated 26 of 49 misreads. Enlarged parts, read character by character, repeated 12. That helped on invoices; on new receipts it did not.</li>
+<li><b>Arithmetic belongs in code.</b> Asked step by step whether a bill adds up, Patram found 5 of 12 misprinted bills and blamed 4 of 10 correct ones. Our rules: 12 and 0, on bills they had seen before.</li>
+</ul>
+
+<h2>Results</h2>
+<p>Every row was scored <b>once, with the rules frozen before Patram read the pages</b>. We changed rules only afterwards, and then tested them on new pages.</p>
+<table>
+<tr><th>Test, first score</th><th>values</th><th>wrong from Patram alone,<br>with no warning</th><th>wrong and accepted<br>with our checks</th><th>accepted without<br>a person</th><th>right among<br>accepted</th></tr>
+<tr><td>Clean GST invoices, synthetic (150)</td><td>5,244</td><td>67</td><td><b>3</b></td><td>99.8%</td><td>99.9%</td></tr>
+<tr><td>Stress set: blur, skew, photocopies, hidden instructions, misprints (142)</td><td>4,825</td><td>176</td><td><b>29</b></td><td>94.3%</td><td>99.4%</td></tr>
+<tr><td>Fresh stress pages, strongest damage (60)</td><td>1,788</td><td>96</td><td><b>8</b></td><td>88.4%</td><td>99.5%</td></tr>
+<tr><td>Hindi invoices and credit notes, public (26)</td><td>810</td><td>157</td><td><b>25</b></td><td>67.5%</td><td>95.4%</td></tr>
+<tr><td>CORD v2 test receipts, public benchmark (100)</td><td>1,148</td><td>73</td><td><b>29</b></td><td>77.9%</td><td>96.8%</td></tr>
+<tr><td>SROIE test receipts, public benchmark (361)</td><td>1,444</td><td>116</td><td><b>35</b></td><td>71.4%</td><td>96.6%</td></tr>
+<tr><td><b>Final rules:</b> new GST invoices, all different (100)</td><td>3,538</td><td>144</td><td><b>2</b></td><td>91.8%</td><td>99.9%</td></tr>
+<tr><td><b>Final rules:</b> new CORD and SROIE receipts (250)</td><td>2,221</td><td>137</td><td><b>54</b></td><td>83.3%</td><td>97.1%</td></tr>
+<tr><td><b>All</b> (95% range of the shares, by document)</td><td>21,018</td><td>966</td><td><b>185</b></td><td>90.1% (89.1–91.0)</td><td>99.0% (98.8–99.2)</td></tr>
+<tr><td>Real pharmacy bills, 44 layouts, medicine lines only (101)</td><td>628</td><td>31</td><td><b>6</b></td><td>90%</td><td>98.9%</td></tr>
+</table>
+<ul>
+<li><b>Against simpler methods:</b> on the 100 new invoices, accepting what both readings show lets 68 wrong values through, ours 2. On receipts token probability alone does as well as we do
+(82% against 83% accepted at the same error rate), because no sum contains a name. There it decides the names, and sums the numbers.</li>
+<li><b>What carries it:</b> on the new invoices 47 wrong values pass without the sums, 48 without the GST number and state rules, 2 with everything.</li>
+<li><b>Real bills, checked by eye:</b> 25 of the 31 disagreements are real misreads. 22 went to a person, 2 were corrected, <b>1</b> got through. The other 6 are gaps in the labels.</li>
+<li><b>Hidden instructions:</b> 20 pages told AI readers to report something else. Patram obeyed on none. <b>Bills wrong on the paper:</b> all 30 fresh ones were held back, no correct one was blamed.</li>
+</ul>
+
+<div class="pics">
+<figure style="width:92mm"><img src="tradeoff.png" alt="Share of values accepted against share of wrong values among them, for five test sets"><figcaption>The trade-off, with today's rules.
+All five sets have been seen since their first score, so the table is the fair number.</figcaption></figure>
+<figure style="width:86mm"><img src="demo.png" alt="The demo: a bill, the checked values, and the result of 100 planted misreads"><figcaption>The demo: plant 100 misreads and see what is caught. Runs in a
+browser, without a GPU.</figcaption></figure>
+</div>
+
+<h2>What got through, and why</h2>
+<p>We looked at all 185 wrong values accepted in the first scores. The repository lists each with its cause.</p>
+<ul>
+<li><b>74: right value, wrong place.</b> The original invoice's number on a credit note; HSN codes of two lines swapped on a crooked page.</li>
+<li><b>22: misread, and nothing contradicted it.</b> HSN 998719 read as 996719, in both readings. Codes, dates and names are in no sum and remain our weak spot.</li>
+<li><b>7: Patram wrote what should be there.</b> A bill printed 4,07,920 where 4,09,920 would be right, and Patram answered 4,09,920. <b>4: our own repair was wrong,</b> two of them blurred GSTINs that fitted the check character by chance.</li>
+<li><b>78: not misread at all.</b> 61 names cut differently than in the answer key, 17 errors in the key. We still count them.</li>
+</ul>
+<p>A bill that is wrong but consistent looks right to us: we check that a bill agrees with itself, not that it is honest. Names in Hindi have no check, so a person compares every one.</p>
+
+<h2>Use today, and next steps</h2>
+<p>A person settles only the marked values. The sums then run once more, because a typing slip is a silent error too, and the bill goes to Excel, or as a purchase entry to Tally <span class="todo">[not tried in Tally yet]</span>,
+with a list of who decided each value. The tool <b>remembers suppliers</b>: on 180 test pages it confirmed 17 marked GSTINs and names, none wrongly, offered the known one on 40 more, and it warns before a bill is entered twice.
+Page and reasons also come in Hindi. It runs on one 20 GB GPU or on Kaggle's free ones, in about 2.6 minutes per invoice, or without a GPU through BharatGen's API in about a minute (10 invoices tried: 321 of 322 fields as on our GPUs).
+<span class="todo">[If done: measured with people, minutes and missed errors per bill.]</span></p>
+<ul>
+<li>Check HSN codes against the goods described: no sum contains them.</li>
+<li>A week with a shop's accountant, on their own bills.</li>
+</ul>
+<p><small><b>python scripts/evaluate.py --check</b> recomputes every result from Patram's saved answers and the frozen rules in seconds, without a GPU. <b>scripts/check_document.py</b> reads your own bill.
+Data: CORD v2, SROIE, Hyperbots' Hindi documents and the pharmacy bills, all listed as CC BY 4.0; the rest is synthetic. No benchmark data was used for training.</small></p>
+</html>
