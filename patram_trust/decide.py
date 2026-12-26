@@ -13,16 +13,21 @@ from __future__ import annotations
 from . import hindi
 from .checks import check_page
 from .locate import page_numbers
+from .paper import in_total, paper_errors
 from .score import normalise
-from .signals import Equation, agreement_flags, equations, fields_of, words_flag
+from .signals import Equation, agreement_flags, equations, fields_of, token_probs, words_flag
 
 MUST_HAVE = ("invoice_number", "invoice_date", "seller_name", "seller_gstin", "taxable_value", "grand_total")
 MANY_HINDI_DIGITS = 10     # below this a few stray ones may be a list number or a stamp
+HESITANT = 0.7             # names and codes take part in no sum; below this token probability a person looks
 UNRELIABLE = 0.6           # share of doubtful fields at which the page is handed back instead of listing them one by one
 
 
 def decide(rec: dict, markdown: str | None = None, rereads: list[dict] = ()) -> dict:
-    """{"page": accept | review | abstain, "why": str, "fields": {name: {"decision", "value", "read", "why"}}}"""
+    """{"page": accept | review | abstain, "why": str, "fields": {name: {"decision", "value", "read", "why"}}, "paper": what is
+    wrong on the paper itself, in plain words}"""
+    paper = [e["why"] for e in paper_errors(rec, markdown, rereads) if e["sure"]]
+    probs = token_probs(rec) if rec.get("tokens") else {}
     checked = check_page(rec, markdown, rereads)
     f = fields_of(rec.get("pred"))
     hindi_numbers = hindi.hindi_digits(markdown) >= MANY_HINDI_DIGITS
@@ -62,6 +67,8 @@ def decide(rec: dict, markdown: str | None = None, rereads: list[dict] = ()) -> 
             elif kind in ("quantity", "unit_price", "taxable_value") and line in fails and markdown and \
                     round(abs(normalise(kind, v) or 0), 3) not in numbers:
                 row |= {"decision": "review", "why": "the second reading does not show it"}
+            elif k == "grand_total" and markdown and in_total(k, c["value"], markdown) is False:
+                row |= {"decision": "review", "why": "the second reading shows no such total; it may have been worked out, not read"}
         elif hindi.is_hindi(v) and kind != "place_of_supply":
             row |= {"decision": "review", "why": "Hindi name or description: nothing on the page can confirm it"}
         elif kind in ("invoice_number", "invoice_date", "hsn"):
@@ -71,10 +78,13 @@ def decide(rec: dict, markdown: str | None = None, rereads: list[dict] = ()) -> 
                 row |= {"decision": "review", "why": "the second reading does not show it"}
         elif kind in ("seller_name", "buyer_name", "description") and differs.get(k, True):
             row |= {"decision": "review", "why": "the second reading does not show it"}
+        if row["decision"] == "accept" and c["status"] == "ok" and kind in ("seller_name", "buyer_name", "description", "invoice_number", "hsn") \
+                and probs.get(k, {}).get("min", 1.0) < HESITANT:
+            row |= {"decision": "review", "why": f"Patram hesitated here (probability {probs[k]['min']:.2f}), and no sum can confirm it"}
     doubt = [k for k, r in out.items() if r["decision"] != "accept"]
     if not rec.get("pred"):
-        return {"page": "abstain", "why": "Patram gave no usable answer", "fields": out}
+        return {"page": "abstain", "why": "Patram gave no usable answer", "fields": out, "paper": paper}
     if out.get("grand_total", {}).get("decision") != "accept" and len(doubt) >= UNRELIABLE * len(out):
-        return {"page": "abstain", "why": f"{len(doubt)} of {len(out)} values cannot be confirmed, the total among them", "fields": out}
-    return {"page": "review" if doubt else "accept", "why": f"{len(doubt)} of {len(out)} values need a look" if doubt else "",
-            "fields": out}
+        return {"page": "abstain", "why": f"{len(doubt)} of {len(out)} values cannot be confirmed, the total among them", "fields": out, "paper": paper}
+    return {"page": "review" if doubt else "accept", "why": "; ".join(paper) or (f"{len(doubt)} of {len(out)} values need a look" if doubt else ""),
+            "fields": out, "paper": paper}

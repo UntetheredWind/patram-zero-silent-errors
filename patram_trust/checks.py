@@ -10,6 +10,7 @@ import re
 from . import hindi
 from .locate import locate, page_numbers
 from .names import check_name
+from .paper import in_cell, page_rows, paper_errors
 from .repair import MAX_EDITS, check_gstin, clean, edits, fold, plausible
 from .score import normalise
 from .signals import fields_of, rule_flags, words_flag
@@ -104,6 +105,8 @@ def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ())
         if r and r["status"] != "ok":
             note(f"{who}_name", "name", r["status"], r["value"], r["why"])
 
+    count, cells = page_rows(pred, markdown)
+    printed = lambda k: k.startswith("items.") and in_cell(k.split(".")[-1], f[k], cells[int(k.split(".")[1])] or {}) is True  # noqa: E731
     where = locate(rec, markdown)
     if where:
         numbers = page_numbers(markdown)
@@ -114,7 +117,9 @@ def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ())
             seen = implied is not None and round(abs(implied), 3) in numbers and (
                 round(abs(normalise(k.split(".")[-1], f[k]) or 0), 3) not in numbers or where["mends"][k] > 1)
             why = "does not fit: " + "; ".join(where["failing"])
-            if where["explained"] and half:
+            if printed(k) and not half:         # both readings show it in this very cell: nothing was misread, so nothing is repaired
+                note(k, "totals", "suspect", None, why + (f". The totals imply {implied:g}, but both readings show {f[k]}" if implied is not None else ""))
+            elif where["explained"] and half:
                 note(k, "totals", "repaired", implied, why + ". CGST/SGST half rate; the full rate fits every total")
             elif where["explained"] and seen:
                 note(k, "totals", "repaired", implied, why + f". {implied:g} fits every total and is in the second reading")
@@ -122,6 +127,18 @@ def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ())
                 note(k, "totals", "suspect", None, why + (f". The totals imply {implied:g}" if implied is not None else ""))
     if markdown and words_flag(pred, markdown).get("grand_total"):
         note("grand_total", "words", "suspect", None, "differs from the amount in words")
+    # Asked for JSON, Patram sometimes writes what would fit instead of what is printed, or mixes two lines up.
+    for i, row in enumerate(cells):
+        for k in ("description", "hsn", "quantity", "unit_price", "taxable_value"):
+            field = f"items.{i}.{k}"
+            if count and row is None and field in out:
+                note(field, "lines", "suspect", None, "the page text shows no such line")
+            if row and field in out and in_cell(k, out[field]["value"], row) is False:
+                note(field, "cell", "suspect", None, f"the page text shows {row[k]!r} in this place")
+    if count and count > len(cells):
+        for k in out:
+            if k.startswith("items."):
+                note(k, "lines", "suspect", None, f"the page text shows {count} lines, this answer has {len(cells)}: a line is missing")
     for i in swapped_columns(pred, markdown):
         for k in ("quantity", "unit_price"):
             note(f"items.{i}.{k}", "columns", "suspect", None, "quantity and price changed places against the table on the page")
@@ -135,4 +152,9 @@ def check_page(rec: dict, markdown: str | None = None, rereads: list[dict] = ())
     for k, bad in rule_flags(fixed).get("state_vs_tax", {}).items():
         if bad:
             note(k, "state", "suspect", None, "states of seller and buyer do not match the tax type or place of supply")
+    for e in paper_errors(rec, markdown, rereads):
+        for k in e["fields"]:
+            if k in out:        # what is printed stays as it is, whatever would fit better
+                out[k] = {"status": "suspect", "value": out[k]["read"], "read": out[k]["read"], "check": "paper" if e["sure"] else "words",
+                          "why": ("the paper is wrong: " if e["sure"] else "") + e["why"]}
     return out

@@ -124,6 +124,10 @@ def check_gstin(rec: dict, field: str, markdown: str | None = None, rereads: lis
         return {"status": "suspect", "value": own, "source": "first answer",
                 "why": f"check character failed; {len(others)} different valid readings"}
     alts = _runners_up(rec, field) if rec.get("tokens") else []
+    # If the page text repeats the first answer to the letter, the two agree and only the model's second thoughts differ. That is
+    # as likely a faulty bill as a misread (day 5: 3 of 6 such repairs were wrong), so the candidate is offered, not taken.
+    if alts and own in re.sub(r"<[^>]+>|[*`|\\]", " ", markdown or "").upper():
+        return {"status": "suspect", "value": own, "source": "first answer", "why": f"check character failed, yet both readings agree; perhaps {alts[0][1]}"}
     if alts and alts[0][0] >= -MAX_LOSS and (len(alts) == 1 or alts[0][0] - alts[1][0] >= LEAD):
         return {"status": "repaired", "value": alts[0][1], "source": "runner-up tokens",
                 "why": "check character failed; the only valid runner-up"}
