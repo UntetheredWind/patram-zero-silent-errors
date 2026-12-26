@@ -28,7 +28,7 @@ def sentences(job) -> set[str]:
     out = set()
     for r in pages:
         d = judge(r)
-        out |= {d["why"], *d["paper"]} | {x["why"] for x in d["rows"]} | {x["field"] for x in d["rows"]}
+        out |= {d["why"], *d["paper"], *(o["text"] for o in d["odd"])} | {x["why"] for x in d["rows"]} | {x["field"] for x in d["rows"]}
         empty = finish({"bills": [{"name": "x", "reading": r, "settled": {x["key"]: x["read"] for x in d["rows"] if x["decision"] != "accept"}}]})["bills"][0]
         out |= {p["text"] for p in empty["problems"]}
     return out - {""}

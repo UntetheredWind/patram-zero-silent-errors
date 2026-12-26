@@ -19,6 +19,7 @@ from .extract import HEADER_FIELDS, ITEM_FIELDS
 from .gst import is_valid_gstin
 from .memory import learn, recall, seen_before
 from .score import norm_date
+from .sense import odd
 from .signals import NUMERIC, equations, rule_flags
 
 RECEIPT_NUMBERS = {*bill.TOTALS, "quantity", "unit_price", "amount"}
@@ -165,7 +166,7 @@ def excel(bills: list[dict]) -> bytes:
             m, name = re.fullmatch(r"(?:items|cell)\.(\d+)\.(\w+)", r["key"]), re.sub(r"^line \d+, ", "", r["field"])
             (body.setdefault(int(m.group(1)), {}) if m else top)[name] = value(b, r)
             who.append([b["name"], r["field"], value(b, r), BY[r["by"]], r["read"], r["why"]])
-        register.append([b["name"], *(top.get(h) for h in heads), "; ".join(p["text"] for p in b["problems"])])
+        register.append([b["name"], *(top.get(h) for h in heads), "; ".join(p["text"] for p in [*b["problems"], *b.get("odd", [])])])
         items += [[b["name"], i + 1, *(body[i].get(c) for c in lines)] for i in sorted(body)]
     return workbook({"Bills": register, **({"Lines": items} if len(items) > 1 else {}), "Who decided": who})
 
@@ -213,8 +214,8 @@ def finish(request: dict) -> dict:
         wrong, twice = ([], []) if still else (problems(kind, rows), seen_before(rows, ticket, earlier))
         earlier = learn({"bills": earlier}, rows, ticket, False)["bills"]          # two photos of one bill in the same file
         bills.append({"name": x["name"], "kind": kind, "rows": rows, "open": still, "problems": wrong + twice, "rechecked": kind != "trade", "page": page,
-                      "ticket": ticket, "clean": not wrong, "insist": x.get("insist") or request.get("insist")})
-    out = {"bills": [{k: b[k] for k in ("name", "kind", "rows", "open", "problems", "rechecked")} for b in bills]}
+                      "ticket": ticket, "clean": not wrong, "odd": odd(kind, rows, page), "insist": x.get("insist") or request.get("insist")})
+    out = {"bills": [{k: b[k] for k in ("name", "kind", "rows", "open", "problems", "odd", "rechecked")} for b in bills]}
     if fmt := request.get("format"):
         b = bills[0]
         if any(x["open"] for x in bills):

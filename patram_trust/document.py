@@ -10,8 +10,9 @@ Reading needs the GPU, judging does not. The answers can be saved and judged aga
 from __future__ import annotations
 
 import re
+from datetime import date
 
-from . import alone, hindi, look
+from . import alone, hindi, look, sense
 from .bill import BILL_PROMPT, decide_bill
 from .decide import decide
 from .discover import table_of
@@ -76,8 +77,8 @@ def _label(k: str) -> str:
     return f"line {int(m.group(1)) + 1}, {words}" if m else words
 
 
-def judge(reading: dict) -> dict:
-    """{"kind", "page": accept | review | abstain, "why", "paper": [what is wrong on the paper], "rows": [{"key", "field", "stakes", "decision", "value", "read", "why"}]}"""
+def judge(reading: dict, today: date | None = None) -> dict:
+    """{"kind", "page": accept | review | abstain, "why", "paper": [what is wrong on the paper], "odd": [what does not make sense, sense.py; it changes no decision], "rows": [{"key", "field", "stakes", "decision", "value", "read", "why"}]}"""
     a, kind = reading["answers"], reading["kind"]
     text = lambda k: (a.get(k) or {}).get("text") or ""  # noqa: E731
     page, names = text("markdown"), {}
@@ -99,4 +100,4 @@ def judge(reading: dict) -> dict:
     cut_off = [k for k, r in a.items() if r.get("truncated")]
     if cut_off and d["page"] == "accept":
         d = d | {"page": "review", "why": "Patram's answer was cut off, so something may be missing"}
-    return {"kind": kind, "page": d["page"], "why": d["why"], "paper": list(dict.fromkeys(paper)), "rows": rows, "cut_off": cut_off}
+    return {"kind": kind, "page": d["page"], "why": d["why"], "paper": list(dict.fromkeys(paper)), "odd": sense.odd(kind, rows, page, today), "rows": rows, "cut_off": cut_off}

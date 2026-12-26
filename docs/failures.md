@@ -45,7 +45,7 @@ A second reading as plain page text still showed the printed number on these bil
 - **Codes, dates and names are in no sum.** Plant the same one-digit misread in both readings of an invoice, and a wrong HSN code, invoice number or date passes, while a wrong
   amount is caught (`scripts/demo.py`, "Try 100 misreads").
 - **Rounding hides small errors.** An amount that is off by a few paise, on a slip by up to one rupee, fits the sum. On slips such a value now goes to a person if another reading shows a different one.
-- **A bill that is wrong but consistent** looks right. We check that a bill agrees with itself, not that it is honest.
+- **A bill that is wrong but consistent** looks right. We check that a bill agrees with itself, not that it is honest. Since 26 December a separate warning names what cannot be true, such as a date in the future (`patram_trust/sense.py`); a careful fake still passes.
 - **A genuine GSTIN of the wrong branch** passes: the check character is right.
 - **Cash for total.** On three new receipts Patram gave the cash paid as the total and the change as "rounding", so the sum worked. A rounding above 2% of the total no longer counts as one.
 

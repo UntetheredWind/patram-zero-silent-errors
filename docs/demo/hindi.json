@@ -107,5 +107,9 @@
  "First the {0} that decide money or tax, then {1} names and descriptions.": "पहले वे {0} जिनसे रकम या कर तय होता है, फिर {1} नाम और विवरण।",
  "{0} corrected": "{0} सुधारे गए",
  "{0} held for a person": "{0} इंसान के लिए रोके गए",
- "{0} got through": "{0} छूट गए"
+ "{0} got through": "{0} छूट गए",
+ "Does this document make sense?": "क्या यह दस्तावेज़ सही लगता है?",
+ "! Read as printed, but look at the document itself": "! जैसा छपा है वैसा पढ़ा गया, पर दस्तावेज़ को ही ध्यान से देखें",
+ "Either the document is odd, or Patram misread it. No value was changed or held back because of this.": "या तो दस्तावेज़ में कुछ अजीब है, या Patram ने गलत पढ़ा है। इसकी वजह से कोई मान बदला या रोका नहीं गया।",
+ "Nothing odd found. This does not show that the document is genuine: nobody asked the seller or the GST portal.": "कुछ अजीब नहीं मिला। इससे यह साबित नहीं होता कि दस्तावेज़ असली है: विक्रेता या GST पोर्टल से पूछा नहीं गया।"
 }

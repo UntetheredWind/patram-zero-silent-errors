@@ -28,6 +28,7 @@ figcaption{color:var(--soft);font-size:13px;margin-top:6px}
 .verdict small{display:block;font-weight:400;font-size:14px}
 .paper{border-left:4px solid var(--bad);background:var(--card);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
 .paper b{color:var(--bad)}
+.odd{border-color:var(--warn)}.odd b{color:var(--warn)}.odd ul{margin:4px 0;padding-left:20px}.odd small{color:var(--soft)}
 .play{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
 .play h2{font-size:16px;margin:0 0 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -82,6 +83,7 @@ footer{max-width:1480px;margin:auto;padding:0 28px 40px;color:var(--soft);font-s
       </div>
       <div id="verdict" class="verdict"></div>
       <div id="paper"></div>
+      <div id="odd"></div>
       <div class="tabs" role="tablist"><button role="tab" id="t-save" aria-selected="true" data-t>Check and save</button><button role="tab" id="t-fool" aria-selected="false" data-t>Try to fool it</button></div>
       <div class="play" id="save">
         <p id="todo"></p>
@@ -177,9 +179,17 @@ function draw() {
   $("verdict").style.background = colour;
   $("verdict").replaceChildren(text, make("small", {textContent: d.paper.length ? T("{0} of {1} values need a look; the bill itself is wrong", look, rows.length) : say(d, "why")}));
   $("paper").replaceChildren(...say(d, "paper").map(p => make("div", {className: "paper"}, make("b", {textContent: T("Wrong on the paper itself, not misread:") + " "}), p)));
+  drawOdd(mode === "save" ? state.odd : d.odd, d.page === "accept" && !d.paper.length);
   if (mode === "save") return drawSave();
   const place = r => r.key in changes ? 0 : r.decision !== "accept" ? 1 + isText(r) : r.key in now.misread ? 3 : 4;
   $("rows").replaceChildren(...[...rows].sort((a, b) => place(a) - place(b)).map(line));
+}
+function drawOdd(odd, only) {          // beside the decisions: it changes none of them, and it never says that a bill is genuine
+  if (odd.length && only) { $("verdict").style.background = "var(--warn)"; $("verdict").firstChild.textContent = T("! Read as printed, but look at the document itself"); }
+  $("odd").replaceChildren(odd.length
+    ? make("div", {className: "paper odd"}, make("b", {textContent: T("Does this document make sense?")}), make("ul", {}, ...odd.map(o => make("li", {textContent: say(o, "text")}))),
+        make("small", {textContent: T("Either the document is odd, or Patram misread it. No value was changed or held back because of this.")}))
+    : make("p", {className: "key", textContent: T("Does this document make sense?") + " " + T("Nothing odd found. This does not show that the document is genuine: nobody asked the seller or the GST portal.")}));
 }
 const same = (a, b) => show(a) === show(b);
 const isText = r => r.stakes === "text" ? 1 : 0;          // names and descriptions come after what decides money or tax
@@ -201,7 +211,7 @@ function drawSave() {
   $("all").hidden = all.length < 2;
   $("all").textContent = T("All {0} finished bills to Excel", all.length);
   $("all").onclick = () => save("xlsx", all);
-  if (!n && !bad) { $("verdict").style.background = "var(--ok)"; $("verdict").replaceChildren(T("✓ Ready to save"), make("small", {textContent: d0()})); }
+  if (!n && !bad) { $("verdict").style.background = state.odd.length ? "var(--warn)" : "var(--ok)"; $("verdict").replaceChildren(T("✓ Ready to save"), make("small", {textContent: d0()})); }
   const place = r => r.by === null ? isText(r) : odd.has(r.key) ? 2 : r.key in settled ? 3 : 4;
   const open = state.rows.filter(r => r.by === null), names = open.filter(isText).length;
   if (names && names < n) $("todo").textContent += " " + T("First the {0} that decide money or tax, then {1} names and descriptions.", n - names, names);
