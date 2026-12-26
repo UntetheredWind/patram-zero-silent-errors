@@ -170,17 +170,19 @@ function draw() {
   const missed = d.page === "abstain" ? 0 : misread.filter(k => by[k]?.decision === "accept" && same(by[k].value, by[k].read)).length
     + Object.values(latest.outcomes).filter(o => o === "through").length;
   $("ours2").textContent = missed ? T("wrong values accepted: {0}", missed) : wrong || now.known ? T("no wrong value was accepted") : "";
-  const only = d.page === "accept" && look;
-  const [text, colour] = {accept: [only ? T("✓ The numbers are confirmed; compare the rest by eye") : T("✓ Nothing to check"), "var(--ok)"], review: [T("! Look at the marked values"), "var(--warn)"],
+  const only = d.page === "accept" && look, money = rows.filter(r => r.decision !== "accept" && r.stakes !== "text").length;
+  const wording = look && !money && !d.paper.length && !d.cut_off.length;          // only names or descriptions are left to look at
+  const [text, colour] = {accept: [only ? T("✓ The numbers are confirmed; compare the rest by eye") : T("✓ Nothing to check"), "var(--ok)"], review: [wording ? T("! Money and tax values are accepted; compare the names by eye") : T("! Look at the marked values"), "var(--warn)"],
     abstain: [T("✕ Not reliable, enter this one by hand"), "var(--bad)"]}[d.page];
   $("verdict").style.background = colour;
   $("verdict").replaceChildren(text, make("small", {textContent: d.paper.length ? T("{0} of {1} values need a look; the bill itself is wrong", look, rows.length) : say(d, "why")}));
   $("paper").replaceChildren(...say(d, "paper").map(p => make("div", {className: "paper"}, make("b", {textContent: T("Wrong on the paper itself, not misread:") + " "}), p)));
   if (mode === "save") return drawSave();
-  const place = r => r.key in changes ? 0 : r.decision !== "accept" ? 1 : r.key in now.misread ? 2 : 3;
+  const place = r => r.key in changes ? 0 : r.decision !== "accept" ? 1 + isText(r) : r.key in now.misread ? 3 : 4;
   $("rows").replaceChildren(...[...rows].sort((a, b) => place(a) - place(b)).map(line));
 }
 const same = (a, b) => show(a) === show(b);
+const isText = r => r.stakes === "text" ? 1 : 0;          // names and descriptions come after what decides money or tax
 function drawSave() {
   const {settled, insist} = mine(now), odd = new Set(state.problems.flatMap(p => p.keys));
   const n = state.open.length, bad = state.problems.length && !insist;
@@ -200,7 +202,9 @@ function drawSave() {
   $("all").textContent = T("All {0} finished bills to Excel", all.length);
   $("all").onclick = () => save("xlsx", all);
   if (!n && !bad) { $("verdict").style.background = "var(--ok)"; $("verdict").replaceChildren(T("✓ Ready to save"), make("small", {textContent: d0()})); }
-  const place = r => r.by === null ? 0 : odd.has(r.key) ? 1 : r.key in settled ? 2 : 3;
+  const place = r => r.by === null ? isText(r) : odd.has(r.key) ? 2 : r.key in settled ? 3 : 4;
+  const open = state.rows.filter(r => r.by === null), names = open.filter(isText).length;
+  if (names && names < n) $("todo").textContent += " " + T("First the {0} that decide money or tax, then {1} names and descriptions.", n - names, names);
   $("rows").replaceChildren(...[...state.rows].sort((a, b) => place(a) - place(b)).map(r => {
     const open = r.by === null, unread = open && r.decision === "abstain", box = make("input", {value: unread ? "" : show(r.value), spellcheck: false, placeholder: unread ? T("type what the bill says") : ""});
     box.setAttribute("aria-label", say(r, "field"));

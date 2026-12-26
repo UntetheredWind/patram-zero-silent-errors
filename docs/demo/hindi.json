@@ -103,6 +103,8 @@
  "✓ typed by you": "✓ आपने लिखा",
  "✕ Not reliable, enter this one by hand": "✕ भरोसे लायक नहीं, इसे हाथ से चढ़ाएँ",
  "✕ no value": "✕ मान नहीं",
+ "! Money and tax values are accepted; compare the names by eye": "! रकम और कर के मान स्वीकार हैं; नाम खुद मिला लें",
+ "First the {0} that decide money or tax, then {1} names and descriptions.": "पहले वे {0} जिनसे रकम या कर तय होता है, फिर {1} नाम और विवरण।",
  "{0} corrected": "{0} सुधारे गए",
  "{0} held for a person": "{0} इंसान के लिए रोके गए",
  "{0} got through": "{0} छूट गए"

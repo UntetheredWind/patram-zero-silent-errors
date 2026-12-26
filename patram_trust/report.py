@@ -7,9 +7,11 @@ import re
 from html import escape
 
 from .paper import money
+from .stakes import split
 
 VERDICT = {"accept": ("✓ Nothing to check", "#1a7f4b"), "review": ("! Look at the marked values", "#a15c00"), "abstain": ("✕ Not reliable, enter this one by hand", "#b3261e")}
 NAMES_ONLY = "✓ The numbers are confirmed; compare the rest by eye"      # slips: no check can speak for a name
+WORDING_ONLY = "! Money and tax values are accepted; compare the names by eye"
 WORD = {"accept": "✓ accepted", "review": "! check", "abstain": "✕ no value"}
 CSS = """body{font:15px/1.45 system-ui,"Segoe UI","Nirmala UI",sans-serif;margin:0;color:#1d1d1f;background:#f5f5f3}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;max-width:1300px;margin:auto;padding:24px}
@@ -22,7 +24,10 @@ th{background:#eee;font-weight:600}.review{color:#a15c00}.abstain{color:#b3261e}
 
 
 def headline(d: dict) -> str:
-    return NAMES_ONLY if d["page"] == "accept" and any(r["decision"] != "accept" for r in d["rows"]) else VERDICT[d["page"]][0]
+    money, wording = split(d["rows"])
+    if d["page"] == "accept" and (money or wording):
+        return NAMES_ONLY
+    return WORDING_ONLY if d["page"] == "review" and wording and not money and not d["paper"] and not d.get("cut_off") else VERDICT[d["page"]][0]
 
 
 def show(v) -> str:
@@ -48,7 +53,8 @@ def data_url(image) -> str:
 
 def html(name: str, kind: str, d: dict, image: str | None = None) -> str:
     """Every text that comes from the document is escaped: a page must not be able to write into its own report."""
-    look, fine = [r for r in d["rows"] if r["decision"] != "accept"], [r for r in d["rows"] if r["decision"] == "accept"]
+    first, second = split(d["rows"])
+    look, fine = first + second, [r for r in d["rows"] if r["decision"] == "accept"]
     word, colour = headline(d), VERDICT[d["page"]][1]
     why = d["why"] if d["why"] != "; ".join(d["paper"]) else f"{len(look)} of {len(d['rows'])} values need a look; the bill itself is wrong, see below"
     pic = ""
@@ -59,14 +65,17 @@ def html(name: str, kind: str, d: dict, image: str | None = None) -> str:
             f"<main>{pic}<section><h1>{escape(name)}</h1><small>{escape(kind)}. {len(fine)} of {len(d['rows'])} values accepted.</small>"
             f'<div class=v style="background:{colour}"><b>{word}</b><br>{escape(why)}</div>'
             + (f"<h2>Wrong on the paper itself, not misread</h2>{paper}" if paper else "")
-            + (f"<h2>Check these ({len(look)})</h2>{_table(look)}" if look else "")
+            + (f"<h2>Check these first: they decide money or tax ({len(first)})</h2>{_table(first)}" if first else "")
+            + (f"<h2>{'Then the names' if first else 'Names'} and descriptions ({len(second)})</h2>{_table(second)}" if second else "")
             + (f"<details{'' if look else ' open'}><summary>Accepted ({len(fine)})</summary>{_table(fine)}</details>" if fine else "")
             + "<p><small>Accepted means that a check found evidence for the value. A wrong value can still pass; the README says how often.</small></p></section></main></html>")
 
 
 def text(name: str, kind: str, d: dict) -> str:
     """The same for the terminal."""
-    look = [r for r in d["rows"] if r["decision"] != "accept"]
+    first, second = split(d["rows"])
+    look = first + second
     out = [f"{name}: {headline(d)}", f"  {kind}; {len(d['rows']) - len(look)} of {len(d['rows'])} values accepted" + (f"; {d['why']}" if d["why"] else "")]
     out += [f"  wrong on the paper: {p}" for p in d["paper"]]
-    return "\n".join(out + [f"  {WORD[r['decision']]:<11} {r['field']}: {show(r['value']) or '-'}   ({r['why']})" for r in look])
+    line = lambda r: f"  {WORD[r['decision']]:<11} {r['field']}: {show(r['value']) or '-'}   ({r['why']})"  # noqa: E731
+    return "\n".join(out + ["  -- money and tax"] * bool(first and second) + [line(r) for r in first] + ["  -- names and descriptions"] * bool(first and second) + [line(r) for r in second])

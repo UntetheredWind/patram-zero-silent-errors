@@ -22,6 +22,7 @@ from .paper import paper_errors
 from .reread import GSTIN_PROMPT, STRIPS, cut
 from .signals import token_probs
 from .slip import NUMBERS, SLIP_COPY_PROMPT, SLIP_PROMPT, decide_slip, from_text
+from .stakes import stakes
 
 KINDS = {"gst": "GST invoice", "trade": "Trade bill with its own columns", "slip": "Mandi sale slip", "receipt": "Bill or receipt, no special rules"}
 PROMPTS = {"gst": {"extract": (EXTRACT_PROMPT, 1500)}, "trade": TRADE_PROMPTS, "receipt": {"bill": (BILL_PROMPT, 1800)},
@@ -76,7 +77,7 @@ def _label(k: str) -> str:
 
 
 def judge(reading: dict) -> dict:
-    """{"kind", "page": accept | review | abstain, "why", "paper": [what is wrong on the paper], "rows": [{"key", "field", "decision", "value", "read", "why"}]}"""
+    """{"kind", "page": accept | review | abstain, "why", "paper": [what is wrong on the paper], "rows": [{"key", "field", "stakes", "decision", "value", "read", "why"}]}"""
     a, kind = reading["answers"], reading["kind"]
     text = lambda k: (a.get(k) or {}).get("text") or ""  # noqa: E731
     page, names = text("markdown"), {}
@@ -92,7 +93,7 @@ def judge(reading: dict) -> dict:
         cells = {f"cell.{i}.{j}": x for (i, j), x in sorted(d["cells"].items())}
         d = d | {"fields": d["head"] | cells, "paper": []}         # "both readings agree" proves nothing about the paper on real scans
     paper = d.get("paper") or [f["why"] for f in d["fields"].values() if f["why"].startswith("the paper does not add up")]
-    rows = [{"key": k, "field": names.get(k) or _label(k), **{x: f[x] for x in ("decision", "value", "read", "why")}}
+    rows = [{"key": k, "field": names.get(k) or _label(k), "stakes": stakes(k, names.get(k, "").partition(", ")[2]), **{x: f[x] for x in ("decision", "value", "read", "why")}}
             for k, f in d["fields"].items()]
     rows = [alone.add(r, reading["alone"][r["key"]].get("text") or "") if r["key"] in reading.get("alone", {}) else r for r in rows]
     cut_off = [k for k, r in a.items() if r.get("truncated")]

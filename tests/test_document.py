@@ -24,6 +24,7 @@ from patram_trust.extract import parse_json_answer  # noqa: E402
 from patram_trust.ledger import decide_ledger  # noqa: E402
 from patram_trust.signals import token_probs  # noqa: E402
 from patram_trust.slip import decide_slip  # noqa: E402
+from patram_trust.stakes import split  # noqa: E402
 from scripts import check_document  # noqa: E402
 
 RUNS = {"day4/fresh_english": "gst", "day4/fresh_hindi": "gst", "day5/stress_fresh": "gst", "day5/cord_validation": "receipt", "day5/sroie_train": "receipt",
@@ -63,7 +64,10 @@ def folder_test(folder: str) -> tuple[str, int, str]:
         assert d["page"] == direct(kind, r) or d["cut_off"], (folder, i)
         look = sum(x["decision"] != "accept" for x in d["rows"])
         shown = report.html(i, kind, d)
-        assert shown.count("</tr>") == len(d["rows"]) + (look > 0) + (look < len(d["rows"])), i
+        money, wording = split(d["rows"])
+        assert len(money) + len(wording) == look and all(r["stakes"] in ("amount", "code", "text") for r in d["rows"]), i
+        assert shown.count("</tr>") == len(d["rows"]) + (len(money) > 0) + (len(wording) > 0) + (look < len(d["rows"])), i
+        assert "Money and tax values are accepted" not in shown or not money, i
         assert not look or "Nothing to check" not in shown, i
         report.text(i, kind, d)
 
@@ -99,7 +103,7 @@ def main() -> None:
             d = document.judge({"kind": kind, "chosen": "", "answers": {p: {"text": text} for p in ["markdown", *document.PROMPTS[kind]]}, "rereads": []})
             assert d["page"] != "accept", (kind, text)
     bad = "<script>alert(1)</script>"
-    d = {"page": "review", "why": bad, "paper": [bad], "rows": [{"field": bad, "decision": "review", "value": bad, "read": None, "why": bad}]}
+    d = {"page": "review", "why": bad, "paper": [bad], "rows": [{"field": bad, "stakes": "text", "decision": "review", "value": bad, "read": None, "why": bad}]}
     assert "<script" not in report.html(bad, bad, d)
     print("ok")
 
