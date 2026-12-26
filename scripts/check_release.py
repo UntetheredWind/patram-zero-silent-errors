@@ -17,12 +17,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from patram_trust.api import key  # noqa: E402
+from scripts.saved import ACCOUNT  # noqa: E402
 
 SECRET = re.compile(r"hf_[A-Za-z0-9]{20,}|\bsk-[A-Za-z0-9_-]{20,}|AIza[\w-]{30,}|\bgh[pousr]_\w{30,}|KGAT_\w{10,}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[\w-]{20,}\.[\w-]*\.|PATRAM_API_KEY=[ \t]*[\w-]{8,}")
 AADHAAR = re.compile(r"(?i)(?:aadhaar|aadhar|आधार)[^\d\n]{0,25}(\d{4}[ -]?\d{4}[ -]?\d{4})(?!\d)")
 PAN = re.compile(r"(?i)\bPAN\b[^\w\n]{0,6}(?:no\.?|number)?[^\w\n]{0,4}([A-Z]{5}\d{4}[A-Z])(?![A-Z0-9])")
-SHOPS = {"bank account numbers": re.compile(r"(?i)bank acc\w*[^\d\n]{0,12}\d[\d -]{8,}"), "loyalty card numbers": re.compile(r"(?i)loyalty card\W{0,8}(?:\\n)?\W{0,4}\d{12,}"),
-         "e-mail addresses": re.compile(r"[\w.+-]+@[\w-]+\.(?!example)[A-Za-z]{2,}"), "cashiers' names": re.compile(r"(?i)cashier\W{0,4}[A-Z][a-z]+")}
+SHOPS = {"e-mail addresses": re.compile(r"[\w.+-]+@[\w-]+\.(?!example)[A-Za-z]{2,}"), "cashiers' names": re.compile(r"(?i)cashier\W{0,4}[A-Z][a-z]+")}
 PRIVATE = ("pharmacy", "bills_test", "bills_dev")          # folders with real pharmacy bills or what Patram read on them
 PLAIN = (".jpg", ".png", ".pdf")
 
@@ -70,10 +70,12 @@ def main() -> int:
                 bad.append(f"{n}: an Aadhaar number")
             if PAN.search(text):
                 bad.append(f"{n}: a PAN")
+            if ("sroie" in n or "cord" in n) and ACCOUNT.search(re.sub(r"\\n|\", \"", "\n", text)):
+                bad.append(f"{n}: a bank account or card number")
             if i < now:
                 shops.update({k: len(set(rx.findall(text))) for k, rx in SHOPS.items() if ("sroie" in n or "cord" in n) and rx.search(text)})
     print(f"{seen} files looked through: {now} in the working folder with their archives, the rest in earlier commits")
-    print("Keys, Aadhaar numbers, PANs, private bills: " + ("none" if not bad else f"{len(bad)} FOUND"))
+    print("Keys, Aadhaar numbers, PANs, bank account and card numbers, private bills: " + ("none" if not bad else f"{len(bad)} FOUND"))
     for x in bad:
         print("  STOP:", x)
     if shops:

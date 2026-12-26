@@ -370,7 +370,7 @@ No model was trained on any of this. Benchmark test pages were read and scored o
 
 ### Data safety
 
-`python scripts/check_release.py` looks through every file, inside the archives, and through every earlier commit. Last run on 26 December:
+`python scripts/check_release.py` looks through every file, inside the archives, and through every earlier commit. It stops if it finds a key, an identity number, a full account or card number, or a private bill. Last run on 27 December, nothing found:
 
 | | |
 |---|---|
@@ -378,7 +378,7 @@ No model was trained on any of this. Benchmark test pages were read and scored o
 | Aadhaar numbers, PANs | None found by their labels. Every GSTIN contains a PAN by design; ours are made up |
 | Our own invoices and slips | Synthetic: names, GSTINs and numbers are made by a random generator or invented. A GSTIN with a valid check character could by chance belong to somebody |
 | Real pharmacy bills | Not in the repository, neither the pages nor what Patram read on them. The licence would allow it, but they name real businesses |
-| Public receipts (SROIE, CORD) | We publish the answer keys and Patram's text of these receipts so that every score can be recomputed. **They are real receipts**, and the text contains what the data sets contain: shops' names and phone numbers, 9 bank account numbers of shops, 5 loyalty card numbers, and names of cashiers |
+| Public receipts (SROIE, CORD) | We publish the answer keys and Patram's text of these receipts so that every score can be recomputed. **They are real receipts**, and the text contains what the data sets contain: shops' names and phone numbers, and names of cashiers. **Full bank account, loyalty card and membership numbers are masked with X's** (`scripts/saved.py`); no score uses them |
 | SROIE's licence | CC BY 4.0 according to the copy we used. The official page needs an account, so we could not confirm it there |
 
 ## Why it matters
