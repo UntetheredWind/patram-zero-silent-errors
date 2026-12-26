@@ -14,7 +14,7 @@ FIELDS = {
     "description": "विवरण", "HSN": "HSN", "quantity": "मात्रा", "unit price": "दर", "GST rate": "GST दर", "name": "नाम", "amount": "राशि", "total": "कुल", "subtotal": "उप-योग", "date": "तारीख",
     "cash paid": "नकद भुगतान", "card paid": "कार्ड से भुगतान", "change": "वापस दी गई राशि", "seller address": "विक्रेता का पता", "discount": "छूट", "tax": "कर", "service charge": "सेवा शुल्क", "rounding": "राउंडिंग",
     "gross weight kg": "कुल वजन (किलो)", "bag weight kg": "बोरी का वजन (किलो)", "net weight kg": "शुद्ध वजन (किलो)", "rate per quintal": "भाव प्रति क्विंटल", "deductions total": "कुल कटौती",
-    "amount paid": "भुगतान की गई राशि", "slip number": "पर्ची नंबर", "trader name": "व्यापारी का नाम", "farmer name": "किसान का नाम", "crop": "फसल", "amount to pay": "देय राशि",
+    "bag count": "बोरियों की संख्या", "kg per bag": "एक बोरी का वजन (किलो)", "amount paid": "भुगतान की गई राशि", "slip number": "पर्ची नंबर", "trader name": "व्यापारी का नाम", "farmer name": "किसान का नाम", "crop": "फसल", "amount to pay": "देय राशि",
 }
 
 # Longer sentences first: the first pattern that fits is taken.
@@ -23,6 +23,8 @@ REASONS = [
     ('Patram cannot read it: "{0}"', 'Patram इसे पढ़ नहीं पाया: "{0}"'),
     ("corrected: {0*}", "सुधारा गया: {0*}"),
     ("the paper is wrong: {0*}", "गलती कागज़ पर ही है: {0*}"),
+    ("{0*}. It works if the weights are in quintals or the rate is per kg", "{0*}। अगर वजन क्विंटल में हो या भाव प्रति किलो हो तो हिसाब बैठ जाता है"),
+    ("{0*}. It works if the rate is per 20 kg", "{0*}। अगर भाव प्रति 20 किलो हो तो हिसाब बैठ जाता है"),
     ("the paper does not add up: {0*}", "कागज़ का हिसाब ही सही नहीं बैठता: {0*}"),
     ("both readings agree, but the bill does not add up: {0*}", "दोनों बार यही पढ़ा गया, पर बिल का हिसाब सही नहीं बैठता: {0*}"),
     ("does not add up: {0*}", "हिसाब सही नहीं बैठता: {0*}"),
@@ -112,6 +114,20 @@ REASONS = [
     ("not on the slip, or not read", "पर्ची पर नहीं है, या पढ़ा नहीं गया"),
     ("not read", "पढ़ा नहीं गया"),
     ("not a number", "यह संख्या नहीं है"),
+    # mandi slips: units and sizes
+    ("the unit is in doubt: the amount fits another one", "इकाई पर शक है: राशि दूसरी इकाई से सही बैठती है"),
+    ("converted to kg, but no sum confirms the unit", "किलो में बदला गया, पर किसी हिसाब से इकाई की पुष्टि नहीं हुई"),
+    ("converted to kg: the slip gives another unit, and the sums work with it", "किलो में बदला गया: पर्ची पर दूसरी इकाई है, और हिसाब उसी से सही बैठता है"),
+    ("converted to rupees per quintal: the slip gives another unit, and the sums work with it", "रुपये प्रति क्विंटल में बदला गया: पर्ची पर दूसरी इकाई है, और हिसाब उसी से सही बैठता है"),
+    ("bags x weight of one bag is not the weight on the slip", "बोरियाँ x एक बोरी का वजन पर्ची के वजन के बराबर नहीं है"),
+    ("the net weight is more than the total weight", "शुद्ध वजन कुल वजन से ज़्यादा है"),
+    ("the bags weigh more than a tenth of the total", "बोरियों का वजन कुल वजन के दसवें हिस्से से ज़्यादा है"),
+    ("that makes {0} kg for one empty bag", "इस हिसाब से एक खाली बोरी {0} किलो की हुई"),
+    ("that makes {0} kg in one bag", "इस हिसाब से एक बोरी में {0} किलो हुआ"),
+    ("one bag holds 5 to 150 kg", "एक बोरी में 5 से 150 किलो आता है"),
+    ("{0} rupees per quintal is not a usual rate", "{0} रुपये प्रति क्विंटल सामान्य भाव नहीं है"),
+    ("more than 30% of the amount is taken off", "राशि का 30% से ज़्यादा काटा गया है"),
+    ("more is paid than the amount", "भुगतान राशि से ज़्यादा है"),
     # the whole page
     ("{0} of {1} values need a look", "{1} में से {0} मान देखने हैं"),
     ("{0} values need a look", "{0} मान देखने हैं"),

@@ -28,7 +28,7 @@ BY = {"checks": "accepted by the checks", "repair": "corrected by the checks", "
 
 def is_number(kind: str, key: str) -> bool:
     name = key.split(".")[-1]
-    return name in {"gst": NUMERIC, "receipt": RECEIPT_NUMBERS, "slip": set(slip.NUMBERS)}.get(kind, set())
+    return name in {"gst": NUMERIC, "receipt": RECEIPT_NUMBERS, "slip": {*slip.NUMBERS, *slip.BAGS}}.get(kind, set())
 
 
 def to_number(kind: str, v) -> float | None:
@@ -89,6 +89,7 @@ def problems(kind: str, rows: list[dict]) -> list[dict]:
     elif kind == "slip":
         held = slip._check({k: v.get(k) for k in slip.NUMBERS})
         out += [{"text": f"{n}: does not work out", "keys": list(slip.SUMS[n][0])} for n, ok in held.items() if not ok]
+        out += [{"text": why, "keys": [k]} for k, why in slip.limits({k: v.get(k) for k in (*slip.NUMBERS, *slip.BAGS)}).items() if not any(k in slip.SUMS[n][0] for n, ok in held.items() if not ok)]
     return out
 
 
