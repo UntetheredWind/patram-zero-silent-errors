@@ -26,25 +26,56 @@ HEAD = ["seller_name", "seller_gstin", "buyer_name", "invoice_number", "invoice_
 ROUNDING = 1.0             # bills round the amount to pay to whole rupees
 
 
-def read_table(text: str, page: str | None) -> tuple[list[str], list[list], set[tuple[int, int]], str]:
-    """(columns, item rows, cells Patram marked as unclear, where the table came from) of the JSON answer, or of the page text."""
-    a = parse_json_answer(text) or {}
-    cols, rows, source = a.get("columns"), a.get("rows"), "JSON"
-    if not isinstance(cols, list) or not isinstance(rows, list) or not any(QTY.search(str(c)) for c in cols):
-        t = table_of(page)
-        if not t:
-            return [], [], set(), "none"
-        (cols, rows), source = t, "page text"
-    cols, out, marked = [str(c or "") for c in cols], [], set()
+def align(cols: list, rows: list[list]) -> tuple[list[str], list[list]]:
+    """One cell per heading. Patram joins headings ("GST% GST Amt.") or cells, and then every value behind them moves to the wrong
+    column. The money columns are lined up from the right, what comes before them from the left. "Qty/Fr" 10+1 becomes two columns."""
+    cols = [str(c or "") for c in cols]
+    longest = max((len(r) for r in rows), default=0)
+    if longest > len(cols):
+        cols = [x for c in cols for x in (re.split(r"(?<=%)\s+(?=[A-Za-z])", c) if len(re.findall(r"[A-Za-z]{2,}", c)) > 1 else [c])]
+    n = len(cols)
+    pivot = next((j for j, c in enumerate(cols) if re.search(r"(?i)mrp|m\.r\.p|rate|ptr|p\.t\.r", c)), n)
+    out = []
     for r in rows:
-        r = list(r.values()) if isinstance(r, dict) else r if isinstance(r, list) else []
-        cells = [strip_marks(c) for c in (list(r) + [""] * len(cols))[:len(cols)]]
+        right = n - pivot
+        if len(r) != n and len(r) > right:
+            left, tail = list(r[:len(r) - right]), list(r[len(r) - right:])
+            if len(left) > pivot > 0:
+                left = [*left[:pivot - 1], " ".join(str(x) for x in left[pivot - 1:] if x is not None)]
+            r = left + [""] * (pivot - len(left)) + tail
+        out.append((list(r) + [""] * n)[:n])
+    for j in [j for j, c in enumerate(cols) if QTY.search(c) and re.search(r"(?i)/\s*(fr|sch|bon)", c)][::-1]:
+        cols[j:j + 1] = [cols[j].split("/")[0], "Free"]
+        for r in out:
+            m = re.fullmatch(r"\s*(\d+)\s*[+/]\s*(\d+)\s*", str(r[j] if r[j] is not None else ""))
+            r[j:j + 1] = [m.group(1), m.group(2)] if m else [r[j], ""]
+    return cols, out
+
+
+def items(cols: list, rows: list) -> tuple[list[str], list[list], set[tuple[int, int]]]:
+    """The rows that are items, one cell per heading, and the cells Patram marked as unclear."""
+    lists = [list(r.values()) if isinstance(r, dict) else r for r in rows if isinstance(r, (dict, list))]
+    cols, lists = align(cols, lists)
+    out, marked = [], set()
+    for r in lists:
+        cells = [strip_marks(c) for c in r]
         words = any(len(re.sub(r"[\W\d_]", "", str(v or ""))) >= 3 for v, _ in cells)
-        qty = any(values(cells[j][0]) for j, c in enumerate(cols) if QTY.search(c))
+        qty = any(values(cells[j][0]) is not None for j, c in enumerate(cols) if QTY.search(c))
         if words and qty and not re.match(r"(?i)\W*(sub)?\s*total", str(next((v for v, _ in cells if v), ""))):
             marked |= {(len(out), j) for j, (_, mark) in enumerate(cells) if mark}
             out.append(["" if v is None else v for v, _ in cells])
-    return cols, out, marked, source
+    return cols, out, marked
+
+
+def read_tables(text: str, page: str | None) -> list[tuple]:
+    """[(columns, item rows, unclear cells, source)] of the JSON answer and of the page text, each only if it shows items."""
+    a = parse_json_answer(text) or {}
+    found = []
+    if isinstance(a.get("columns"), list) and isinstance(a.get("rows"), list) and any(QTY.search(str(c)) for c in a["columns"]):
+        found.append((*items(a["columns"], a["rows"]), "JSON"))
+    if t := table_of(page, pad=False):
+        found.append((*items(*t), "page text"))
+    return [t for t in found if t[1]]
 
 
 def decide_ledger(table: str, head: str, page: str | None) -> dict:
@@ -52,25 +83,27 @@ def decide_ledger(table: str, head: str, page: str | None) -> dict:
 
     A number is accepted if a sum found on this bill confirms it. Words and codes are in no sum: both readings must show them.
     """
-    cols, rows, marked, source = read_table(table, page)
-    found = decide_table(cols, rows, page) if rows else {"rules": [], "cells": {}, "paper": []}
-    cells, text = found["cells"], plain(page)
+    tables = read_tables(table, page)
+    tried = [(t, decide_table(t[0], t[1], page, next(((o[0], o[1]) for o in tables if o is not t), ([], [])))) for t in tables]
+    # The JSON answer, unless no sum was found in it and one was in the page text.
+    (cols, rows, marked, source), found = next((x for x in tried if x[1]["rules"]), tried[0] if tried else
+                                               (([], [], set(), "none"), {"rules": [], "cells": {}, "paper": []}))
+    other = next((t for t in tables if t[3] != source), None)
+    cells, text = found["cells"], plain(page) if source == "JSON" else plain(table)
     for i, r in enumerate(rows):
         for j, v in enumerate(r):
             if (i, j) in cells or v in ("", None):
                 continue
-            same = source == "JSON" and plain(v) and plain(v) in text
+            same = plain(v) and plain(v) in text
             cells[i, j] = {"decision": "accept" if same and values(v) is None else "review", "value": v, "read": v,
                            "why": "" if same and values(v) is None else "no sum confirms it" if values(v) is not None else "the second reading does not show it"}
     for x in marked & set(cells):
         cells[x] |= {"decision": "review", "why": "Patram marked it as unclear"}
-    second = table_of(page)
-    if second and source == "JSON":
-        n = sum(1 for r in second[1] if any(values(c) for c, h in zip(r, second[0]) if QTY.search(h)) and re.search(r"[A-Za-z]{3}", " ".join(r)))
-        if n > len(rows):
-            for x in cells.values():
-                x |= {"decision": "review", "why": f"the page text shows {n} lines, this answer has {len(rows)}: a line is missing"}
+    if other and len(other[1]) > len(rows):
+        for x in cells.values():
+            x |= {"decision": "review", "why": f"the other reading shows {len(other[1])} lines, this one {len(rows)}: a line is missing"}
 
+    text = plain(page)
     a = parse_json_answer(head) or {}
     given, unclear = a.get("values") if isinstance(a.get("values"), dict) else {}, a.get("unclear") if isinstance(a.get("unclear"), list) else []
     out = {}

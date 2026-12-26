@@ -6,6 +6,7 @@ taken as a rule of this bill. The rule then speaks for the numbers it fits, and 
 
     product            quantity x rate = amount
     product less %     quantity x rate, less discount % = taxable
+    product less       quantity x rate, less a discount in rupees = taxable; with "plus %" also the tax on top
     less %, plus %     amount less 5% = taxable; taxable plus 12% = net
     share              taxable x 12% = tax
     sum                taxable + tax = net
@@ -21,6 +22,7 @@ QTY = re.compile(r"(?i)qty|quantity|\bqnty|pcs|nos\b|billed")
 RATE = re.compile(r"(?i)rate|price|ptr|pts")
 PCT = re.compile(r"(?i)%|disc|\bdis\b|\bds\b|gst|vat|tax|\bcd\b|sch|scm")
 TAX = re.compile(r"(?i)gst|vat|tax|cess")
+DISCOUNT = re.compile(r"(?i)disc|\bdis\b|\bds\b|\bds\.|less|sch")
 NOT_MONEY = re.compile(r"(?i)hsn|sac|batch|exp|pack|mfg|mfr|\bsr|\bsl|\bsn\b|^#|no\.?$|code|date|mrp|m\.r\.p|locn")   # printed, but in no sum
 HALF = 0.0051              # printed amounts are rounded to the paisa
 
@@ -45,8 +47,8 @@ def split(row: str) -> list[str]:
     return [re.sub(r"<br\s*/?>|[*`]", " ", c).strip() for c in row.strip().strip("|").split("|")]
 
 
-def table_of(markdown: str | None) -> tuple[list[str], list[list[str]]] | None:
-    """The item table of a page text: the one with a quantity and the most filled cells."""
+def table_of(markdown: str | None, pad: bool = True) -> tuple[list[str], list[list[str]]] | None:
+    """The item table of a page text: the one with a quantity and the most filled cells. pad: give every row one cell per heading."""
     best, found = 0, None
     lines = (markdown or "").splitlines()
     for i, line in enumerate(lines[:-1]):
@@ -57,7 +59,7 @@ def table_of(markdown: str | None) -> tuple[list[str], list[list[str]]] | None:
             if r.count("|") < 3:
                 break
             cells = split(r)
-            rows.append((cells + [""] * len(cols))[:len(cols)])
+            rows.append((cells + [""] * len(cols))[:len(cols)] if pad else cells)
         size = sum(bool(c) for r in rows for c in r)
         if size > best:
             best, found = size, (cols, rows)
@@ -73,6 +75,8 @@ def values(cell) -> float | None:
 FORMS = {   # name: (how many inputs, value, what is printed)
     "product": (2, lambda a, b: a * b, "{0} x {1}"),
     "product less %": (3, lambda a, b, p: a * b * (1 - p / 100), "{0} x {1}, less {2} %"),
+    "product less": (3, lambda a, b, d: a * b - d, "{0} x {1} less {2}"),
+    "product less plus %": (4, lambda a, b, d, p: (a * b - d) * (1 + p / 100), "{0} x {1} less {2}, plus {3} %"),
     "less %": (2, lambda a, p: a * (1 - p / 100), "{0} less {1}%"),
     "plus %": (2, lambda a, p: a * (1 + p / 100), "{0} plus {1}%"),
     "share": (2, lambda a, p: a * p / 100, "{1}% of {0}"),
@@ -82,6 +86,8 @@ FORMS = {   # name: (how many inputs, value, what is printed)
 
 def tolerance(form: str, xs: list[float]) -> float:
     """Every printed input may be rounded by half a paisa, and so is the result."""
+    if form.startswith("product less") and form != "product less %":
+        return HALF * 2.5
     if form.startswith("product"):
         return HALF + 0.00006 * xs[0] + (0.005 * xs[0] if round(xs[1], 2) == xs[1] and xs[0] != int(xs[0]) else 0)
     return HALF * (2 if form != "sum" else 1.2)
@@ -94,7 +100,7 @@ def candidates(cols: list[str], num: list[list[float | None]]):
     money = [j for j in filled if not NOT_MONEY.search(cols[j])]
     qty = [j for j in filled if QTY.search(cols[j])]
     rate = [j for j in money if j not in qty]
-    pct = [j for j in money if PCT.search(cols[j]) and all(r[j] is None or 0 <= r[j] <= 100 for r in num)]
+    pct = [j for j in money if PCT.search(cols[j]) and not re.search(r"(?i)am(ou)?n?t|value", cols[j]) and all(r[j] is None or 0 <= r[j] <= 100 for r in num)]
     for c in money:
         if c in qty:
             continue
@@ -105,6 +111,14 @@ def candidates(cols: list[str], num: list[list[float | None]]):
                     for p in pct:
                         if p not in (c, r):
                             yield "product less %", (q, r, p), c
+                    for d in money:
+                        if d not in (c, r, q) and DISCOUNT.search(cols[d]):
+                            yield "product less", (q, r, d), c
+                            for p in pct:
+                                if p not in (c, r, d) and TAX.search(cols[p]):
+                                    yield "product less plus %", (q, r, d, p), c
+        if RATE.search(cols[c]) and not re.search(r"(?i)net", cols[c]) or c in pct:
+            continue                          # a price or a percentage is where a sum starts, not what it makes
         for a in money:
             if a == c or a in qty:
                 continue
@@ -112,7 +126,7 @@ def candidates(cols: list[str], num: list[list[float | None]]):
                 if p not in (a, c):
                     yield "less %", (a, p), c
                     yield "plus %", (a, p), c
-                    if TAX.search(cols[c]) or TAX.search(cols[p]):
+                    if (TAX.search(cols[c]) or TAX.search(cols[p])) and not DISCOUNT.search(cols[p]) and not re.search(r"(?i)net|gross|total", cols[c]):
                         yield "share", (a, p), c
             for b in money:
                 if b not in (a, c) and b not in qty and TAX.search(cols[b]) and not (TAX.search(cols[a]) and b < a):
@@ -123,6 +137,8 @@ def _test(form: str, xs: list[float], y: float) -> bool | None:
     """True or False; None if the row says nothing (a zero, or a percentage of nothing)."""
     if any(x is None for x in xs) or y is None or not y or not xs[0] or form != "product less %" and not xs[1]:
         return None
+    if form in ("product less", "product less plus %") and not xs[2]:
+        return None                # no discount on this row
     return abs(FORMS[form][1](*xs) - y) <= tolerance(form, xs)
 
 
@@ -164,9 +180,10 @@ def totals(cols: list[str], rows: list[list], page: str | None) -> dict[int, flo
     return out
 
 
-def decide_table(cols: list[str], rows: list[list], page: str | None) -> dict:
-    """{"rules": in words, "cells": {(row, column): {"decision", "value", "read", "why"}}, "paper": [...]} for every number in a sum."""
-    second = table_of(page)
+def decide_table(cols: list[str], rows: list[list], page: str | None, second: tuple | None = None) -> dict:
+    """{"rules": in words, "cells": {(row, column): {"decision", "value", "read", "why"}}, "paper": [...]} for every number in a sum.
+    second: the table as read a second time, if not simply the one in the page text."""
+    second = second or table_of(page)
     found, sums = rules(cols, rows), totals(cols, rows, page)
     num = [[values(c) for c in r] for r in rows]
 
@@ -195,7 +212,8 @@ def decide_table(cols: list[str], rows: list[list], page: str | None) -> dict:
             row = {"decision": "accept", "value": rows[i][j], "read": rows[i][j], "why": ""}
             if j not in good:
                 row |= {"decision": "review", "why": "breaks a sum the other rows keep" if any(j in (*r["inputs"], r["result"]) for r in bad) else "no sum confirms it"}
-            elif len(rows) == 1 and num[i][j] not in there.get(j, ()):         # one row: a single coincidence would be enough
+            elif num[i][j] not in there.get(j, () if len(rows) == 1 else (num[i][j],)):
+                # One row: a single coincidence would be enough. More rows: sums allow for rounding, so a last digit may still be wrong.
                 row |= {"decision": "review", "why": "the second reading does not show it"}
             cells[i, j] = row
         if not bad:
@@ -215,6 +233,6 @@ def decide_table(cols: list[str], rows: list[list], page: str | None) -> dict:
             r = bad[0]
             shown = FORMS[r["form"]][2].format(*[f"{num[i][x]:g}" for x in r["inputs"]])
             paper.append({"row": i, "why": f"row {i + 1} prints {shown} = {num[i][r['result']]:g}, but that makes "
-                                           f"{FORMS[r['form']][1](*[num[i][x] for x in r['inputs']]):.2f}; both readings agree, so the paper is wrong"})
+                                           f"{FORMS[r['form']][1](*[num[i][x] for x in r['inputs']]):.2f}; both readings agree"})
     words = [(FORMS[r["form"]][2].format(*[cols[x] for x in r["inputs"]]) + f" = {cols[r['result']]}").replace("%%", "%") for r in found]
     return {"rules": words + [f"{cols[j]} adds up to {s:g}" for j, s in sums.items()], "cells": cells, "paper": paper}
