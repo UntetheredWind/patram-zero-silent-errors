@@ -484,7 +484,7 @@ We searched Kaggle, Hugging Face, Zenodo, Mendeley Data, Wikimedia Commons and t
 
 So we write six bills ourselves: [docs/handwritten_bills](handwritten_bills/README.md).
 
-### GST invoices made by somebody else, prepared 27 December, not read yet
+### GST invoices made by somebody else, 27 December
 
 Our best result, 2 wrong of 3,538 values, comes from invoices drawn by our own generator. This test uses 84 pages of [indian-gst-invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices)
 (CC BY 4.0, synthetic): 40 English ones from its test split, drawn by chance and mostly photos and scans, 20 Hindi ones, and 24 with a hidden instruction. Written down before Patram reads any of them:
@@ -493,6 +493,10 @@ Our best result, 2 wrong of 3,538 values, comes from invoices drawn by our own g
 - **One reading, one score**, with the open weights on Kaggle, as for our other tests. All 84 pages count in one row, whatever comes out.
 - **All 84 labels add up**, and on 4 pages compared by eye they agree with the page. A stand-in for Patram went through the whole run: its 42 planted misreads were all corrected or held back. That says nothing about Patram.
 - **Limits:** still synthetic, 25 kinds of goods in the English pages and four layouts, many of them clean. Its "handwritten" pages use a printing font.
+
+**The score** (27 December, 14:05, once): 2,814 values, 88 wrong from Patram alone, **0 wrong and accepted**, 94.8% accepted; 41 pages passed whole, 43 need a look, none was handed back. English 1,408 values, 29 wrong, 97.0%
+accepted; Hindi 674, 52 wrong, 86.2% accepted; hidden instructions 732, 7 wrong, 98.4% accepted, and Patram obeyed on none of the 21 pages where it would show. Accepting what both readings show: 69 wrong. The reading took 3 h 32 min
+on two T4 GPUs, 2.5 minutes a page. No page was looked at and no rule changed before this score.
 
 ## Layout
 

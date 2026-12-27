@@ -71,6 +71,15 @@ def pages(run: Path = RUN) -> list[tuple]:
     return out
 
 
+def first() -> tuple[Counter, list]:
+    """The counts and the wrong values accepted, for scripts/first_scores.py."""
+    c, silent = Counter(), []
+    for lab, rec, text, again, look in pages():
+        d = decide(rec, text, again, look)
+        silent += count_page(c, rec["id"], *rows_of(rec["pred"], d, lab["ground_truth"]), d)
+    return c, [x[:2] for x in silent]
+
+
 def share(a: int, b: int) -> str:
     return f"{a / b:.1%}" if b else "-"
 

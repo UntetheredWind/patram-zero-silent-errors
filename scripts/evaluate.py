@@ -159,7 +159,7 @@ def tables(only: str | None) -> None:
         for x in results[0]["silent"]:
             print("silent:", *x)
     else:
-        from scripts import compare_routes, failures, recheck_features, score_enlarged, score_bills, score_doubt, score_fallback, score_fresh, score_paper, score_receipts, score_slips, score_stress, score_unread_receipts
+        from scripts import compare_routes, failures, recheck_features, score_enlarged, score_bills, score_doubt, score_fallback, score_fresh, score_outside, score_paper, score_receipts, score_slips, score_stress, score_unread_receipts
         score_stress.print_tables()
         score_paper.main()
         score_fresh.main()
@@ -169,6 +169,8 @@ def tables(only: str | None) -> None:
         print("\nThe two tests of 25 December once more, with today's rules (their first scores are in the table at the top)")
         score_enlarged.invoices(score_enlarged.unread_invoices(), False, False)
         score_unread_receipts.main()
+        print("\nThe GST invoices made by somebody else, with today's rules")
+        score_outside.main([])
         score_fallback.main()
         recheck_features.own()
         score_doubt.main()

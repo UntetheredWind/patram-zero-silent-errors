@@ -28,7 +28,7 @@ class Files(SimpleHTTPRequestHandler):
 def numbers() -> None:
     """The totals on the page are those of the README."""
     page, readme = ((ROOT / f).read_text(encoding="utf-8") for f in ("docs/demo/index.html", "README.md"))
-    values, alone, ours, share = re.search(r"\| \*\*All\*\* \| \*\*([\d,]+)\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\* \| \*\*([\d.]+%)\*\*", readme).groups()
+    values, alone, ours, share = re.search(r"\| \*\*All\*\* \| \*\*([\d,]+)\*\* \| \*\*([\d,]+)\*\* \| \*\*(\d+)\*\* \| \*\*([\d.]+%)\*\*", readme).groups()
     said = re.search(r"Measured, not promised: [^<]+", page).group()
     assert all(x in said for x in (f"{alone} of {values}", f"{ours} wrong values", share)), said
 

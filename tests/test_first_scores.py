@@ -19,10 +19,10 @@ def main() -> None:
     assert r.returncode == 0, r.stdout + r.stderr
     rows = [[c.strip(" *") for c in line.split("|")[1:-1]] for line in r.stdout.splitlines() if line.startswith("| ")]
     total = rows[-1]
-    assert total[0] == "All" and total[2:5] == ["21,018", "966", "185"], total
+    assert total[0] == "All" and total[2:5] == ["23,832", "1,054", "185"], total
     for doc in ("README.md", "docs/failures.md"):                       # the documents show the same totals
         text = (ROOT / doc).read_text(encoding="utf-8")
-        assert re.search(r"\*\*21,018\*\* \| \*\*966\*\* \| \*\*185\*\*", text), doc
+        assert re.search(r"\*\*23,832\*\* \| \*\*1,054\*\* \| \*\*185\*\*", text), doc
 
     for rules in RULES.iterdir():
         check_fingerprints(rules)

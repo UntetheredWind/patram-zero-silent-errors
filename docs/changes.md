@@ -154,3 +154,6 @@ can ask it directly: the same Python code (`document.read`) runs in the browser,
 cannot go elsewhere, and it is saved nowhere. `tests/test_page.py` does it in a real browser with a stand-in for the API: a crooked photo, a PDF of two pages, a wrong key. The same day one of us tried it
 with a key of their own and the real API, and it worked; that was one try, not a measurement. The page also got a tour of one minute and a button that computes every published number again. What pushed us was another entry of this track, PatramShield, whose one-click notebook
 made us count the steps a judge needs here; we use none of its code. No decision and no score changed.
+
+**27 December: 84 GST invoices made by somebody else, scored once.** 0 of 2,814 values wrong and accepted, 88 wrong from Patram alone, 94.8% accepted. No rule was changed for this test or after it. All totals now
+include it: 185 of 23,832 values wrong and accepted, 1,054 wrong from Patram alone. The plan was written before Patram read the pages ([lab notes](lab-notes.md)).

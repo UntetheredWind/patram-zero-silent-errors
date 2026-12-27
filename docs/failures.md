@@ -1,6 +1,6 @@
 # What got through, and why
 
-Nine tests were scored **once, with the rules frozen before Patram read the pages**. Plain Patram gave 966 wrong values in them, and says nothing about any of them.
+Ten tests were scored **once, with the rules frozen before Patram read the pages**. Plain Patram gave 1,054 wrong values in them, and says nothing about any of them.
 Our checks let 185 through. This page explains all 185, as they were in that first score, not after later fixes. Real pharmacy bills are at the end.
 
 | Test, first score | values | wrong from plain Patram | accepted silently |
@@ -14,7 +14,8 @@ Our checks let 185 through. This page explains all 185, as they were in that fir
 | SROIE test receipts (361) | 1,444 | 116 | 35 |
 | New GST invoices, final rules (100) | 3,538 | 144 | 2 |
 | New receipts, final rules (250) | 2,221 | 137 | 54 |
-| **All** | **21,018** | **966** | **185** |
+| GST invoices made by somebody else, final rules (84) | 2,814 | 88 | 0 |
+| **All** | **23,832** | **1,054** | **185** |
 
 ## The causes
 

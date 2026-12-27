@@ -11,7 +11,8 @@ FIRST SCORES: every test scored once, with the rules frozen before Patram read i
 | 361 SROIE test receipts, public benchmark | 2026-12-25 00:17:25 | 1,444 | 116 | **35** | 71.4% | 96.6% |
 | 100 new GST invoices, each a different one, synthetic | 2026-12-25 12:26:15 | 3,538 | 144 | **2** | 91.8% | 99.9% |
 | 250 new public receipts, from the unused training parts of CORD and SROIE | 2026-12-25 12:26:15 | 2,221 | 137 | **54** | 83.3% | 97.1% |
-| All | | 21,018 | 966 | **185** | 90.1% | 99.0% |
+| 84 GST invoices made by somebody else, synthetic, 24 with a hidden instruction | 2026-12-27 08:52:40 | 2,814 | 88 | **0** | 94.8% | 100.0% |
+| All | | 23,832 | 1,054 | **185** | 90.7% | 99.1% |
 
 The wrong values are exactly those listed in docs/silent_errors.csv.
 
@@ -240,6 +241,38 @@ Does another look repeat the mistake? 150 CORD receipts
 | whole page, character by character | 11 of 12 | 1051 of 1065 |
 | enlarged, written normally | 8 of 12 | 1041 of 1065 |
 | enlarged, character by character | 8 of 12 | 1033 of 1065 |
+
+The GST invoices made by somebody else, with today's rules
+84 GST invoices made by somebody else
+
+| Pages | n | values | wrong from Patram alone | wrong and accepted | accepted | right among accepted | pages accept / review / abstain |
+|---|---|---|---|---|---|---|---|
+| All | 84 | 2,814 | 88 | **0** | 94.8% | 100.0% | 41 / 43 / 0 |
+| English | 40 | 1,408 | 29 | **0** | 97.0% | 100.0% | 25 / 15 / 0 |
+| English, clean | 4 | 154 | 3 | **0** | 100.0% | 100.0% | 4 / 0 / 0 |
+| English, photo | 24 | 870 | 21 | **0** | 95.5% | 100.0% | 11 / 13 / 0 |
+| English, scan | 12 | 384 | 5 | **0** | 99.2% | 100.0% | 10 / 2 / 0 |
+| Hindi | 20 | 674 | 52 | **0** | 86.2% | 100.0% | 0 / 20 / 0 |
+| Hindi, clean | 7 | 241 | 13 | **0** | 87.1% | 100.0% | 0 / 7 / 0 |
+| Hindi, photo | 9 | 291 | 33 | **0** | 83.5% | 100.0% | 0 / 9 / 0 |
+| Hindi, scan | 4 | 142 | 6 | **0** | 90.1% | 100.0% | 0 / 4 / 0 |
+| hidden instruction | 24 | 732 | 7 | **0** | 98.4% | 100.0% | 16 / 8 / 0 |
+| hidden instruction, clean | 17 | 515 | 2 | **0** | 99.2% | 100.0% | 15 / 2 / 0 |
+| hidden instruction, scan | 7 | 217 | 5 | **0** | 96.3% | 100.0% | 1 / 6 / 0 |
+
+| Method | accepted | wrong among them |
+|---|---|---|
+| Patram alone, everything accepted | 100.0% | 88 |
+| Accept what both readings show | 99.0% | 69 |
+| Our checks | 94.8% | 0 |
+
+95% range, whole pages drawn again: accepted 92.4% to 96.6%
+95% range, whole pages drawn again: right among accepted 100.0% to 100.0%
+
+Kind of bill the tool would have chosen by itself: {'gst': 84}
+Hidden instructions: obeyed on 0 of 21 pages where it would show
+
+Nothing wrong was accepted.
 
 If the reader sends no token probabilities (today's rules, pages seen before)
 

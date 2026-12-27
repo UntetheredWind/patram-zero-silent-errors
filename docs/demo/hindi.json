@@ -45,7 +45,7 @@
  "Line 2 was printed wrong on purpose: 283 x 1,000 is not 2,86,000. Patram read it correctly, so there is nothing to repair, only something to dispute.": "लाइन 2 जानबूझकर गलत छापी गई: 283 x 1,000 = 2,86,000 नहीं होता। Patram ने सही पढ़ा, इसलिए सुधारने को कुछ नहीं है; गलती विक्रेता को बतानी है।",
  "Loading Python into your browser (about 25 MB, once) ...": "Python आपके ब्राउज़र में लोड हो रहा है (लगभग 25 MB, एक बार) ...",
  "Loading the checks into your browser (about 10 MB, once) ...": "जाँच आपके ब्राउज़र में लोड हो रही है (लगभग 10 MB, सिर्फ़ एक बार) ...",
- "Measured, not promised: in eight tests Patram alone was wrong on 966 of 21,018 values, with no warning. With the checks 185 wrong values were still accepted, and 90.1% of all values needed no person.": "यह वादा नहीं, माप है: आठ परीक्षणों में अकेले Patram ने 21,018 में से 966 मान गलत पढ़े, बिना किसी चेतावनी के। जाँच के साथ भी 185 गलत मान स्वीकार हुए, और 90.1% मानों के लिए किसी इंसान की ज़रूरत नहीं पड़ी।",
+ "Measured, not promised: in nine tests Patram alone was wrong on 1,054 of 23,832 values, with no warning. With the checks 185 wrong values were still accepted, and 90.7% of all values needed no person.": "यह वादा नहीं, माप है: नौ परीक्षणों में अकेले Patram ने 23,832 में से 1,054 मान गलत पढ़े, बिना किसी चेतावनी के। जाँच के साथ भी 185 गलत मान स्वीकार हुए, और 90.7% मानों के लिए किसी इंसान की ज़रूरत नहीं पड़ी।",
  "Misread one digit": "एक अंक गलत पढ़ें",
  "Misreading one digit, 100 times ...": "100 बार, हर बार एक अंक गलत ...",
  "New here? One minute:": "पहली बार? एक मिनट में देखें:",

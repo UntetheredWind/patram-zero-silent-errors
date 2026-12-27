@@ -179,8 +179,8 @@ async def act(film: Film, home: str, bill: Path | None, table: str, team: str, r
     pointer = POINTER.replace("addEventListener('DOMContentLoaded', () => {", "(() => {", 1).rstrip(";").removesuffix("})") + "})();"
     await page.set_content(sheet(f"<body style='background:#14171c;color:#dfe3e8;padding:60px 60px'><pre style='font:17px/1.9 Consolas,monospace;margin:0;white-space:pre-wrap'>{table}</pre>"))
     await page.evaluate(pointer)
-    await film.say("Does it work beyond a demo? We froze our rules before Patram read each test, and scored once. On 21,000 values, Patram alone gave 966 wrong ones without a warning. 185 got past us. "
-                   "With the final rules, on 100 new invoices: 144 wrong, and 2 got past us. One command recomputes this in seconds.", 8, lambda: ring("#all"), 6, lambda: ring("#all", False), lambda: ring("#new"))
+    await film.say("Does it work beyond a demo? We froze our rules before Patram read each test, and scored once. On 24,000 values, Patram alone gave 1,054 wrong ones without a warning. 185 got past us. "
+                   "With the final rules, on 84 invoices we did not make: 88 wrong, and none got past us. One command recomputes this in seconds.", 8, lambda: ring("#all"), 6, lambda: ring("#all", False), lambda: ring("#new"))
     await page.goto(home)
     await settled()
 

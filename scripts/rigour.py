@@ -13,6 +13,7 @@ Simpler   accept what both readings show; or accept what has a high token probab
 """
 from __future__ import annotations
 
+import importlib
 import json
 import os
 import random
@@ -29,9 +30,10 @@ from scripts.first_scores import RULES, TESTS, day3, one  # noqa: E402
 
 OUT = ROOT / "results/rigour.txt"
 VARIANTS = {"full": "all checks", "sums": "without the sums", "second": "without the second reading (it also proves repairs)", "gstin": "without the GST number and state rules",
-            "tokens": "without token probability", "repair": "without repairs", "look": "without the enlarged look (only the new invoices had one)", "paper": "without the check for errors on the paper (it explains, the sums already hold back)"}
+            "tokens": "without token probability", "repair": "without repairs", "look": "without the enlarged look (only the last two invoice tests had one)", "paper": "without the check for errors on the paper (it explains, the sums already hold back)"}
 FAMILIES = {"GST invoices and credit notes": ["clean invoices, day 4", "Hindi", "stress", "fresh stress"], "Receipts": ["CORD v2 test", "SROIE test"],
-            "100 new GST invoices, final rules": ["new invoices"], "250 new receipts, final rules": ["new receipts"]}
+            "100 new GST invoices, final rules": ["new invoices"], "84 GST invoices made by somebody else": ["outside invoices"],
+            "250 new receipts, final rules": ["new receipts"]}
 DRAWS = 2000
 
 
@@ -118,7 +120,8 @@ def child(test: str, what: str) -> None:
                 return old(rec, copy_of(rec) if what == "second" else text, None if what == "tokens" else more)
             return old(rec, " " if what == "second" else text, [] if what == "second" else more, *(() if what == "look" else look))
         return go
-    for module in (evaluate, stress):
+    outside = [importlib.import_module("scripts.score_outside")] if test == "outside invoices" else []          # older rules lack what it needs
+    for module in (evaluate, stress, *outside):
         module.decide = watch(module.decide)
     receipts.decide_bill = watch(receipts.decide_bill)
     count = evaluate.count_page
@@ -144,7 +147,7 @@ def child(test: str, what: str) -> None:
                     given = k in d["fields"]
                     simple.append((round((probs.get(k) or {}).get("min", 0.0), 4) if given else 1.0, not differs.get(k, False), plain == "right"))
         return silent
-    for module in (evaluate, receipts, stress):
+    for module in (evaluate, receipts, stress, *outside):
         module.count_page = counted
     one(test)
     print(json.dumps({"pages": pages, "simple": simple}))

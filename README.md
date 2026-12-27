@@ -20,7 +20,7 @@ and the key goes only to BharatGen.
 ## The problem
 
 A small grain trader pays on paper: a farmer on a **handwritten** slip, a supplier on a **printed** GST invoice. Someone types those numbers into the books, or an AI reads them. One wrong digit looks just like a right one.
-In our tests Patram 1.5 alone got 966 of 21,018 values wrong, with no warning. Then the farmer is paid the wrong amount, or the tax return is wrong. Checking everything again by eye is slow and
+In our tests Patram 1.5 alone got 1,054 of 23,832 values wrong, with no warning. Then the farmer is paid the wrong amount, or the tax return is wrong. Checking everything again by eye is slow and
 [still misses errors](#why-it-matters).
 
 **How can someone who pays on paper know which numbers to trust, without checking them all?**
@@ -82,7 +82,8 @@ Every test was scored **once, with the rules frozen before Patram read its pages
 | 361 SROIE test receipts, public benchmark | 1,444 | 116 | **35** | 71.4% | 96.6% |
 | 100 new GST invoices, each a different one, final rules | 3,538 | 144 | **2** | 91.8% | 99.9% |
 | 250 new receipts from the unused training parts of CORD and SROIE, final rules | 2,221 | 137 | **54** | 83.3% | 97.1% |
-| **All** | **21,018** | **966** | **185** | **90.1%** | **99.0%** |
+| 84 GST invoices made by somebody else, 24 with a hidden instruction, final rules | 2,814 | 88 | **0** | 94.8% | 100.0% |
+| **All** | **23,832** | **1,054** | **185** | **90.7%** | **99.1%** |
 | 101 real pharmacy bills, 44 layouts; labelled medicine lines only | 628 | 31 | **6** | 90% | 98.9% |
 
 **Handwritten mandi slips, a small test** (17 slips, `python scripts/score_slips.py`): Patram alone got 26 of 153 numbers and dates wrong. The rules, written before we saw an answer, let **1** through; after two fixes,
@@ -103,12 +104,15 @@ correct ones; our arithmetic found 12 and blamed none, on bills it had seen befo
 
 - **Final rules, new invoices:** 2 of 144 misreads got through. Accepting whatever both readings show would let 68 through. Token probability alone cannot do it: even among the values Patram
   is surest of (21% of all) 3 are wrong. Both that got through were our own repairs of a badly blurred GSTIN; that is fixed (see [the log](docs/changes.md)).
+- **Invoices we did not make:** the 100 new ones come from our own generator, so we took 84 pages of [a public set](https://huggingface.co/datasets/Divya52/indian-gst-invoices) (CC BY 4.0), chose them before
+  looking, froze the rules, and scored once. **None** of Patram's 88 misreads got through, 20 Hindi pages included; accepting what both readings show would let 69 through. Limits: they are synthetic too, with four layouts
+  and many clean pages, and none wrong on 84 pages still allows an error on about 1 page in 28.
 - **Final rules, new receipts:** of the 54, 40 are not misread: 32 names cut elsewhere than in the answer key, 8 errors in the key. 13 are the right value in the wrong place, 1 is a misread.
 - **Real bills, checked by eye:** of the 31 disagreements with the labels, 25 are real misreads and 6 are gaps or errors in the labels. The checks sent 22 of the 25 to a person,
   corrected 2 and let **1** through. All 10 misread quantities were caught, several of them hidden under a pen tick.
 - **Reading twice is weak evidence.** When Patram is wrong, its second reading often repeats the mistake: on five real bills it showed the same wrong number twice, so the bill seemed
   not to add up although the paper was right. We say "does not add up" there, not "the bill is wrong".
-- **Hidden instructions:** 20 pages told AI readers to report something else. Patram obeyed on none.
+- **Hidden instructions:** 41 pages, 21 of them made by somebody else, told AI readers to report something else. Patram obeyed on none.
 - **Bills that are wrong on the paper (synthetic):** all 30 fresh ones were held back, 24 with the right explanation; none of 30 correct ones was blamed.
 - **Asked whether it was unsure, Patram did not know:** it marked 3 of 111 wrong values. Its token probability is a better sign, sums are the best.
 - **Where a simpler method won:** in the first scores of both receipt benchmarks, accepting whatever has a high token probability accepted more at the same error rate (CORD 85%
@@ -147,8 +151,9 @@ The trials are in [docs/changes.md](docs/changes.md), with the rules for success
 
 | First scores, 95% range | accepted without a person | right among accepted | Patram's wrong values stopped |
 |---|---|---|---|
-| All 1,007 documents | 90.1% (89.1 to 91.0) | 99.0% (98.8 to 99.2) | 80.8% (77.3 to 84.0) |
+| All 1,091 documents | 90.7% (89.8 to 91.5) | 99.1% (99.0 to 99.3) | 82.4% (79.2 to 85.5) |
 | 100 new GST invoices, final rules | 91.8% (88.5 to 94.5) | 99.9% (99.8 to 100.0) | 98.6% (96.3 to 100.0) |
+| 84 GST invoices made by somebody else | 94.8% (92.4 to 96.7) | 100% (no error to draw a range from) | 100% |
 | 250 new receipts, final rules | 83.3% (80.3 to 86.1) | 97.1% (95.9 to 98.1) | 60.6% (51.9 to 69.5) |
 | CORD v2 test, 100 receipts | 77.9% (71.4 to 83.8) | 96.8% (94.6 to 98.6) | 60.3% (43.4 to 79.3) |
 | SROIE test, 361 receipts | 71.4% (69.0 to 73.9) | 96.6% (95.4 to 97.6) | 69.8% (61.9 to 78.0) |
@@ -170,7 +175,7 @@ The trials are in [docs/changes.md](docs/changes.md), with the rules for success
 - **The sums and the GST rules carry the invoices, token probability carries the receipts.** Repairs save work (2 to 3 points) but let 7 wrong values
   through in the first tests and 2 in the last.
 - **Simpler methods on the first invoice tests:** accepting what both readings show lets 298 wrong values through against our 63. Token probability, even with its best cut-off chosen with the answers,
-  accepts 75% at our error rate against our 92%. On receipts it accepted more than our first rules, 81% against 74% (see [the log](docs/changes.md)).
+  accepts 75% at our error rate against our 92%; on the 84 outside invoices 76% against 95%. On receipts it accepted more than our first rules, 81% against 74% (see [the log](docs/changes.md)).
 - **A limit:** the 142 and 60 stress pages show 20 invoices in total, damaged in many ways. The ranges allow for that, but they do not say how the scores would look on other kinds of paper.
 
 ## What we changed after the first scores
@@ -304,6 +309,7 @@ No model was trained on any of this. Benchmark test pages were read and scored o
 | [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2), NAVER Clova | Public benchmark; one receipt in the demo, made smaller | CC BY 4.0 |
 | [SROIE, ICDAR 2019](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE), a copy with corrected labels | Public benchmark | CC BY 4.0 according to that copy; the official page needs an account, so we could not confirm it there |
 | [synthetic-hindi-business-documents](https://huggingface.co/datasets/hyperbots-inc/synthetic-hindi-business-documents), Hyperbots | Hindi tests; one page in the demo, made smaller | CC BY 4.0 |
+| [indian-gst-invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices) | 84 invoices we did not make; only their labels and Patram's answers are here | CC BY 4.0, synthetic |
 | [indian-pharmacy-invoices](https://huggingface.co/datasets/rajdeepsingh67/indian-pharmacy-invoices) | Real bills | CC BY 4.0. They name real businesses, so we publish scores only, no pages and no answers |
 
 ### Data safety

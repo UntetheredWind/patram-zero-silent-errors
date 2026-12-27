@@ -47,7 +47,7 @@
 
 \section{Problem}
 A small grain trader pays on paper: a farmer on a \textbf{handwritten} slip, a supplier on a \textbf{printed} GST invoice. Someone types those numbers into the books, or an AI reads them. One wrong digit
-looks just like a right one. In our tests Patram 1.5 alone got 966 of 21,018 values wrong, with no warning. Then the farmer is paid the wrong amount, or the tax return is wrong: India's national auditor found 8.28 lakh GST
+looks just like a right one. In our tests Patram 1.5 alone got 1,054 of 23,832 values wrong, with no warning. Then the farmer is paid the wrong amount, or the tax return is wrong: India's national auditor found 8.28 lakh GST
 records in which CGST and SGST differed by more than Rs~1,000 (CAG Report 5 of 2022). Checking everything again by eye is slow and still misses errors.
 \textbf{How can someone who pays on paper know which numbers to trust, without checking them all?}
 
@@ -105,15 +105,16 @@ CORD v2 test receipts, public benchmark (100) & 1,148 & 73 & \textbf{29} & 77.9\
 SROIE test receipts, public benchmark (361) & 1,444 & 116 & \textbf{35} & 71.4\% & 96.6\%\\
 \rowcolor{band}\textbf{Final rules:} new GST invoices, all different (100) & 3,538 & 144 & \textbf{2} & 91.8\% & 99.9\%\\
 \rowcolor{band}\textbf{Final rules:} new CORD and SROIE receipts (250) & 2,221 & 137 & \textbf{54} & 83.3\% & 97.1\%\\
+\rowcolor{band}\textbf{Final rules:} GST invoices made by somebody else (84) & 2,814 & 88 & \textbf{0} & 94.8\% & 100.0\%\\
 \midrule
-\textbf{All} & 21,018 & 966 & \textbf{185} & 90.1\% & 99.0\%\\
-{\color{soft}\quad 95\% range, by document} & & & & {\color{soft}89.1--91.0} & {\color{soft}98.8--99.2}\\
+\textbf{All} & 23,832 & 1,054 & \textbf{185} & 90.7\% & 99.1\%\\
+{\color{soft}\quad 95\% range, by document} & & & & {\color{soft}89.8--91.5} & {\color{soft}99.0--99.3}\\
 Real pharmacy bills, 44 layouts, medicine lines only (101) & 628 & 31 & \textbf{6} & 90\% & 98.9\%\\
 \bottomrule
 \end{tabularx}}
 
 \smallskip
-\textbf{Against simpler methods}, on the same answers of Patram, in the two tests of the final rules:
+\textbf{Against simpler methods}, on the same answers of Patram, on our own new invoices and the new receipts:
 
 \smallskip
 {\small
@@ -129,9 +130,9 @@ Token probability, cut-off set to our share of errors & 0.0\% & 0 & 82.3\% & 53\
 \end{tabularx}}
 
 \begin{itemize}
-\item \textbf{Invoices:} nothing simpler comes close. Without the sums 47 wrong values pass, without the GST number and state rules 48, with everything 2. \textbf{Receipts:} token probability alone does as well as we do, because no sum contains a name. So there it decides the names, and sums the numbers.
+\item \textbf{Invoices:} nothing simpler comes close. Without the sums 47 wrong values pass, without the GST number and state rules 48, with everything 2. On the 84 made by somebody else, 20 of them Hindi, accepting what both readings show lets 69 through; our checks let none. They are synthetic too. \textbf{Receipts:} token probability alone does as well as we do, because no sum contains a name. So there it decides the names, and sums the numbers.
 \item \textbf{Handwriting, a small test:} on 17 mandi slips, 8 of them written by hand and 9 with generated handwriting, Patram got 26 of 153 numbers and dates wrong. Our rules, written before we saw an answer, let 1 through and, after two fixes, none. On two slips in handwritten Hindi digits Patram read 2 of 14 numbers; everything there goes to a person.
-\item \textbf{Real pharmacy bills, checked by eye:} 25 of the 31 are real misreads. 22 went to a person, 2 were corrected, \textbf{1} got through. \textbf{Bills wrong on the paper:} all 30 fresh ones were held back, no correct one was blamed. \textbf{Hidden instructions:} 20 pages told AI readers to report something else; Patram obeyed on none.
+\item \textbf{Real pharmacy bills, checked by eye:} 25 of the 31 are real misreads. 22 went to a person, 2 were corrected, \textbf{1} got through. \textbf{Bills wrong on the paper:} all 30 fresh ones were held back, no correct one was blamed. \textbf{Hidden instructions:} 41 pages told AI readers to report something else; Patram obeyed on none.
 \end{itemize}
 
 \begin{figure}[h!]

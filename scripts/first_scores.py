@@ -29,6 +29,7 @@ TESTS = {   # name in silent_errors.csv: (what it is, frozen rules)
     "SROIE test": ("361 SROIE test receipts, public benchmark", "day5_bills"),
     "new invoices": ("100 new GST invoices, each a different one, synthetic", "day7"),
     "new receipts": ("250 new public receipts, from the unused training parts of CORD and SROIE", "day7"),
+    "outside invoices": ("84 GST invoices made by somebody else, synthetic, 24 with a hidden instruction", "day9"),
 }
 
 
@@ -85,6 +86,9 @@ def one(test: str) -> tuple[Counter, list]:
             d = score_stress.decide(rec, text, again, look)
             silent += score_stress.count_page(c, pid, *score_stress.field_rows(rec, d, lab["ground_truth"]), d)
         return c, [x[:2] for x in silent]
+    if test == "outside invoices":
+        from scripts.score_outside import first
+        return first()
     if test == "new receipts":
         from scripts import score_receipts, score_unread_receipts
         records, pages, keys = [], {}, {}
@@ -137,7 +141,7 @@ def main() -> None:
         if sorted(map(tuple, r["silent"])) != sorted(listed[test]):
             different.append(test)
     acc = total["right"] + total["wrong"]
-    print(f"| All | | {total['values']:,} | {total['plain']} | **{total['wrong']}** | {acc / total['values']:.1%} | {total['right'] / acc:.1%} |")
+    print(f"| All | | {total['values']:,} | {total['plain']:,} | **{total['wrong']}** | {acc / total['values']:.1%} | {total['right'] / acc:.1%} |")
     print("\n" + (f"NOT the errors listed in docs/silent_errors.csv: {different}" if different else "The wrong values are exactly those listed in docs/silent_errors.csv."))
     if different:
         raise SystemExit(1)
