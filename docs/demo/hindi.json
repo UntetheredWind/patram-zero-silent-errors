@@ -138,6 +138,9 @@
  "✓ confirmed by you": "✓ आपने पुष्टि की",
  "✓ known from an earlier bill": "✓ पिछले बिल से मालूम",
  "✓ typed by you": "✓ आपने लिखा",
+ "Stop and ask:": "रुकिए और पूछिए:",
+ "Cannot both be true:": "यह सच नहीं हो सकता:",
+ "Unusual:": "असामान्य:",
  "✕ Not reliable, enter this one by hand": "✕ भरोसे लायक नहीं, इसे हाथ से चढ़ाएँ",
  "✕ no value": "✕ मान नहीं"
 }

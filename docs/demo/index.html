@@ -206,10 +206,11 @@ function draw() {
   const place = r => r.key in changes ? 0 : r.decision !== "accept" ? 1 + isText(r) : r.key in now.misread ? 3 : 4;
   $("rows").replaceChildren(...[...rows].sort((a, b) => place(a) - place(b)).map(line));
 }
+const LEVEL = /* words */ {stop: "Stop and ask:", contradiction: "Cannot both be true:", unusual: "Unusual:"};
 function drawOdd(odd, only) {          // beside the decisions: it changes none of them, and it never says that a bill is genuine
   if (odd.length && only) { $("verdict").style.background = "var(--warn)"; $("verdict").firstChild.textContent = T("! Read as printed, but look at the document itself"); }
   $("odd").replaceChildren(odd.length
-    ? make("div", {className: "paper odd"}, make("b", {textContent: T("Does this document make sense?")}), make("ul", {}, ...odd.map(o => make("li", {textContent: say(o, "text")}))),
+    ? make("div", {className: "paper odd"}, make("b", {textContent: T("Does this document make sense?")}), make("ul", {}, ...odd.map(o => make("li", {}, make("b", {textContent: T(LEVEL[o.level]) + " "}), say(o, "text")))),
         make("small", {textContent: T("Either the document is odd, or Patram misread it. No value was changed or held back because of this.")}))
     : make("p", {className: "key", textContent: T("Does this document make sense?") + " " + T("Nothing odd found. This does not show that the document is genuine: nobody asked the seller or the GST portal.")}));
 }

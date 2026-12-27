@@ -157,3 +157,7 @@ made us count the steps a judge needs here; we use none of its code. No decision
 
 **27 December: 84 GST invoices made by somebody else, scored once.** 0 of 2,814 values wrong and accepted, 88 wrong from Patram alone, 94.8% accepted. No rule was changed for this test or after it. All totals now
 include it: 185 of 23,832 values wrong and accepted, 1,054 wrong from Patram alone. The plan was written before Patram read the pages ([lab notes](lab-notes.md)).
+
+**27 December: 29 more questions for "does this document make sense?"** From a pool of 242 anomalies ([docs/anomalies](anomalies/README.md)) we took those that a plain rule can decide and explain. The test pages were written
+before the rules. The first count warned about 2.8% of ordinary pages, and most of that was our fault: ".80" was read as 80, a net rate "57.000" as 57,000, the buyer's PAN was held against the seller, a misread GSTIN counted as a missing one,
+and expired medicine sent back to the wholesaler counted as sold. Now it is 1.5%. On the 84 outside invoices the rule for orders to an AI first knew only 3 of 21 wordings; we widened it. No decision and no score changed.

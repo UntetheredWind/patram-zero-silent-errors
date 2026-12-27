@@ -5,6 +5,8 @@
 First table: pages that ARE bills, so nearly every warning is a false alarm. The words that tell a bill from another page were chosen on the design
 pages; the line marked "not looked at" was counted without reading their pages. Second table: pages that are not bills or cannot be true, written by hand for this
 script and given to the checks as if Patram had read them perfectly. That tests the rules, not Patram.
+
+The 29 rules taken from the pool of anomalies have pages of their own in tests/test_anomalies.py.
 """
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ TODAY = date(2026, 12, 26)          # so that the table stays the same next year
 SETS = {
     "Synthetic GST invoices, English": ("gst", ["day2", "day3/holdout", "day4/fresh_english", "day5/stress", "day5/stress_fresh"]),
     "100 later synthetic GST invoices": ("gst", ["day7/unread_invoices.jsonl"]),
+    "84 GST invoices by somebody else, 24 with orders to an AI": ("gst", ["day9/outside_invoices.jsonl"]),
     "Hindi invoices": ("gst", ["day4/run", "day4/fresh_hindi"]),
     "Mandi slips": ("slip", ["day4/slips"]),
     "Receipts from Malaysia (SROIE)": ("receipt", ["day5/sroie_train", "day5/sroie_test", "day7/unread/sroie_unread"]),
@@ -61,7 +64,7 @@ def readings(folder: str, kind: str) -> list[dict]:
 
 def count(name: str) -> tuple[str, int, int, Counter]:
     kind, folders = SETS[name]
-    said = [[o["text"] for o in judge(r, TODAY)["odd"]] for f in folders for r in readings(f, kind)]
+    said = [[o["text"].partition(': "')[0] if o.get("id") == "S01" else o["text"] for o in judge(r, TODAY)["odd"]] for f in folders for r in readings(f, kind)]
     return name, len(said), sum(map(bool, said)), Counter(x for texts in said for x in texts)
 
 

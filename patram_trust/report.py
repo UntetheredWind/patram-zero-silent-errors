@@ -25,6 +25,9 @@ table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid
 th{background:#eee;font-weight:600}.review{color:#a15c00}.abstain{color:#b3261e}.accept{color:#1a7f4b}small{color:#555}summary{cursor:pointer;margin:20px 0 8px;font-weight:600}"""
 
 
+LEVEL = {"stop": "Stop and ask:", "contradiction": "Cannot both be true:", "unusual": "Unusual:"}          # sense.py
+
+
 def headline(d: dict) -> str:
     money, wording = split(d["rows"])
     if d["page"] == "accept" and d.get("odd"):
@@ -65,7 +68,7 @@ def html(name: str, kind: str, d: dict, image: str | None = None) -> str:
     if image is not None:
         pic = f'<figure><img alt="The document" src="{escape(image)}"></figure>'
     paper = "".join(f"<div class=p>{escape(p)}</div>" for p in d["paper"])
-    odd = "".join(f"<div class=o>{escape(o['text'])}</div>" for o in d.get("odd") or [])
+    odd = "".join(f"<div class={'p' if o['level'] == 'stop' else 'o'}><b>{LEVEL[o['level']]}</b> {escape(o['text'])}</div>" for o in d.get("odd") or [])
     sense = (f"{odd}<small>Either the document is odd, or Patram misread it. No value was changed or held back because of this.</small>" if odd else f"<small>Nothing odd found. {NOT_PROVEN}</small>")
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{escape(name)}</title><style>{CSS}</style>'
             f"<main>{pic}<section><h1>{escape(name)}</h1><small>{escape(kind)}. {len(fine)} of {len(d['rows'])} values accepted.</small>"
@@ -83,6 +86,6 @@ def text(name: str, kind: str, d: dict) -> str:
     first, second = split(d["rows"])
     look = first + second
     out = [f"{name}: {headline(d)}", f"  {kind}; {len(d['rows']) - len(look)} of {len(d['rows'])} values accepted" + (f"; {d['why']}" if d["why"] else "")]
-    out += [f"  wrong on the paper: {p}" for p in d["paper"]] + [f"  does this make sense? {o['text']}" for o in d.get("odd") or []]
+    out += [f"  wrong on the paper: {p}" for p in d["paper"]] + [f"  does this make sense? {LEVEL[o['level']]} {o['text']}" for o in d.get("odd") or []]
     line = lambda r: f"  {WORD[r['decision']]:<11} {r['field']}: {show(r['value']) or '-'}   ({r['why']})"  # noqa: E731
     return "\n".join(out + ["  -- money and tax"] * bool(first and second) + [line(r) for r in first] + ["  -- names and descriptions"] * bool(first and second) + [line(r) for r in second])

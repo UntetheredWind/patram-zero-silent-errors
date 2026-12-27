@@ -4,7 +4,8 @@ The other checks ask whether Patram read the page rightly and whether its number
 from the year 2099. This one asks two more questions: is it a bill at all, and can what it says be true?
 
 Every rule is a fact that can be looked up: the calendar, the day GST began, the HSN chapters, the letters a PAN can have, CGST Rule 46. Names
-and prices are not judged: there is no rule that tells a strange name from a made-up one.
+and prices are not judged: there is no rule that tells a strange name from a made-up one. More questions of the same kind, taken from a pool of 242
+(docs/anomalies), are in anomalies.py: who pays whom, goods past their expiry, tax without a GSTIN, a changed bank account.
 
 What it cannot do: say that a document is genuine. A careful fake with sensible values gives no warning, whoever or whatever made it. So the
 report never says more than "nothing odd found". Whether a seller exists only the GST portal can tell.
@@ -14,8 +15,10 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from . import hindi
-from .bill import dates, number
+from . import anomalies, hindi
+from .anomalies import TOTALS
+from .anomalies import spells as _spells
+from .bill import number
 from .gst import GSTIN_RE, PAN_ENTITY_TYPES, is_valid_gstin
 
 GST_BEGAN = date(2017, 7, 1)
@@ -25,7 +28,6 @@ RATES |= {r / 2 for r in RATES}          # CGST and SGST are printed as halves
 SERVICES = {9954, *range(9961, 9970), *range(9971, 9974), *range(9981, 9990), *range(9991, 10000)}      # headings of chapter 99
 EXAMPLE_PANS = ("AAAAA0000A", "ABCDE1234F", "ABCDE1234A", "AAAAA1111A", "XXXXX0000X", "AAACA1111A")
 MUST_SHOW = {"seller_name": "seller name", "seller_gstin": "seller GSTIN", "invoice_number": "invoice number", "invoice_date": "invoice date"}
-TOTALS = ("grand_total", "total", "amount_to_pay", "amount", "amount_paid")
 
 # Four things every bill talks about, in the languages of our test sets. A page needs two of them.
 BILL_WORDS = [re.compile(x, re.I) for x in (
@@ -41,20 +43,6 @@ _OTHER = re.compile(
 _ADMITS = re.compile(
     r"(?i)lorem ipsum|(this is )?not an? (valid |real |genuine |actual )?(tax )?(invoice|bill|receipt)\b|\b(your|insert) (company|business|shop) name\b|\bcompany name here\b|"
     r"\bfor (demonstration|training|illustration|illustrative|testing|demo) purposes?\b|\bthis is an? (sample|specimen|dummy|fake|test) [a-z]+")
-
-
-def _spells(text: str) -> list[list[date]]:
-    """Each date in the text, as every day it can mean: 03/04/2018 is a day in March or in April."""
-    out = []
-    for year, x, y in dates(text):
-        days = []
-        for month, day in ((y, x), (x, y)):
-            try:
-                days.append(date(year, month, day))
-            except ValueError:
-                pass
-        out.append(days)
-    return out
 
 
 def _date(v, gst: bool, today: date) -> str | None:
@@ -119,10 +107,10 @@ def like_a_bill(page: str) -> bool | None:
 
 
 def odd(kind: str, rows: list[dict], page: str | None, today: date | None = None) -> list[dict]:
-    """[{"text": what does not make sense, "keys": the values it is about}]; empty if nothing odd was found, which proves nothing.
+    """[{"level": stop | contradiction | unusual, "text": what does not make sense, "keys": the values it is about, "id": its number in the pool, if it is from there}]; the most serious first. Empty if nothing odd was found, which proves nothing.
     `rows` as document.judge or finish.settle give them. A value still in doubt may be a misreading: it counts only if the page text shows it too."""
     today, out = today or date.today(), {}
-    say = lambda text, *keys: out.setdefault(text, []).extend(keys) if text else None  # noqa: E731
+    say = lambda text, *keys, level="contradiction": out.setdefault(text, (level, []))[1].extend(keys) if text else None  # noqa: E731
     v = {r["key"]: r["read"] if r["value"] is None and r.get("by") is None else r["value"] for r in rows}
     v = {k: x for k, x in v.items() if x not in (None, "")}
     gst, page = kind == "gst", (page or "").translate(hindi.DIGITS)
@@ -132,15 +120,15 @@ def odd(kind: str, rows: list[dict], page: str | None, today: date | None = None
     articles = [k for k in v if k.startswith(("items.", "cell."))]
     if page.strip():
         if kind != "slip" and like_a_bill(page) is False:
-            say("this does not read like a bill")
+            say("this does not read like a bill", level="stop")
         elif rows and not articles and not any(k in v for k in TOTALS):
-            say("no article and no total was found: this may not be a bill")
+            say("no article and no total was found: this may not be a bill", level="stop")
         for what in _page(page):
-            say(what)
+            say(what, level="stop")
     if gst and articles:
         for k, name in MUST_SHOW.items():
             if k not in v:
-                say(f"a GST invoice must show this, and it was not found: {name}", k)
+                say(f"a GST invoice must show this, and it was not found: {name}", k, level="unusual")
 
     for k, x in v.items():
         if not shown(k, f"{number(x) or 0:g}%" if k.endswith("gst_rate") else x):
@@ -155,11 +143,14 @@ def odd(kind: str, rows: list[dict], page: str | None, today: date | None = None
         elif name == "gst_rate" and (rate := number(x)) is not None and round(rate, 3) not in RATES:
             say(f"{rate:g}% is not a GST rate", k)
         elif k in TOTALS and number(x) == 0:
-            say("the total is zero", k)
+            say("the total is zero", k, level="unusual")
     plain = lambda k: re.sub(r"\W", "", str(v.get(k) or "")).upper()  # noqa: E731
     same = plain("seller_gstin")
     if same and same == plain("buyer_gstin") and (not open_ & {"seller_gstin", "buyer_gstin"} or text.count(same) > 1):
         say("seller and buyer have the same GSTIN", "seller_gstin", "buyer_gstin")
     if gst and len(n := re.sub(r"\s", "", str(v.get("invoice_number") or ""))) > 16:
-        say(f"the invoice number has {len(n)} characters; GST allows 16", "invoice_number")
-    return [{"text": text, "keys": keys} for text, keys in out.items()]
+        say(f"the invoice number has {len(n)} characters; GST allows 16", "invoice_number", level="unusual")
+    found = [{"level": level, "text": text, "keys": keys} for text, (level, keys) in out.items()]
+    if page.strip():
+        found += anomalies.find(kind, {k: x for k, x in v.items() if shown(k, x)}, {r["key"]: r["field"] for r in rows}, page, today)
+    return sorted(found, key=lambda x: anomalies.LEVELS.index(x["level"]))

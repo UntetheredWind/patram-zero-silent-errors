@@ -243,9 +243,14 @@ table that adds up. So the report and the demo now carry a separate warning (`pa
 - it cannot be true: a date that is in the future, not in the calendar or before GST began, an HSN chapter or service code that does not exist, 17% GST, an example GSTIN, the same GSTIN for seller and buyer, an invoice
   number longer than the 16 characters [Rule 46](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter6/rule46_v1.00.html) allows, or a GST invoice without number, date or seller.
 
-`python scripts/score_sense.py` counts false alarms on 1,696 saved pages that are bills (134 of them, the pharmacy bills, are not in the repository): **19 were warned about, 1.1%**. Three of those really print "THIS IS NOT A
-RECEIPT", and 11 are short Indonesian receipts with few words. These pages have been seen, and the word lists were chosen on some of them, so expect a little more on new ones. What it catches we only tried on pages written by
-hand, as if Patram had read them perfectly: 8 of 9 pages that are no bill were noticed.
+**29 more questions come from a pool of 242 anomalies** that we collected from public datasets, fraud guides and GST rules ([docs/anomalies](docs/anomalies/README.md), each with its keywords and its harmless look-alike). A keyword
+never warns by itself; it decides what is compared. Goods sold after their expiry or above the printed MRP, a bill due before it was written, an advance above the total, "we will pay you", GST charged without a GSTIN or by a
+composition dealer, and the usual tricks: a changed bank account, a request for an OTP, orders to an AI. Each warning has a level: *stop and ask*, *cannot both be true*, or *unusual*.
+
+`python scripts/score_sense.py` counts the warnings on 1,780 saved pages that are bills (134 of them, the pharmacy bills, are not in the repository): 62 pages. On 35 of these the warning is right, because an order to an AI is
+printed there. **The other 27 are 1.5% of the remaining 1,745 pages**, and three of them really print "THIS IS NOT A RECEIPT". These pages have been seen while we wrote the rules. The first count on unseen pages, the 84 outside
+invoices, gave no false alarm but found only 3 of the 21 orders to an AI that Patram had written down. With a wider rule it finds all 21, which is no longer a test. The rest we only tried on pages written by hand, as if Patram
+had read them perfectly: 8 of 9 pages that are no bill, 60 of 60 odd pages, and none of 87 look-alikes. The rules were adjusted until these fitted.
 
 **What it cannot do: say that a document is genuine.** A careful fake with sensible values gives no warning, whether a person or an AI made it. A strange name such as "Donald Duck" gives none either. We have no detector for
 AI-made pictures and do not claim one. The report never says more than "nothing odd found", and whether a seller exists only the [GST portal](https://www.gst.gov.in) can tell.
@@ -363,7 +368,7 @@ We found no reliable figure for how often small Indian businesses mistype bills,
 | `docs/demo/reader.js`, `patram_trust/upload.py` | Somebody's own bill on that page: read through Patram's API from inside the browser, without a server of ours |
 | `scripts/check_document.py` | Your own bill, on a GPU or through the API |
 | `scripts/smoke_test.py` | Is this computer ready? New bills through the whole command |
-| `patram_trust/sense.py`, `scripts/score_sense.py` | Does the document make sense? A warning beside the decisions, and how often it is wrong |
+| `patram_trust/sense.py`, `patram_trust/anomalies.py`, `scripts/score_sense.py` | Does the document make sense? A warning beside the decisions, and how often it is wrong |
 | `scripts/check_release.py` | Looks for keys, identity numbers and private bills in every file and commit |
 | `patram_trust/` | The checks. Start with `decide.py` (GST invoices), `bill.py` (any receipt), `slip.py` (mandi slips), `paper.py` (is the paper wrong?) |
 | `results/` | Patram's saved answers, the frozen rules with their fingerprints, and the published numbers |

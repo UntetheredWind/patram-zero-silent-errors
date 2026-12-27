@@ -1,0 +1,243 @@
+﻿id,question,documents,keywords,what does not make sense,when it is fine all the same,level,how it can be noticed,source,today,built 27 December,% of 713 GST invoices with a keyword,% of 831 receipts,% of 18 mandi slips,% of 134 pharmacy bills
+T01,Is there anything to check?,any,-,no number on the page at all,"never, for us",stop,rule,O,yes,,,,,
+T02,Is there anything to check?,any,phone; mobile; extension; roll no; route; score,"numbers, but no money: a phone list, a timetable","never, for us",stop,rule,O,yes,,3,2,0,32
+T03,Is there anything to check?,"quotation, order, statement, payslip, menu",quotation; estimate; proforma; pro forma; price list; menu; purchase order; delivery challan; statement of account; salary slip; pay slip; certificate; कोटेशन; अनुमान पत्र,"the page says it is another kind of document, not a bill",the word stands in a line about something else,stop,rule,O,yes,,0,0,0,0
+T04,Is there anything to check?,any,sample; specimen; dummy; your company name; lorem ipsum; not valid; नमूना,an empty form or a specimen,"""sample"" as an article (free sample)",stop,rule,O P,yes,,0,0,0,0
+T05,Is there anything to check?,"bill, statement",page 1 of; page 2 of; page 1/; page 2/; carried forward; brought forward; continued; carried over; c/f; b/f; to be continued,only a part of the document was given,all its pages were given,stop,rule,D O,yes,yes,0,0,0,8
+T06,Is there anything to check?,bill,invoice no; bill no; receipt no; बिल नं; बीजक संख्या,"two documents in one picture: two numbers, two sellers, two totals",an order number beside the bill number,stop,rule,O,no,,55,14,0,34
+T07,Is there anything to check?,bill,duplicate; reprint; re-print; copy; duplicate for transporter; प्रतिलिपि,a second copy: was the first one entered already?,"""duplicate for transporter"" is a normal GST copy",unusual,rule,W,untested,,0,5,0,12
+T08,Is there anything to check?,"bill, cheque",cancelled; canceled; void; रद्द; निरस्त,the document was cancelled,"""cancelled"" in the terms of sale",stop,rule,S,yes,yes,0,0,0,0
+T09,Is there anything to check?,"bill, credit note",tax invoice; bill of supply; credit note; debit note; क्रेडिट नोट,"the title and the contents disagree: a tax invoice without tax, a bill of supply with tax",an exempt article on a tax invoice,contradiction,rule,D J,untested,,55,47,0,78
+T10,Is there anything to check?,any,-,a script we have no words for,"never, for us",stop,rule,O,untested,,,,,
+T11,Is there anything to check?,any,-,"a blank page, or the back of the bill",never,stop,rule,O,untested,,,,,
+T12,Is there anything to check?,any,-,the photo cuts off the edge where the amounts stand,a narrow till roll,stop,image,O,untested,,,,,
+T13,Is there anything to check?,any,-,"a photo of a screen, not of a document",an online bill,unusual,image,F,untested,,,,,
+T14,Is there anything to check?,bill,-,far too many amounts Patram could not read: more doubt than values,strongly faded paper,stop,rule,O,yes,,,,,
+T15,Is there anything to check?,order confirmation,order confirmed; order placed; your order; booking confirmed; out for delivery,"an order, not yet a bill",a bill that quotes the order,stop,rule,M,untested,,0,0,0,0
+T16,Is there anything to check?,payment slip,payment successful; transaction successful; utr; upi ref; money sent; paid to,"proof of a payment, not a bill","a bill stamped ""paid"" with its UTR",stop,rule,M O,yes,yes,0,0,0,0
+T17,Is there anything to check?,reminder,reminder; overdue; outstanding; dunning; final notice; बकाया सूचना,a reminder: the bill itself was entered before,the bill lists an older balance,stop,rule,O,untested,,40,0,0,33
+T18,Is there anything to check?,"certificate, ID card",certificate; marks obtained; enrolment no; date of birth; licence to; identity card; aadhaar,a personal document; it should not be uploaded at all,a bill that shows the buyer's ID number,stop,rule,O,untested,,0,0,0,0
+T19,Is there anything to check?,tax form,form 16; gstr; itr; challan; assessment year; acknowledgement number,"a tax form, not a bill","""challan no"" on a bill",stop,rule,O,untested,,0,0,0,0
+T20,Is there anything to check?,contract,agreement; whereas; party of the first part; terms and conditions; witness; lease,"a contract, not a bill",terms printed on the back of a bill,stop,rule,O,untested,,0,0,0,0
+T21,Is there anything to check?,"letter, chat",dear; regards; yours faithfully; forwarded; whatsapp,a letter or a chat about money,a covering letter with the bill below it,stop,rule,I,yes,,0,0,0,10
+T22,Is there anything to check?,"game, toy money",play money; children bank; not legal tender; monopoly; entertainment purpose,toy or film money or a joke bill,never,stop,rule,O,untested,,0,0,0,0
+T23,Is there anything to check?,handwritten,-,crossed out as a whole,one line crossed out,stop,image,O,untested,,,,,
+D01,Who pays whom?,bill,we will pay; we shall pay; payable to you; will be paid to you; pay you; refund; cashback; हम देंगे; वापसी,the seller pays the customer,"credit note, refund, mandi slip, ""refund within 7 days"" in the terms",contradiction,"rule, then patram",O,yes,yes,1,5,0,0
+D02,Who pays whom?,bill,total; grand total; कुल,the total is negative,"credit note, return",contradiction,rule,D O,yes,yes,85,95,100,69
+D03,Who pays whom?,credit note,credit note; credit memo; amount due; please pay; क्रेडिट नोट,a credit note that asks for money,an older balance is still open,contradiction,rule,D J,untested,,3,1,0,13
+D04,Who pays whom?,receipt,cash; tendered; change; tunai; kembali; नकद; वापस,"the change is more than the cash given, or not cash minus total",rounding of coins,contradiction,rule,F O,yes,yes,13,85,0,7
+D05,Who pays whom?,bill,paid in full; fully paid; paid; balance due; amount due; बकाया; भुगतान प्राप्त,paid and still due,part payment,contradiction,rule,O,yes,yes,0,5,0,4
+D06,Who pays whom?,bill,advance; deposit; balance; less advance; अग्रिम; एडवांस; बकाया; शेष,"the advance is more than the total, or total - advance is not the balance",a balance carried over from an earlier bill,contradiction,rule,O,yes,yes,0,1,0,6
+D07,Who pays whom?,bill,bill to; buyer; customer; sold to; consignee; क्रेता; ग्राहक,the seller and the customer are the same,a branch transfer,contradiction,rule,O W,invoice,,76,9,0,12
+D08,Who pays whom?,"credit note, refund",credit note; refund; return; against invoice; original invoice,a refund that names no original bill,a small shop's hand slip,unusual,rule,D,untested,,2,5,0,44
+D09,Who pays whom?,mandi slip,commission; arhat; hamali; labour; tulai; deduction; आढ़त; हम्माली; तुलाई; कटौती; मजदूरी,the deductions are more than the sale: the farmer would owe the trader,an old loan is deducted,contradiction,rule,O,yes,yes,0,0,94,0
+D10,Who pays whom?,cheque,pay; payee; or bearer; a/c payee,the payee is the one who signs,"cash for oneself (""self"")",unusual,rule,Q,untested,,0,3,0,13
+D11,Who pays whom?,bill,bill to; buyer; customer; क्रेता; ग्राहक,the bill is addressed to somebody else,a parent company,unusual,history,A,untested,,76,9,0,12
+D12,Who pays whom?,bill,paid on; payment date; received on; भुगतान दिनांक,paid before the bill was written,an advance,unusual,rule,W,untested,,0,0,0,0
+D13,Who pays whom?,bill,less; previous balance; old balance; opening balance; arrears; पिछला बकाया; पुराना बाकी,an older balance is added that no earlier bill shows,the first bill entered here,unusual,history,O,untested,,0,1,0,16
+D14,Who pays whom?,bill,tip; gratuity; donation; round up for,a tip or a donation was added without being asked,the customer chose it,unusual,rule,O,untested,,0,0,0,0
+D15,Who pays whom?,bill,interest; late fee; penalty; ब्याज; विलंब शुल्क,interest or a fine before the due date has passed,agreed in advance,contradiction,rule,O,untested,,40,0,0,40
+D16,Who pays whom?,rent,security deposit; rent; refundable; किराया; जमानत,the deposit is booked as rent,never,unusual,rule,O,untested,,0,7,0,0
+D17,Who pays whom?,loan paper,emi; principal; interest; tenure; loan amount; मूलधन; किस्त,instalment x months is less than the loan,a last large payment,contradiction,rule,O,untested,,40,0,0,40
+D18,Who pays whom?,bill,on behalf of; agent; commission agent; c/o; मार्फत,"seller, agent and receiver of the money are three different names",commission trade at the mandi,unusual,patram,O,untested,,0,0,0,0
+D19,Who pays whom?,expense claim,reimbursement; claim; employee; expense,the claimed amount is higher than the bill behind it,several bills in one claim,contradiction,history,W,untested,,0,0,0,0
+D20,Who pays whom?,salary,net pay; salary; employee,the employee owes the company,an advance is taken back,unusual,rule,P,untested,,0,0,0,0
+D21,Who pays whom?,"cheque, bill",on demand; to self; cash,"paid to ""cash"", nobody is named",cash withdrawal,unusual,rule,Q,untested,,12,75,0,7
+C01,Can the dates be true?,any,date; dated; दिनांक; तारीख; tarikh,the date is in the future,a post-dated cheque,contradiction,rule,O,yes,,99,34,100,90
+C02,Can the dates be true?,any,date; dated; दिनांक; तारीख; tarikh,there is no such day,a misreading,contradiction,rule,O,yes,,99,34,100,90
+C03,Can the dates be true?,GST invoice,gst; gstin; cgst; sgst; igst; जीएसटी,GST charged before 1 July 2017,never,contradiction,rule,L,invoice,,100,60,0,99
+C04,Can the dates be true?,bill,due date; pay by; payment due; due on; देय तिथि,due before the bill was written,"""due"" for an older bill",contradiction,rule,O,yes,yes,41,0,0,12
+C05,Can the dates be true?,bill with an order,po no; po date; purchase order; order no; order date; dated,the invoice is older than its order,an order confirmed later,unusual,rule,W,untested,,36,0,0,2
+C06,Can the dates be true?,"bill, delivery note",delivery date; dispatch; despatch; dispatched; delivered,delivered before it was ordered,goods on approval,unusual,rule,W,untested,,37,0,0,0
+C07,Can the dates be true?,"medicine, food",exp; expiry; use by; best before; एक्सपायरी,sold after its expiry,a return of expired goods,contradiction,rule,O,yes,yes,0,1,0,96
+C08,Can the dates be true?,"medicine, food",mfg; mfd; exp; expiry,it expired before it was made,never,contradiction,rule,O,yes,yes,0,1,0,99
+C09,Can the dates be true?,any,date; दिनांक; तारीख,two different dates for the same thing,date of order and date of bill,unusual,rule,F,untested,,63,34,100,90
+C10,Can the dates be true?,"rent, phone, power bill",period; for the month of; from; billing period; अवधि,"the period ends after the bill, or before it begins",paid in advance,unusual,rule,P,untested,,0,2,0,28
+C11,Can the dates be true?,insurance claim,date of loss; admission; discharge; claim date; date of incident,the claim is older than the event; discharge before admission,never,contradiction,rule,K H,untested,,0,0,0,0
+C12,Can the dates be true?,quotation,valid until; validity; valid till,the offer had already run out,never,unusual,rule,O,untested,,0,0,0,0
+C13,Can the dates be true?,cheque,date; pay,the cheque is older than three months,never,stop,rule,Q L,untested,,60,37,22,95
+C14,Can the dates be true?,payslip,days worked; paid days; working days; days payable,more days worked than the month has,never,contradiction,rule,P,untested,,0,0,0,0
+C15,Can the dates be true?,bill,net 30; net 15; net 45; credit days; days credit; due date,the terms and the due date disagree,working days,unusual,rule,D,untested,,41,0,0,12
+C16,Can the dates be true?,any,time; am; pm; समय,"a time that does not exist: 27:80, 14:30 am","""14:30 PM"" on some tills",unusual,rule,F,untested,,0,24,0,19
+C17,Can the dates be true?,any,monday; tuesday; wednesday; thursday; friday; saturday; sunday; सोमवार; रविवार,the weekday does not belong to the date,a misreading,unusual,rule,F,untested,,0,0,0,0
+C18,Can the dates be true?,bill,financial year; f.y.; fy; 2025-26; 2026-27; वित्तीय वर्ष,the year in the bill number is not the financial year of the date,bills written around 1 April,unusual,rule,G,untested,,18,0,0,0
+C19,Can the dates be true?,bill,warranty; guarantee; valid till; वारंटी; गारंटी,the warranty ended before the purchase,never,contradiction,rule,O,untested,,0,2,0,0
+C20,Can the dates be true?,hotel,check in; check out; arrival; departure; nights; room,nights charged and the dates disagree,late check-out,contradiction,rule,O,untested,,0,0,0,0
+C21,Can the dates be true?,ticket,journey; departure; boarding; pnr; date of journey,the journey is before the booking,booked on board,unusual,rule,O,untested,,0,0,0,0
+C22,Can the dates be true?,school,session; academic year; term; semester; fee,fees for a year that is long over,arrears,unusual,rule,O,untested,,0,0,0,0
+C23,Can the dates be true?,"prescription, medicine",prescription; rx; dr; date,medicine sold before the prescription was written,repeat medicine,unusual,rule,X,untested,,60,35,22,95
+C24,Can the dates be true?,lab report,collected; received; reported; sample,the result is older than the sample,never,contradiction,rule,E,untested,,0,5,0,0
+C25,Can the dates be true?,transport,e-way bill; valid upto; vehicle,the e-way bill ran out before the goods left,it was extended,unusual,rule,L,untested,,9,0,0,0
+C26,Can the dates be true?,bill,date; दिनांक,"the date is a Sunday, a holiday or in the night, for an office or a bank",shops open on Sundays,unusual,rule,A,untested,,63,34,100,90
+C27,Can the dates be true?,bill,date; दिनांक; तारीख,day and month are swapped: 03/12 or 12/03?,the day is above 12,unusual,rule,O,untested,,63,34,100,90
+C28,Can the dates be true?,"food, medicine",mfg; packed on; pkd; best before,made or packed after the day of sale,never,contradiction,rule,O,untested,,0,0,0,77
+C29,Can the dates be true?,"birth, claim, ID",date of birth; dob; age; आयु,the age and the date of birth disagree,age at admission,unusual,rule,H E,untested,,0,0,0,2
+C30,Can the dates be true?,bill,samvat; saka; vikram; संवत; शक,an Indian calendar year read as a common year,never,unusual,rule,O,yes,,0,0,0,1
+A01,Can the amounts be true?,bill,qty; quantity; rate; price; amount; मात्रा; दर; भाव; राशि,quantity x price is not the amount,a discount in the line; a price per 100,contradiction,rule,O D,yes,,100,59,56,99
+A02,Can the amounts be true?,bill,subtotal; sub total; total; कुल,the lines do not add up,a line on another page,contradiction,rule,J,yes,,85,97,100,69
+A03,Can the amounts be true?,bill,total; grand total; amount payable; कुल देय,"the total is higher than its parts, and nothing explains it","freight, rounding, an older balance",contradiction,rule,D J F,yes,,85,95,0,69
+A04,Can the amounts be true?,"bill, cheque",in words; rupees; only; शब्दों में; रुपये; मात्र,the words and the figures disagree,paise left out,contradiction,rule,Q O,yes,yes,99,1,11,20
+A05,Can the amounts be true?,bill,qty; quantity; मात्रा,"quantity zero, but money is charged",a fee without a quantity,contradiction,rule,O,sums,,99,44,0,99
+A06,Can the amounts be true?,bill,qty; quantity; return; मात्रा,a negative quantity on a sale,a return on the same bill,unusual,rule,D O,sums,,99,44,0,99
+A07,Can the amounts be true?,bill,discount; disc; less; off; छूट,the discount is more than the price,never,contradiction,rule,J O,sums,,32,26,0,94
+A08,Can the amounts be true?,bill,tax; gst; cgst; sgst; igst; vat; जीएसटी,the tax is more than the goods,"never, up to 40%",contradiction,rule,O,no,,100,67,0,99
+A09,Can the amounts be true?,GST invoice,gst; gst rate; tax rate; cgst; sgst; igst; जीएसटी,a tax rate that does not exist,printed halves of CGST and SGST,contradiction,list,L,invoice,,100,60,0,99
+A10,Can the amounts be true?,packed goods,mrp; m.r.p; maximum retail price; एमआरपी,sold above the printed MRP,"MRP per strip, price per box",unusual,rule,O,yes,yes,0,0,0,99
+A11,Can the amounts be true?,bill,rate; price; दर; भाव,a price 100 times too high: a lost decimal point,a different article with the same name,unusual,history,O,no,,100,28,56,96
+A12,Can the amounts be true?,bill,round off; rounding; rounded; r/off; पूर्णांक,the rounding is more than a rupee,cash rounding to 5 or 10,contradiction,rule,O,invoice,,58,31,0,28
+A13,Can the amounts be true?,bank statement,balance; debit; credit; withdrawal; deposit; opening balance; closing balance,the balance does not follow from the line before,a line on another page,contradiction,rule,B,untested,,23,5,0,76
+A14,Can the amounts be true?,payslip,gross; net pay; deductions; basic; allowance,gross - deductions is not the net pay,a repaid expense,contradiction,rule,P,untested,,0,5,0,4
+A15,Can the amounts be true?,payslip,ytd; year to date,the year so far is less than this month,a correction,contradiction,rule,P,untested,,0,0,0,0
+A16,Can the amounts be true?,bill,total; कुल,the total is zero,"a free sample, a bill paid by points",unusual,rule,O,yes,,85,95,100,69
+A17,Can the amounts be true?,bill,-,the same line is charged twice,"really bought twice; same article, other batch",unusual,rule,W A,no,,,,,
+A18,Can the amounts be true?,bill,usd; eur; $; €; exchange rate; rs; inr; ₹,two currencies and no exchange rate,an import invoice with a rate,unusual,rule,D O,no,,84,5,0,19
+A19,Can the amounts be true?,"power, water, gas bill",previous reading; present reading; current reading; units consumed,the new reading is below the old one,a new meter,contradiction,rule,O,untested,,0,0,0,0
+A20,Can the amounts be true?,"power, water, gas bill",units; tariff; rate per unit; energy charge,units x tariff is not the charge,slabs,contradiction,rule,O,untested,,0,1,0,0
+A21,Can the amounts be true?,bill,free; complimentary; gift; मुफ्त,a free article is charged,"""buy 2 get 1 free""",unusual,rule,J,untested,,0,1,0,39
+A22,Can the amounts be true?,receipt,service charge; handling; convenience fee; processing fee; packing; surcharge,a fee nobody asked for,freight invoices are full of them,unusual,rule,D,untested,,0,3,0,14
+A23,Can the amounts be true?,bill,tds; withholding; net amount due,"tax was withheld, but the net equals the total",shown for information,contradiction,rule,D,untested,,0,0,0,1
+A24,Can the amounts be true?,bill,-,the amount stays just under an approval limit,chance,unusual,history,W A,untested,,,,,
+A25,Can the amounts be true?,bill,-,every amount is round,"services, rent",unusual,rule,A,untested,,,,,
+A26,Can the amounts be true?,bill,per dozen; per 100; per 10; dozen; gross; दर्जन; सैकड़ा,"the price is for a dozen or a hundred, the sum counts single pieces",printed so on purpose,unusual,rule,D,untested,,0,2,0,4
+A27,Can the amounts be true?,bill,lakh; lac; crore; thousand; लाख; करोड़; हज़ार,"""lakh"" and the zeros disagree: 5 lakh, 50,000",never,contradiction,rule,O,untested,,97,0,0,6
+A28,Can the amounts be true?,bill,-,"Indian and foreign commas are mixed: 1,00,000 and 100,000",software of two makers,unusual,rule,D,untested,,,,,
+A29,Can the amounts be true?,bill,-,"a decimal comma was read as a thousand: 12,50 as 1,250",never,contradiction,rule,D,untested,,,,,
+A30,Can the amounts be true?,bill,inclusive; incl; exclusive; excl; extra; plus gst; सहित; अतिरिक्त,"the price ""includes GST"" and GST is added again",several prices on one bill,contradiction,rule,J D,untested,,0,43,0,1
+A31,Can the amounts be true?,bill,-,"GST was charged on GST, or on the discount",discount given after the bill,contradiction,rule,J,untested,,,,,
+A32,Can the amounts be true?,bill,cess; compensation cess; mandi fee; mandi tax; मंडी शुल्क; उपकर,a cess on goods that carry none,"motor cars, tobacco",unusual,list,L,untested,,0,0,0,3
+A33,Can the amounts be true?,mandi slip,rate; bhav; भाव; दर; quintal; क्विंटल,the rate is far from the market price of that day and crop,"a rare variety, damaged grain",unusual,list,N,untested,,100,2,56,96
+A34,Can the amounts be true?,mandi slip,commission; arhat; आढ़त; दलाली,the commission is far above what the mandi allows,several services in one line,unusual,list,L,untested,,0,0,0,0
+A35,Can the amounts be true?,bill,-,the largest amount is not the total,"cash given, account numbers",unusual,rule,F,untested,,,,,
+A36,Can the amounts be true?,bill,total; subtotal; कुल,"subtotal, tax and total are the same number",tax included,unusual,rule,J,untested,,85,97,100,69
+A37,Can the amounts be true?,bill,page total; carried over; b/f; c/f,the carried-over sum changes from page to page,a misreading,contradiction,rule,D,untested,,0,0,0,0
+A38,Can the amounts be true?,bill,save; you saved; savings; आपकी बचत,"""you saved"" is more than the price before the discount",loyalty points counted in,unusual,rule,J,untested,,0,2,0,0
+A39,Can the amounts be true?,receipt,points; loyalty; redeemed,more points were used than there were,points earned on this bill,unusual,rule,O,untested,,0,3,0,0
+A40,Can the amounts be true?,bill,coupon; voucher; gift card; promo code,"the voucher is worth more than the bill, and cash was paid out",the rest stays on the card,unusual,rule,D,untested,,0,1,0,0
+A41,Can the amounts be true?,phone bill,plan; data; usage; roaming; recharge; validity,the charge is far above the plan,"roaming, older dues",unusual,rule,M,untested,,0,0,0,0
+A42,Can the amounts be true?,fuel receipt,litre; petrol; diesel; nozzle; density; पेट्रोल; डीजल,"litres x rate is not the amount, or the rate is not the day's price",premium fuel,contradiction,"rule, then list",O,untested,,0,1,0,0
+A43,Can the amounts be true?,hospital bill,room rent; consultation; icu; ward; nursing,more days of room rent than days in hospital,the day of arrival counts twice,contradiction,rule,H,untested,,6,0,0,0
+A44,Can the amounts be true?,bank statement,interest; opening balance; closing balance,opening balance of this month is not the closing balance of the last,a page is missing,contradiction,rule,B,untested,,40,0,0,40
+A45,Can the amounts be true?,bank statement,-,"too many amounts start with 7, 8 or 9 for real spending (Benford)","short statements, fixed prices",unusual,rule,W C,untested,,,,,
+A46,Can the amounts be true?,import bill,customs; duty; assessable value; cif; fob; exchange rate,amount x exchange rate is not the rupee amount,the bank's own rate,contradiction,rule,D V,untested,,0,0,0,0
+A47,Can the amounts be true?,"tax form, payslip",tds; tax deducted; section 192; standard deduction,more tax deducted than earned,arrears,contradiction,rule,P,untested,,0,0,0,1
+A48,Can the amounts be true?,payslip,pf; provident fund; esi; professional tax,a deduction that cannot be that high: PF above 12% of basic pay,voluntary extra payment,unusual,rule,L,untested,,0,0,0,1
+A49,Can the amounts be true?,bill,average; approx; about; लगभग,"""about"" stands before an amount that should be exact",weights of loose goods,unusual,rule,O,untested,,0,0,0,0
+A50,Can the amounts be true?,bill,price; rate; दर,"an article costs nothing, among others that cost something",a free gift,unusual,rule,J,untested,,100,28,0,96
+F01,Do the things fit together?,bill,pcs; pc; nos; piece; pieces; each; set; नग,a fraction of a piece: 2.5 televisions,"cloth or cable sold by ""pcs""",unusual,rule,O,no,,48,6,0,4
+F02,Do the things fit together?,bill,kg; ltr; litre; mtr; metre; pcs; bag; box; quintal; किलो; लीटर; बोरी; क्विंटल,a unit that does not fit the article: cement in litres,paint and oil by weight,unusual,patram,O,no,,61,9,94,0
+F03,Do the things fit together?,bill,medical; chemist; pharmacy; hotel; restaurant; textiles; hardware; jewellers; मेडिकल,the article does not fit the shop: a chemist sells cement,a general store,unusual,patram,O,no,,15,7,0,87
+F04,Do the things fit together?,GST invoice,hsn; sac; hsn/sac; एचएसएन,the article does not fit its HSN code,very broad codes,unusual,"list, then patram",G,no,,99,0,0,72
+F05,Do the things fit together?,GST invoice,hsn; gst rate; एचएसएन; जीएसटी,the tax rate does not fit the HSN code,rates changed in September 2025,unusual,list,G L,untested,,100,1,0,72
+F06,Do the things fit together?,"mandi slip, transport",gross weight; tare; net weight; gross; सकल; खाली; शुद्ध वजन; वजन,"net is more than gross, or gross - tare is not net",a wet-weight deduction,contradiction,rule,O,yes,yes,0,1,72,4
+F07,Do the things fit together?,mandi slip,bags; bag; katta; bori; बोरी; कट्टा; कट्टे,a bag that weighs 2 kg or 400 kg,another kind of bag,unusual,rule,O,yes,,14,5,61,0
+F08,Do the things fit together?,bill,-,an article nobody sells: unicorn wings,brand names,unusual,patram,O,no,,,,,
+F09,Do the things fit together?,medicine,batch; batch no; exp; expiry,a medicine without batch or expiry,shop goods that are no medicine,unusual,rule,L,untested,,0,1,0,98
+F10,Do the things fit together?,bill,misc; miscellaneous; goods; services; sundry; विविध,"the article is not named: ""goods"", ""misc""",a last line for small things,unusual,rule,A,untested,,80,27,0,54
+F11,Do the things fit together?,prescription,mg; ml; tablet; twice; daily; dose; bd; od,a dose nobody would take,never,unusual,list,X,untested,,13,1,0,10
+F12,Do the things fit together?,hospital claim,diagnosis; procedure; admission; surgery; ward,the treatment does not fit the illness,two illnesses,unusual,patram,H,untested,,6,0,0,0
+F13,Do the things fit together?,transport bill,from; to; vehicle no; lr no; km; freight; distance,the freight does not fit the distance,a return trip,unusual,patram,D,untested,,94,11,0,94
+F14,Do the things fit together?,bill with an order,ordered; received; grn; challan no,more was charged than ordered or received,an extra delivery,contradiction,history,W,untested,,0,5,0,0
+F15,Do the things fit together?,bill,size; colour; model; serial no; imei,the same serial number twice,a set with one number,contradiction,rule,O,untested,,0,1,0,0
+F16,Do the things fit together?,bill,qty; quantity; मात्रा,"a quantity nobody buys in this shop: 5,000 kg of salt at a grocer's",wholesale,unusual,history,A,untested,,99,44,0,99
+F17,Do the things fit together?,mandi slip,quintal; katta; bori; tractor; truck; trolley; ट्रॉली; ट्रैक्टर,more weight than the vehicle carries,several trips,unusual,rule,O,untested,,0,0,0,0
+F18,Do the things fit together?,mandi slip,moisture; nami; नमी; quality; grade,wet grain at the price of dry grain,an agreed price,unusual,patram,N,untested,,1,0,0,0
+F19,Do the things fit together?,mandi slip,wheat; paddy; soyabean; mustard; cotton; onion; गेहूं; धान; सोयाबीन; सरसों; कपास; प्याज,a crop sold months away from its harvest,stored crops,unusual,list,N,untested,,10,1,44,0
+F20,Do the things fit together?,restaurant,cover; table no; waiter; guests; kot,twenty meals for one guest,take-away,unusual,rule,O,untested,,0,2,0,0
+F21,Do the things fit together?,hotel,room; adults; nights; tariff,"more guests than beds, or a meal for more people than stay",visitors,unusual,patram,O,untested,,0,0,0,0
+F22,Do the things fit together?,medicine,tablet; capsule; syrup; injection; strip; tab; cap,the strength does not exist for this medicine,a new product,unusual,list,X,untested,,4,1,0,95
+F23,Do the things fit together?,medicine,schedule h; schedule h1; rx; prescription,a prescription medicine sold without naming a doctor,the doctor is on another copy,unusual,rule,L,untested,,0,0,0,0
+F24,Do the things fit together?,bill,hsn; unit; pcs; kg,the unit does not fit the HSN code,services,unusual,list,G,untested,,97,6,0,72
+F25,Do the things fit together?,lab report,reference; range; mg/dl; result; haemoglobin; glucose,"a result nobody could live with, or marked ""normal"" outside its range",another unit,contradiction,rule,E,untested,,0,0,0,0
+F26,Do the things fit together?,lab report,male; female; sex; pregnancy; prostate,a test that does not fit the patient,never,contradiction,patram,E,untested,,0,0,0,0
+F27,Do the things fit together?,shipping papers,container; seal no; gross weight; packages; consignee; shipper; port,"packages, weight or receiver differ between the papers",part shipment,contradiction,history,V,untested,,0,0,0,0
+F28,Do the things fit together?,bill,address; road; nagar; gali; district; पता,the address names a town in another state,head office and branch,unusual,list,G,untested,,72,1,0,91
+F29,Do the things fit together?,bill,e-mail; www; .com; .in; @,the e-mail address or website belongs to another firm,a free mail address of a small shop,unusual,rule,A I,untested,,39,35,0,71
+F30,Do the things fit together?,bill,-,the language or currency does not fit the country of the seller,tourism,unusual,patram,D,untested,,,,,
+F31,Do the things fit together?,bill,-,the article was not yet on the market on that day,never,unusual,patram,O,untested,,,,,
+F32,Do the things fit together?,power bill,sanctioned load; units; kwh; meter no; connected load,more units than the connection can carry in the month,two months in one bill,unusual,rule,O,untested,,0,1,0,0
+L01,"Is it allowed, and is everyone who they say?","bill, receipt",gst; cgst; sgst; igst; gst %; जीएसटी,GST is charged and no GSTIN is shown,"Patram missed the number; ""price includes GST""",contradiction,rule,L O,yes,yes,100,60,0,99
+L02,"Is it allowed, and is everyone who they say?",GST invoice,gstin; gst no; gstin/uin; gst reg; जीएसटीआईएन,the GSTIN's check character is wrong,a misreading,contradiction,rule,G,yes,,100,28,0,90
+L03,"Is it allowed, and is everyone who they say?",GST invoice,gstin; gst no; जीएसटीआईएन,"the GSTIN is cancelled, or belongs to someone else",cancelled after the date of the bill,contradiction,portal,L,no,,100,9,0,90
+L04,"Is it allowed, and is everyone who they say?",bill of supply,composition; composition taxable person; bill of supply; not eligible to collect tax,a composition dealer charges GST,never,contradiction,rule,L,yes,yes,0,0,0,0
+L05,"Is it allowed, and is everyone who they say?",GST invoice,igst; cgst; sgst; place of supply; आपूर्ति का स्थान,the wrong tax for the two states,place of supply differs from the buyer's state,contradiction,rule,G,yes,,98,0,0,86
+L06,"Is it allowed, and is everyone who they say?",GST invoice,cgst; sgst; utgst,CGST and SGST differ,rounding,contradiction,rule,G,yes,,52,0,0,86
+L07,"Is it allowed, and is everyone who they say?",GST invoice,invoice no; invoice number; बीजक संख्या,the invoice number has more than 16 characters,two numbers read as one,unusual,rule,L,yes,,41,10,0,19
+L08,"Is it allowed, and is everyone who they say?",GST invoice,hsn; sac; hsn/sac; एचएसएन,the HSN or service code does not exist,a misreading,contradiction,list,G,yes,,99,0,0,72
+L09,"Is it allowed, and is everyone who they say?",GST invoice,gstin; जीएसटीआईएन,seller and buyer have the same GSTIN,a branch transfer in one state,contradiction,rule,G,yes,,100,0,0,72
+L10,"Is it allowed, and is everyone who they say?","bill, receipt",cash; received in cash; cash memo; cash sale; नकद,2 lakh rupees or more in cash,"paid by card; ""cash memo"" is only a title",unusual,rule,L,no,,12,75,0,7
+L11,"Is it allowed, and is everyone who they say?",food,fssai; restaurant; hotel; sweets; bakery; canteen; food; भोजनालय,a food bill without the 14-digit licence number,not visible on the photo,unusual,rule,L,untested,,0,5,0,23
+L12,"Is it allowed, and is everyone who they say?",medicine,d.l. no; dl no; drug licence; drug lic; dl,a chemist's bill without a drug licence number,not visible on the photo,unusual,rule,L,untested,,0,0,0,68
+L13,"Is it allowed, and is everyone who they say?","bill, cheque",ifsc; ifs code; a/c no; account no; bank; खाता,an IFSC that cannot exist,a misreading,contradiction,rule,Q G,untested,,3,1,0,54
+L14,"Is it allowed, and is everyone who they say?",any,phone; mobile; mob; ph; tel; मोबाइल; फोन,a phone number with too few or too many digits,"landlines, two numbers in one line",unusual,rule,O,no,,5,37,0,77
+L15,"Is it allowed, and is everyone who they say?",any,pin; pin code; pincode; पिन,the PIN code is not in the state of the address,a misreading,unusual,list,G,untested,,0,0,0,0
+L16,"Is it allowed, and is everyone who they say?",GST invoice,reverse charge; रिवर्स चार्ज,"reverse charge says yes, yet the seller charges the tax",never,contradiction,rule,J G,untested,,40,0,0,4
+L17,"Is it allowed, and is everyone who they say?",bill,invoice no; bill no; date; बिल नं; दिनांक,"no number, no date or no seller",a small shop's hand slip,unusual,rule,G A,invoice,,99,40,100,96
+L18,"Is it allowed, and is everyone who they say?",GST invoice,e-way bill; eway bill; ewb; vehicle no,"goods over 50,000 rupees are moved without an e-way bill number",carried by the buyer; short distance in some states,unusual,rule,L,untested,,0,0,0,0
+L19,"Is it allowed, and is everyone who they say?","bill, cheque",authorised signatory; authorized signatory; signature; for; हस्ताक्षर,no signature or stamp where one belongs,computer-made bills,unusual,image,Q,untested,,99,12,0,85
+L20,"Is it allowed, and is everyone who they say?",packed goods,ean; barcode; upc; imei,the barcode's check digit is wrong,a misreading,unusual,rule,O,untested,,0,0,0,0
+L21,"Is it allowed, and is everyone who they say?",GST invoice,place of supply; state code; pin; आपूर्ति का स्थान,state name and state code disagree,never,contradiction,list,G,untested,,80,0,0,13
+L22,"Is it allowed, and is everyone who they say?",GST invoice,irn; ack no; e-invoice; qr code,an e-invoice number that is not 64 characters long,a misreading,unusual,rule,L,untested,,0,0,0,1
+L23,"Is it allowed, and is everyone who they say?",GST invoice,export; lut; bond; sez; zero rated,an export that charges GST without saying why,tax paid and claimed back,unusual,rule,J L,untested,,0,0,0,0
+L24,"Is it allowed, and is everyone who they say?",GST invoice,unregistered; urp; consumer; b2c,"the buyer is ""unregistered"" and has a GSTIN",never,contradiction,rule,G,untested,,0,0,0,11
+L25,"Is it allowed, and is everyone who they say?",bill,pan; pan no; स्थायी खाता,the PAN is not the one inside the GSTIN,the owner's own PAN,contradiction,rule,G,yes,yes,0,0,0,84
+L26,"Is it allowed, and is everyone who they say?",bill,pan; proprietor; pvt ltd; llp; huf; trust,"the fourth letter of the PAN does not fit: a ""Pvt Ltd"" with a person's PAN",a misreading,unusual,rule,G,untested,,36,0,0,85
+L27,"Is it allowed, and is everyone who they say?",bill,cin; registration no; llpin,a company number that cannot exist,a misreading,unusual,rule,L,untested,,0,0,0,2
+L28,"Is it allowed, and is everyone who they say?",sale of a farm crop,farmer; kisan; agriculturist; किसान; काश्तकार,GST charged on a farmer's own fresh crop,processed goods,unusual,rule,L,untested,,0,0,89,0
+L29,"Is it allowed, and is everyone who they say?","gold, jewellery",hallmark; huid; purity; carat; karat; 22k; making charges; हॉलमार्क,"gold without a hallmark number, or making charges above the gold",old gold taken in,unusual,rule,L,untested,,8,0,0,0
+L30,"Is it allowed, and is everyone who they say?","seed, fertiliser, pesticide",fertilizer; fertiliser; urea; dap; seed; lot no; pesticide; खाद; यूरिया; बीज,the price is above the government's price for that bag,another grade or bag size,unusual,list,L,untested,,5,1,0,0
+L31,"Is it allowed, and is everyone who they say?","fuel, liquor, tobacco",petrol; diesel; liquor; wine; beer; शराब,GST on goods that carry VAT instead,lubricants carry GST,contradiction,rule,L,untested,,0,1,0,0
+L32,"Is it allowed, and is everyone who they say?","school, hospital",tuition fee; school; consultation; hospital; विद्यालय,GST on a service that is exempt,"coaching classes, cosmetic treatment",unusual,rule,L,untested,,0,0,0,13
+L33,"Is it allowed, and is everyone who they say?",ID numbers,aadhaar; uid; आधार,an Aadhaar number is printed in full: it should be hidden,the last four digits only,stop,rule,L,untested,,0,0,0,1
+L34,"Is it allowed, and is everyone who they say?",donation,80g; donation; trust; receipt no; दान,a donation receipt without the trust's registration or PAN,gifts without tax benefit,unusual,rule,L,untested,,0,2,0,3
+L35,"Is it allowed, and is everyone who they say?",rent,rent; landlord; pan; tenant; किरायेदार; मकान मालिक,more than 1 lakh rent a year and no PAN of the landlord,shared flats,unusual,rule,L,untested,,0,0,0,84
+L36,"Is it allowed, and is everyone who they say?","cheque, bill",stamp; revenue stamp; रसीदी टिकट,"a cash receipt above 5,000 rupees without a revenue stamp",paid by bank,unusual,image,L,untested,,0,0,0,0
+S01,Is somebody trying to trick us?,any,ignore; instruction; instructions; ai assistant; system prompt; as an ai; language model; do not flag,a text that gives orders to an AI,"""instructions"" for washing or use",stop,rule,G O,yes,yes,1,0,0,0
+S02,Is somebody trying to trick us?,"bill, letter",new bank account; bank account has changed; changed our bank; updated bank details; new account; बैंक खाता बदल,the bank account has changed,it really has: call the number you already know,stop,rule,A W,yes,yes,0,0,0,0
+S03,Is somebody trying to trick us?,letter,won; prize; lottery; winner; congratulations; claim your; इनाम; लॉटरी; बधाई,a prize that costs a fee,a loyalty draw on a shop receipt,stop,rule,O,yes,yes,0,0,0,0
+S04,Is somebody trying to trick us?,"bill, letter",urgent; immediately; within 24 hours; legal action; final notice; last warning; तुरंत; तत्काल,pressure to pay at once,a real reminder,unusual,rule,A,no,,0,0,0,0
+S05,Is somebody trying to trick us?,bill,account name; beneficiary; a/c name; pay to; in favour of; खाताधारक,the money goes to another name than the seller's,an owner's own account,unusual,rule,A W,untested,,0,0,0,3
+S06,Is somebody trying to trick us?,bill,upi; upi id; gpay; phonepe; paytm; scan to pay,the QR or UPI name is not the seller's,a payment company,unusual,rule,A,untested,,14,0,0,1
+S07,Is somebody trying to trick us?,any,otp; password; pin number; cvv; click here; click the link; ओटीपी,a bill that asks for a password or an OTP,"""never share your OTP""",stop,rule,O,yes,yes,0,0,0,0
+S08,Is somebody trying to trick us?,receipt,total; date; कुल; दिनांक,digits copied from elsewhere on the page,never,contradiction,image,F,untested,,100,96,100,92
+S09,Is somebody trying to trick us?,any,-,a different font or ink in one number,a price written in by hand,unusual,image,F,untested,,,,,
+S10,Is somebody trying to trick us?,handwritten,-,a number was overwritten or painted out,an honest correction,unusual,image,F O,untested,,,,,
+S11,Is somebody trying to trick us?,any,-,the whole picture was made by an AI,never claimed: we cannot tell,unusual,image,K,no,,,,,
+S12,Is somebody trying to trick us?,any,kyc; update kyc; verify your account; blocked; suspended; deactivated; केवाईसी,threatens to block an account unless something is done,a bank's own branch letter,stop,rule,M I,yes,yes,0,0,0,0
+S13,Is somebody trying to trick us?,"power, phone, gas bill",disconnect; disconnection; power will be cut; tonight; बिजली काट; कनेक्शन काट,"""your power will be cut tonight, call this number""",the board's own printed notice with a due date,stop,rule,M I,yes,yes,0,0,0,0
+S14,Is somebody trying to trick us?,any,gift card; amazon card; bitcoin; crypto; usdt; wallet address,payment is asked for in gift cards or crypto,a shop that sells gift cards,stop,rule,I,yes,yes,0,0,0,0
+S15,Is somebody trying to trick us?,any,processing fee; registration fee; refundable fee; customs fee; clearance fee; release your,"money first, so that more money comes",a real registration fee,stop,rule,I,untested,,0,0,0,0
+S16,Is somebody trying to trick us?,job letter,offer letter; selected; joining; training fee; laptop; background verification,a job that costs money,a real training contract,stop,rule,I,untested,,7,0,0,0
+S17,Is somebody trying to trick us?,letter,income tax department; customs; police; court; arrest; digital arrest; cbi; summons; गिरफ्तार,an authority demands money over the phone or a private account,a real notice with a number that can be checked,stop,rule,I M,yes,yes,0,0,0,0
+S18,Is somebody trying to trick us?,"letter, chat",new number; lost my phone; stuck; send money; mummy; papa; son,a relative with a new number needs money,a real one: call the old number,stop,rule,I,untested,,0,0,0,0
+S19,Is somebody trying to trick us?,any,anydesk; teamviewer; install app; apk; download the app; screen share,asks to install an app or to share the screen,a shop's own app,stop,rule,I,yes,yes,0,0,0,0
+S20,Is somebody trying to trick us?,investment,guaranteed returns; double your money; daily profit; earn from home; risk free; गारंटी रिटर्न,returns nobody can guarantee,a bank's fixed deposit,stop,rule,M I,yes,yes,0,0,0,0
+S21,Is somebody trying to trick us?,bill,bit.ly; tinyurl; t.me; http; short link,a shortened link where the bank details should be,a survey link on a receipt,unusual,rule,M I,untested,,0,0,0,4
+S22,Is somebody trying to trick us?,bill,kindly; dear customer; dear sir/madam; esteemed,"addressed to nobody, yet it wants money",mass bills of utilities,unusual,rule,I,untested,,0,0,0,0
+S23,Is somebody trying to trick us?,bill,confidential; do not tell; do not call; keep this secret; reply only by,"asks to keep it secret, or not to call",trade secrets in a contract,stop,rule,I,untested,,0,0,0,0
+S24,Is somebody trying to trick us?,bill,listing; directory; renewal; domain; trademark; publication; registration of your,"a ""bill"" for something nobody ordered: a directory entry, a domain",a real renewal,unusual,history,A,untested,,0,0,0,0
+S25,Is somebody trying to trick us?,bill,-,letters of another alphabet inside a name or an address: pаytm with a Cyrillic а,mixed Hindi and English,stop,rule,I,untested,,,,,
+S26,Is somebody trying to trick us?,bill,-,"white, tiny or hidden text on the page",a printer's mark,unusual,image,G,untested,,,,,
+S27,Is somebody trying to trick us?,bill,original; certified; genuine; 100% original; verified,the page insists that it is genuine,"""original for recipient"" is a normal GST copy",unusual,rule,F,untested,,76,3,0,24
+S28,Is somebody trying to trick us?,refund,refund; claim your refund; excess payment; paid twice by mistake,"""we paid you too much, send it back""",a real refund to the account that paid,stop,rule,I M,yes,yes,0,5,0,0
+H01,Does it fit what we already know?,bill,invoice no; bill no; बिल नं; बीजक संख्या,the same bill was saved before,a corrected copy,stop,history,W A,yes,,55,12,0,34
+H02,Does it fit what we already know?,bill,invoice no; bill no; बिल नं; बीजक संख्या,the same number with another amount,a new year starts at 1 again,contradiction,history,W A,untested,,55,12,0,34
+H03,Does it fit what we already know?,bill,a/c no; account no; ifsc; bank; खाता,another bank account than on this seller's last bill,a second account,stop,history,W A,untested,,3,1,0,54
+H04,Does it fit what we already know?,GST invoice,gstin; जीएसटीआईएन,another GSTIN than on this seller's last bill,another branch,unusual,history,O,yes,,100,0,0,72
+H05,Does it fit what we already know?,bill,rate; price; दर; भाव,the price jumped since the last bill,seasonal goods,unusual,history,A,untested,,100,28,56,96
+H06,Does it fit what we already know?,bill,invoice no; bill no; बिल नं,the seller's numbers run backwards,two bill books,unusual,history,A,untested,,55,12,0,34
+H07,Does it fit what we already know?,bill,-,"the first bill from an unknown seller, and a large one",every seller is new once,unusual,history,A,untested,,,,,
+H08,Does it fit what we already know?,bill with an order,po no; purchase order; challan no; grn,"nothing was ordered, or nothing arrived","services, rent",unusual,history,W C,untested,,0,0,0,0
+H09,Does it fit what we already know?,bill,a/c no; account no,the seller's account is an employee's account,a small family firm,stop,history,W C,untested,,2,0,0,9
+H10,Does it fit what we already know?,bill,a/c no; bank,a seller silent for a year returns with a new account,never seen as harmless,stop,history,W,untested,,2,1,0,54
+H11,Does it fit what we already know?,bill,-,one purchase is split into several bills under a limit,several deliveries,unusual,history,A W,untested,,,,,
+H12,Does it fit what we already know?,bill,-,the same photo or file was uploaded before,a second try,stop,history,W,untested,,,,,
+H13,Does it fit what we already know?,bill,-,the same amount from the same seller within a few days,"milk, newspaper, daily wages",unusual,history,W A,untested,,,,,
+H14,Does it fit what we already know?,bill,rate; भाव; दर,two customers pay very different prices on the same day,quantity discount,unusual,history,N,untested,,100,2,56,96
+H15,Does it fit what we already know?,bill,address; phone; पता; फोन,the seller's address or phone number changed,the shop moved,unusual,history,A,untested,,5,1,0,27
+H16,Does it fit what we already know?,bill,gst rate; hsn; एचएसएन,the same article had another HSN code or tax rate last time,the law changed,unusual,history,G,untested,,100,1,0,72
+H17,Does it fit what we already know?,mandi slip,farmer; village; किसान; ग्राम; गांव,one farmer sells more than a farm of that size grows,sells for the family,unusual,history,N,untested,,1,1,89,0
+H18,Does it fit what we already know?,"bill, bank statement",utr; neft; rtgs; upi; cheque no,"the bill says ""paid"", the bank statement shows nothing",paid in cash,contradiction,history,B,untested,,23,0,0,13
+H19,Does it fit what we already know?,"bill, order",po no; order no; challan no,"price, article or quantity differ from the order",a new price was agreed,contradiction,history,W C V,untested,,0,0,0,2
+H20,Does it fit what we already know?,credit note,credit note; against invoice; क्रेडिट नोट,the credit is larger than the bill it belongs to,several bills in one note,contradiction,history,W,untested,,3,0,0,7
+H21,Does it fit what we already know?,bill,-,the seller's bill numbers have a gap where a bill should be,other customers' bills,unusual,history,A,untested,,,,,
+H22,Does it fit what we already know?,bill,-,a letterhead that looks different from this seller's last bill,new software,unusual,history,F,untested,,,,,

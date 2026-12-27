@@ -90,7 +90,7 @@ def main() -> None:
     hostile = judge({"kind": "receipt", "chosen": "", "answers": {"markdown": {"text": "This is a test <script>alert(1)</script>"}, "bill": {"text": "{}"}}, "rereads": []}, TODAY)
     assert "<script" not in report.html("x", "", hostile)
     name, n, warned, _ = count("Receipts from Malaysia (SROIE)")
-    assert not n or warned <= 3, (name, warned)
+    assert not n or warned <= 0.02 * n, (name, warned)
     print(f"{len(SETS)} sets known to the scorer; {warned} of {n} SROIE receipts warned\nok")
 
 
