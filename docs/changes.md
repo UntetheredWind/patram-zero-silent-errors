@@ -151,6 +151,6 @@ strictly now as well.
 
 **27 December: a judge's own bill, read inside the web page.** Until now this needed our commands with a key in a file, or a GPU. BharatGen's API accepts questions from any web page, so the demo page
 can ask it directly: the same Python code (`document.read`) runs in the browser, in the background. The page may only talk to BharatGen, to itself and to the CDN that has Python, so a key typed there
-cannot go elsewhere, and it is saved nowhere. `tests/test_page.py` does it in a real browser with a stand-in for the API: a crooked photo, a PDF of two pages, a wrong key. **Not tried with the real API from
-the browser yet.** The page also got a tour of one minute and a button that computes every published number again. What pushed us was another entry of this track, PatramShield, whose one-click notebook
+cannot go elsewhere, and it is saved nowhere. `tests/test_page.py` does it in a real browser with a stand-in for the API: a crooked photo, a PDF of two pages, a wrong key. The same day one of us tried it
+with a key of their own and the real API, and it worked; that was one try, not a measurement. The page also got a tour of one minute and a button that computes every published number again. What pushed us was another entry of this track, PatramShield, whose one-click notebook
 made us count the steps a judge needs here; we use none of its code. No decision and no score changed.
