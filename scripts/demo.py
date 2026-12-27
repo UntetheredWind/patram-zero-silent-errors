@@ -5,15 +5,18 @@
     python scripts/demo.py --model bharatgenai/Patram1.5-7B     # on a GPU machine: upload a bill and Patram reads it live
     python scripts/demo.py --api                    # the same without a GPU: uploaded pages are sent to BharatGen's Patram API (key: patram_trust/api.py)
 
-Only this computer can reach the page.
+Only this computer can reach the page. Without --model or --api it can still read a bill of yours: the page then asks for a key of BharatGen's Patram API and does all the rest in the browser.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,17 +24,10 @@ from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from patram_trust.document import KINDS, read  # noqa: E402
 from patram_trust.planted import answer  # noqa: E402
-from patram_trust.report import data_url  # noqa: E402
+from patram_trust.upload import own, read_file  # noqa: E402
 
 LARGEST = 40_000_000      # bytes of an upload
-NONE = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
-
-
-def own(name: str, reading: dict, image: str | None) -> dict:
-    return {"id": f"own-{name}", "title": name, "note": KINDS[reading["kind"]] + ". We do not know what is really printed here: compare with the page.",
-            "image": image or NONE, "reading": reading, "misread": {}, "known": False}
 
 
 class Demo(SimpleHTTPRequestHandler):
@@ -77,21 +73,26 @@ class Demo(SimpleHTTPRequestHandler):
                 self.reply(answer(json.loads(body)))
             elif url.path == "/api/read" and self.ask:
                 self.reply(self.read_upload(Path(parse_qs(url.query).get("name", ["bill.jpg"])[0]).name, body))
+            elif url.path == "/api/recompute":
+                self.reply(self.recompute())
             else:
                 self.reply("not here", 404)
         except (SystemExit, Exception) as e:  # noqa: BLE001  (say what went wrong instead of dropping the connection)
             self.reply(f"{type(e).__name__}: {e}", 500)
 
     def read_upload(self, name: str, body: bytes) -> list[dict]:
-        from scripts.check_document import level, pages
         with tempfile.TemporaryDirectory() as tmp, self.busy:
             file = Path(tmp) / name
             file.write_bytes(body)
-            out = []
-            for title, image in pages(file):
-                image, _ = level(image)
-                out.append(own(title, read(type(self).ask, image), data_url(image)))
-            return out
+            return read_file(type(self).ask, file)
+
+    def recompute(self) -> dict:
+        """scripts/evaluate.py --check: every published number again, from Patram's saved answers."""
+        start = time.time()
+        with self.busy:
+            r = subprocess.run([sys.executable, str(ROOT / "scripts/evaluate.py"), "--check"], capture_output=True, encoding="utf-8", errors="replace", env=os.environ | {"PYTHONIOENCODING": "utf-8"})
+        said = (r.stdout.strip() or r.stderr.strip() or "no output").splitlines()[-1]
+        return {"same": r.returncode == 0, "said": said, "seconds": round(time.time() - start)}
 
 
 def main(argv: list[str] | None = None) -> ThreadingHTTPServer:

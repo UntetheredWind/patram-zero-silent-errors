@@ -37,33 +37,39 @@ def _picture(image) -> str:
     return f"data:image/{kind};base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-def reader(secret: str, url: str = URL, model: str = MODEL, wait=time.sleep):
+def _post(url: str, body: str, secret: str) -> tuple[int, str]:
+    """(status, answer); status 0 if the server cannot be reached. In a browser, docs/demo/reader.js does this."""
+    request = urllib.request.Request(url, data=body.encode("utf-8"), headers={"Authorization": f"Bearer {secret}", "Content-Type": "application/json", "User-Agent": "patram-trust"})
+    try:
+        with urllib.request.urlopen(request, timeout=300) as r:
+            return r.status, r.read().decode("utf-8")
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", "replace")
+    except urllib.error.URLError as e:
+        return 0, str(e.reason)
+
+
+def reader(secret: str, url: str = URL, model: str = MODEL, wait=time.sleep, post=_post):
     """ask(image, prompt, budget), like scripts/check_document.py has it for a GPU."""
     state = {"logprobs": True, "calls": 0}
 
     def send(body: dict) -> dict:
-        data = json.dumps(body).encode("utf-8")
+        data = json.dumps(body)
         for turn in range(6):
-            try:
-                state["calls"] += 1
-                request = urllib.request.Request(url, data=data, headers={"Authorization": f"Bearer {secret}", "Content-Type": "application/json", "User-Agent": "patram-trust"})
-                with urllib.request.urlopen(request, timeout=300) as r:
-                    return json.loads(r.read())
-            except urllib.error.HTTPError as e:
-                said = e.read().decode("utf-8", "replace")[:300].replace(secret, "[key]")
-                if e.code in (429, 500, 502, 503, 504) and turn < 5:
-                    wait(20 if e.code == 429 else 3 * (turn + 1))       # 100 requests a minute
-                    continue
-                if e.code == 400 and body.get("logprobs") and "logprob" in said.lower():
-                    state["logprobs"] = False
-                    return send({k: v for k, v in body.items() if k not in ("logprobs", "top_logprobs")})
-                hint = " Check the key in PATRAM_API_KEY." if e.code in (401, 403) else ""
-                raise RuntimeError(f"Patram's API says {e.code}: {said}{hint}") from None
-            except urllib.error.URLError as e:
-                if turn == 5:
-                    raise RuntimeError(f"Patram's API cannot be reached: {e.reason}") from None
-                wait(3 * (turn + 1))
-        raise RuntimeError("Patram's API kept refusing")
+            state["calls"] += 1
+            status, said = post(url, data, secret)
+            if status == 200:
+                return json.loads(said)
+            said = said[:300].replace(secret, "[key]")
+            if status in (0, 429, 500, 502, 503, 504) and turn < 5:
+                wait(20 if status == 429 else 3 * (turn + 1))       # 100 requests a minute
+                continue
+            if status == 0:
+                raise RuntimeError(f"Patram's API cannot be reached: {said}")
+            if status == 400 and body.get("logprobs") and "logprob" in said.lower():
+                state["logprobs"] = False
+                return send({k: v for k, v in body.items() if k not in ("logprobs", "top_logprobs")})
+            raise RuntimeError(f"Patram's API says {status}: {said}" + (" Check the API key." if status in (401, 403) else ""))
 
     def ask(image, prompt: str, budget: int) -> dict:
         start = time.time()

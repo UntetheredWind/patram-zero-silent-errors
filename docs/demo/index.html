@@ -2,6 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- This page can talk to itself, to the CDN that has Python for the browser, and to BharatGen's Patram API. To nobody else: a key typed here cannot go anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://api-fnvaqy8u.bharatgen.com; base-uri 'none'; form-action 'none'">
 <title>Zero silent errors: Patram 1.5 with checks</title>
 <style>
 :root{--ink:#1c1b1a;--soft:#5d5a55;--line:#dedad2;--bg:#f6f4ef;--card:#fff;--ok:#1a7f4b;--warn:#9a5400;--bad:#b3261e;--accent:#27408b;--okbg:#e9f5ee;--warnbg:#fdf1df;--badbg:#fbe9e7}
@@ -61,9 +63,15 @@ td small{color:var(--soft)}
 tr.open td{background:var(--warnbg)}tr.open td input{background:#fff;border-color:#d9b98a}
 figure img{cursor:zoom-in}
 figure.zoom{position:fixed;inset:0;z-index:9;overflow:auto;background:#fff}figure.zoom img{width:200%;max-width:none;max-height:none;cursor:zoom-out}figure.zoom figcaption{display:none}
+.tour{max-width:1424px;margin:16px auto 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.tour b{margin-right:4px}.tour .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tour p{margin:8px 0 0;max-width:96ch}
+.tour button{font:inherit;font-size:14px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);padding:6px 12px;cursor:pointer}
+.tour button[aria-pressed=true]{background:var(--accent);color:#fff}
+.own{max-width:1424px;margin:12px auto 0}.own input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}.own #key{flex:1 1 260px}
 footer{max-width:1480px;margin:auto;padding:0 28px 40px;color:var(--soft);font-size:13px}
 #busy{color:var(--soft)}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}figure{position:static}figure img{max-height:60vh}header,nav,main,footer{padding-left:14px;padding-right:14px}}
+@media(max-width:1480px){.tour,.own{margin-left:28px;margin-right:28px}}
+@media(max-width:900px){.tour,.own{margin-left:14px;margin-right:14px}main{grid-template-columns:minmax(0,1fr)}figure{position:static}figure img{max-height:60vh}header,nav,main,footer{padding-left:14px;padding-right:14px}}
 @media(max-width:600px){thead{display:none}table,tbody,tr,td{display:block}tr{padding:8px 0;border-bottom:1px solid var(--line)}td{border:none;padding:3px 10px}td:first-child{font-weight:600}.fix button{padding:7px 12px;font-size:14px}}
 </style>
 <header>
@@ -71,6 +79,20 @@ footer{max-width:1480px;margin:auto;padding:0 28px 40px;color:var(--soft);font-s
   <h1>Zero silent errors</h1>
   <p data-t>Patram 1.5 reads a bill. Our checks decide which values can be trusted, and say why. Settle the marked values and save the bill, or try to fool the checks with a misread.</p>
 </header>
+<section class="tour">
+  <div class="row"><b data-t>New here? One minute:</b><span id="steps" class="row"></span></div>
+  <p id="told" aria-live="polite" hidden></p>
+  <p class="key" data-t>Measured, not promised: in eight tests Patram alone was wrong on 966 of 21,018 values, with no warning. With the checks 185 wrong values were still accepted, and 90.1% of all values needed no person.</p>
+  <p class="key" id="again" hidden><button id="recompute" data-t>Compute every published number again on this computer (about a minute)</button> <span id="recomputed" aria-live="polite"></span></p>
+</section>
+<section class="play own" id="own" hidden>
+  <h2 data-t>Your own bill, read by Patram now</h2>
+  <p data-t>Nothing to install. You need a key for BharatGen's Patram API, from the API keys page of their playground. Use a bill without private data: its picture is sent to BharatGen.</p>
+  <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false"><input id="file" type="file" accept="image/*,.pdf"><button class="main" id="go" data-t>Read it</button><button id="stop" hidden data-t>Stop</button>
+    <a href="https://playground.bharatgen.com" target="_blank" rel="noopener" data-t>Get a key</a></div>
+  <p class="key" style="margin:8px 0 0" data-t>The key stays in this tab until you close it, is saved nowhere, and goes only to BharatGen. A bill takes 8 to 16 questions, about one to two minutes. Of a PDF, the first 3 pages are read.</p>
+  <p id="reading" role="status" style="margin:8px 0 0"></p>
+</section>
 <nav id="pick" aria-label="Example bills"></nav>
 <main>
   <figure><img id="page" alt="The bill"><figcaption id="note"></figcaption></figure>
@@ -253,10 +275,10 @@ async function save(format, list) {
 }
 $("xlsx").onclick = () => save("xlsx", [now]);
 $("tally").onclick = () => save("tally", [now]);
-function tab(to) {
+function tab(to, again = true) {
   mode = to; changes = {}; $("played").replaceChildren();
   for (const t of ["save", "fool"]) { $(t).hidden = t !== to; $("t-" + t).setAttribute("aria-selected", t === to); }
-  judge();
+  if (again) judge();
 }
 $("t-save").onclick = () => tab("save");
 $("t-fool").onclick = () => tab("fool");
@@ -307,11 +329,81 @@ $("many").onclick = async () => {
 };
 $("reset").onclick = () => { changes = {}; $("played").replaceChildren(); judge(); };
 
+const PDF = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+let worker = null;
+async function pictures(file) {          // a photo as it is; a PDF as pictures of its first pages, at 200 dots per inch
+  if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") return [{name: file.name.replace(/[^\w.\- ]/g, "_"), data: await file.arrayBuffer()}];
+  const pdf = await import(PDF + "pdf.min.mjs"), out = [];
+  pdf.GlobalWorkerOptions.workerSrc = PDF + "pdf.worker.min.mjs";
+  const book = await pdf.getDocument({data: await file.arrayBuffer(), isEvalSupported: false}).promise;
+  for (let n = 1; n <= Math.min(book.numPages, 3); n++) {
+    const page = await book.getPage(n), viewport = page.getViewport({scale: 200 / 72}), canvas = make("canvas", {width: Math.ceil(viewport.width), height: Math.ceil(viewport.height)});
+    await page.render({canvasContext: canvas.getContext("2d"), viewport}).promise;
+    const blob = await new Promise(ok => canvas.toBlob(ok, "image/png"));
+    out.push({name: file.name.replace(/\.pdf$/i, "").replace(/[^\w.\- ]/g, "_") + `-page${n}.png`, data: await blob.arrayBuffer()});
+  }
+  return out;
+}
+function rest(text) {          // the reading is over, or was stopped
+  worker?.terminate(); worker = null;
+  $("go").disabled = false; $("stop").hidden = true; $("reading").textContent = text;
+}
+async function readHere() {
+  const file = $("file").files[0], key = $("key").value.trim();
+  if (!file || !key) { $("reading").textContent = key ? T("Choose a photo, a scan or a PDF first.") : T("Paste your API key first."); return; }
+  $("go").disabled = true; $("stop").hidden = false;
+  $("reading").textContent = T("Loading Python into your browser (about 25 MB, once) ...");
+  try {
+    const [files, code, source] = [await pictures(file), await (await fetch("code.zip")).arrayBuffer(), await (await fetch("reader.js")).text()];
+    if ($("stop").hidden) return;          // stopped meanwhile
+    const start = Date.now();
+    worker = new Worker(URL.createObjectURL(new Blob([source], {type: "text/javascript"})));
+    worker.onerror = e => rest(T("Reading failed: {0}", e.message || "worker"));
+    worker.onmessage = ({data}) => {
+      if (data.question) { $("reading").textContent = T("Patram is reading {0}: question {1} of 8 to 16 for each page ...", file.name, data.question); return; }
+      if (data.error) return rest(T("Reading failed: {0}", data.error));
+      rest(T("Read in {0} seconds. The result is below.", Math.round((Date.now() - start) / 1000)));
+      tab("save", false);
+      for (const x of data.bills) { x.id += "-" + Date.now().toString(36); examples.push(x); $("pick").append(thumb(x)); }
+      choose(data.bills[0]);
+      $("result").parentElement.scrollIntoView({behavior: "smooth"});
+    };
+    worker.postMessage({code, files, key});
+  } catch (e) { rest(T("Reading failed: {0}", e.message)); }
+}
+$("go").onclick = readHere;
+$("stop").onclick = () => rest(T("Stopped. Questions already asked are used up."));
+const STEP = /* words */ {seen: "1. A misread, caught", fool: "2. Fool it yourself", paper: "3. The bill itself is wrong", past: "4. What still gets past us", own: "5. Your own bill"};
+const SAID = /* words */ {seen: "Patram misread one amount on this invoice and gave no sign of it. The sums did not fit, another of Patram's own readings showed the right amount, and it was corrected. It is the first line with a small note in the table.", fool: "One digit was just changed, as if Patram had misread it. The first line of the table says whether it was caught. Change any value yourself, or press Misread one digit again.", paper: "Here Patram read everything right, but the printed sum is wrong. The checks say so and correct nothing: that is for you and the seller to settle.", past: "The hard case: the same mistake in both of Patram's readings, 100 times. What no sum contains can still get through, and the page says which fields those are. That is why we do not claim zero.", own: "Choose a photo, a scan or a PDF. You get the same page for it, and can save the result to Excel."};
+const find = id => examples.find(x => x.id === id);
+const DO = {
+  seen: async () => { tab("fool", false); await choose(find("inv_0037")); },
+  fool: async () => { tab("fool", false); $("both").checked = false; await choose(find("inv_0037")); $("one").click(); },
+  paper: async () => { tab("save", false); await choose(find("fresh_misprint-line-04")); },
+  past: async () => { tab("fool", false); $("both").checked = true; await choose(find("inv_0037")); $("many").click(); },
+  own: async () => { if (server?.reads) return $("pick").querySelector("input[type=file]").click(); $("own").hidden = false; $("key").focus(); },
+};
+let step = null;
+function steps() {
+  $("steps").replaceChildren(...Object.keys(STEP).map(k => { const b = make("button", {textContent: T(STEP[k]), onclick: () => { step = k; $("own").hidden = true; steps(); DO[k](); }}); b.setAttribute("aria-pressed", k === step); return b; }));
+  $("told").hidden = !step; $("told").textContent = step ? T(SAID[step]) : "";
+}
+$("recompute").onclick = async () => {
+  $("recompute").disabled = true; $("recomputed").textContent = T("Computing ...");
+  try {
+    const r = await fetch("api/recompute", {method: "POST"});
+    if (!r.ok) throw new Error(await r.text());
+    const a = await r.json();
+    $("recomputed").textContent = (a.same ? "✓ " : "! ") + T("evaluate.py after {0} seconds: {1}", a.seconds, a.said);
+  } catch (e) { $("recomputed").textContent = T("That did not work: {0}", e.message); }
+  $("recompute").disabled = false;
+};
+
 function choose(x) {
   now = x; changes = {}; latest = null; $("saved").textContent = ""; $("page").parentElement.classList.remove("zoom");
   $("page").src = x.image; $("note").textContent = T(x.note); $("played").replaceChildren(); $("result").hidden = true;
   [...$("pick").children].forEach(b => b.dataset.id && b.setAttribute("aria-pressed", b.dataset.id === x.id));
-  judge();
+  return judge();
 }
 function thumb(x) {
   const b = make("button", {onclick: () => choose(x)}, make("img", {src: x.image, alt: ""}), make("span", {textContent: T(x.title)}));
@@ -330,6 +422,7 @@ function frame() {          // everything around the bill, in the language chose
   $("lang").textContent = lang === "hi" ? "English" : "हिन्दी"; $("lang").lang = lang === "hi" ? "en" : "hi";
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = T(e.dataset.t ||= e.textContent.replace(/\s+/g, " ").trim()));
   $("pick").replaceChildren(...examples.map(thumb));
+  steps(); $("again").hidden = !server; $("key").placeholder = T("Your Patram API key"); $("key").setAttribute("aria-label", T("Your Patram API key"));
   if (server?.reads) {
     const input = make("input", {type: "file", accept: "image/*,.pdf", hidden: true, onchange: e => e.target.files[0] && upload(e.target.files[0])});
     $("pick").prepend(make("button", {onclick: () => input.click()}, make("b", {textContent: T("+ Your own bill")}), make("br"), server.reads === "api" ? T("Photo, scan or PDF. It is sent to BharatGen's Patram API") : T("Photo, scan or PDF, read by Patram on this machine")), input);

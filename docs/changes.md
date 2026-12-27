@@ -148,3 +148,9 @@ The demo showed another gap: a misread rounding of more than a rupee made the pa
 **27 December: Hindi vowel signs count.** Comparing two names, our code dropped vowel signs, so मुंगफली and मूंगफली looked the same. The slip scorer had called four misread names right (real handwriting, ordinary digits: 6 of 18
 names right, not 9), and the demo said of its slip that everything was read rightly. Both are corrected. No wrong value had been accepted, because names on slips always go to a person. The rules for receipts compare names more
 strictly now as well.
+
+**27 December: a judge's own bill, read inside the web page.** Until now this needed our commands with a key in a file, or a GPU. BharatGen's API accepts questions from any web page, so the demo page
+can ask it directly: the same Python code (`document.read`) runs in the browser, in the background. The page may only talk to BharatGen, to itself and to the CDN that has Python, so a key typed there
+cannot go elsewhere, and it is saved nowhere. `tests/test_page.py` does it in a real browser with a stand-in for the API: a crooked photo, a PDF of two pages, a wrong key. **Not tried with the real API from
+the browser yet.** The page also got a tour of one minute and a button that computes every published number again. What pushed us was another entry of this track, PatramShield, whose one-click notebook
+made us count the steps a judge needs here; we use none of its code. No decision and no score changed.

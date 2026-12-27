@@ -96,9 +96,9 @@ def picture(source: str) -> Image.Image:
 def code() -> None:
     """The rules, for running them in the browser. Always packed the same way, so that git sees a change only if there is one."""
     with zipfile.ZipFile(OUT / "code.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for f in sorted((ROOT / "patram_trust").glob("*.py")):
-            if f.name not in ("runner.py", "straighten.py", "report.py", "api.py"):
-                z.writestr(zipfile.ZipInfo(f"patram_trust/{f.name}", (2026, 12, 25, 0, 0, 0)), f.read_text(encoding="utf-8"), zipfile.ZIP_DEFLATED)
+        for f in [*sorted((ROOT / "patram_trust").glob("*.py")), ROOT / "scripts/check_document.py"]:
+            if f.name != "runner.py":
+                z.writestr(zipfile.ZipInfo(f.relative_to(ROOT).as_posix(), (2026, 12, 25, 0, 0, 0)), f.read_text(encoding="utf-8"), zipfile.ZIP_DEFLATED)
 
 
 def main() -> None:
