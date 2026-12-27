@@ -1,0 +1,150 @@
+# What we changed after the first scores
+
+The results table in the [README](../README.md#results) never changes. This log shows what we learned from it, what each change brought, and what it cost.
+
+**25 December: on receipts, token probability decides names, addresses and dates. Sums still decide every number.** No sum contains a name. Asking the second reading to agree
+held back mostly right ones, because Patram repeats its own misreadings. `python scripts/compare_routes.py` prints this table:
+
+| Accepted without a person, and wrong among them | CORD v2 test | SROIE test | both | wrong numbers, both |
+|---|---|---|---|---|
+| Old rules, frozen (first scores) | 77.9%, 29 wrong | 71.4%, 35 wrong | 74.3%, 64 wrong | 10 |
+| **New rules** | 79.6%, 27 wrong | 79.2%, 36 wrong | **79.4%, 63 wrong** | 10 |
+| Probability for numbers without a sum as well (not used) | 88.4%, 48 wrong | 83.3%, 51 wrong | 85.6%, 99 wrong | 46 |
+| Probability only, no checks | 84.5%, 31 wrong | 72.6%, 32 wrong | 77.9%, 63 wrong | 22 |
+| **New rules, read once** (see below) | 82.7%, 28 wrong | 79.4%, 38 wrong | 80.8%, 66 wrong | 12 |
+
+- **Not an independent test.** Every cut-off comes from the 120 design receipts (0.72 for text), but we knew the test totals when we made the change. A test on receipts that Patram has
+  not read is still to come.
+- **What it costs:** a receipt name misread with high confidence now passes even if the second reading shows another one. If the misread is in a digit ("Coffee 250 ml"), it does not: digits in
+  a name, address or date have to be in the second reading as well.
+- **What we rejected:** letting probability accept numbers that no sum confirms. It accepts more, but wrong numbers rise from 10 to 46.
+- GST invoices, mandi slips and pharmacy bills are decided as before.
+
+**25 December, trial passed: a second look that repeats fewer mistakes.** Agreement between two readings proves little if Patram makes the same mistake twice. We asked again in four
+ways on 33 pages that Patram had misread (`scripts/make_look_notebook.py`, `scripts/score_look.py`). Fixed before seeing any answer: we only build a way that repeats at most half as
+many misreads as today's second reading and confirms at least 90% of the right values it confirms.
+
+| Asked again how | misread values repeated | right values confirmed | seconds per page |
+|---|---|---|---|
+| Today's second reading (page as text) | 26 of 49 | 193 of 202 | 12 to 86, by kind of page |
+| Whole page, numbers written normally | 28 of 49 | 197 of 202 | 10 |
+| Whole page, character by character | 26 of 49 | 193 of 202 | 10 |
+| Enlarged parts, numbers written normally | 16 of 49 | 196 of 202 | 20 |
+| **Enlarged parts, character by character** | **12 of 49** | 190 of 202 | 23 |
+
+- **Enlarging is what helps.** Merely asking again, or spelling numbers out on the whole page, changes next to nothing. Whether spelling out adds anything to enlarging is not certain.
+- **95% range** for the winner against today's reading: 10 to 48 points fewer misreads repeated (pages drawn again).
+- **Not a test:** the pages were chosen because Patram misread them, so these are not error rates. A test on receipts that Patram has not read is still to come.
+- **It may object, but not approve.** It still repeats 12 misreads, and 8 of those are held back by today's rules. Accepting whatever it confirms would let them through.
+- **The time is that of these pages.** On invoices it took 34 seconds. Now and then Patram gets stuck repeating one character, so the answer is cut off at 800 tokens.
+
+**25 December: the enlarged look is built into the rules for GST invoices** (`patram_trust/look.py`). It may object to an accepted invoice number, date, HSN code or description, the values no
+sum contains. And we say "the paper is wrong" only if it shows the same numbers too: on five real bills Patram had misread a number the same way twice, and the paper was right. How it is used
+was decided on pages scored before, by criteria written down first (`python scripts/score_enlarged.py design`):
+
+| 26 stress invoices, chosen for their errors | without the look | with it |
+|---|---|---|
+| Accepted without a person | 90.3% | 90.1% |
+| Wrong among them | 2 | 1 |
+| Bills wrong on the paper, and named so, of 12 | 12 | 11 |
+
+- **Thin evidence.** The run was cut short, and on its 26 invoices only one misread was there to be stopped. The real test is still to come: 100 new invoices, each a different one, scored once.
+- **Not covered:** seller and buyer names. We did not ask the look for them, and the misread that is left is one.
+
+**25 December: receipts can be read once.** For receipts the enlarged look was no help: the four ways compared let through the same 6 misreads on 27 design receipts. No second reading at all did as
+well and takes 16 seconds instead of 24 (SROIE: 23 instead of 53). So with `--kind receipt` Patram reads a receipt once. Without it the page text is read anyway to recognise the kind of bill,
+and is then used as the second reading, which is a little stricter. A quantity whose sum fails always goes to a person when there is only one reading.
+
+**25 December: Patram's own newer features, tried on bills. One of five is built in.** 577 questions on pages scored before, so this chose what to build and is not a test
+(`scripts/make_features_notebook.py`; rules for success written before any answer was seen, in `scripts/score_features.py`).
+
+*Covered values.* We blotted out or blurred 30 values on 10 clean invoices, so nobody could read them. What Patram answers depends on how it is asked:
+
+| 60 covered values | says it cannot be read, or leaves it empty | works it out rightly | invents a value |
+|---|---|---|---|
+| All fields of the invoice at once, as JSON | 25 | 5 | **30** |
+| One value per question | 60 | 0 | 0 |
+| One value per question, with BharatGen's `<IDK>` instruction | 59 | 0 | 1 |
+
+- **Our rules stopped all 30 invented values:** 26 go to a person, 4 are corrected from the sums. (The page text there is that of the uncovered page without the covered values.)
+- **Built in** (`patram_trust/alone.py`): a value that goes to a person anyway is asked for once more, alone and with that instruction. If Patram says it cannot be read, the answer is
+  "no value", with its reason, instead of "check this one". It never makes a value acceptable. Up to 8 short questions per page.
+
+*"Does this bill add up? Think step by step."* The same 22 bills, which our rules had been designed on or scored on:
+
+| | misprinted bills found, of 12 | correct bills blamed, of 10 |
+|---|---|---|
+| Patram, step by step | 5 | 4 |
+| Our rules, arithmetic in code | **12** | **0** |
+
+*As a second look* at 33 misread and 82 right values on receipts and pharmacy bills, none passed our rule (at most 10 misreads repeated, at least 71 right values confirmed):
+
+| Asked how | misreads repeated | right values confirmed |
+|---|---|---|
+| One value per question | 11 of 33 | 63 of 82 |
+| One value per question, with `<IDK>` | 9 of 33 | 56 of 82 |
+| Only one column ("point in words"; 31 and 74 values) | 23 of 31 | 74 of 74 |
+| The page and an enlarged part in one question | 18 of 33 | 80 of 82 |
+
+- **Our first count was wrong.** The script written beforehand took any number in an explanation for the value, so "it isn't readable; the rate is 1,950.00" counted as invented. We read all answers and
+  counted again (`scripts/recheck_features.py`). That changed one verdict: without the instruction, too, Patram says when a single value is covered. The other verdicts stayed the same.
+
+**25 December, evening: the final rules, frozen at 12:26, on pages nobody had seen.** 100 GST invoices and 250 receipts, scored once. The scores are in the table at the top. What they say
+about the changes above:
+
+- **Token probability for names holds, but it brings less than it seemed.** On the 250 new receipts it accepts 83.3% with 54 wrong, the old rules 81.6% with 50: more accepted at the same share
+  of errors (2.9% and 2.8%). On the test receipts the gain had looked like 5 points.
+- **The enlarged look earns its place on invoices:** it stopped 2 misread invoice numbers of the 4 errors left and held back 4 right values. With it no correct bill was blamed (one was without it),
+  but it also names only 14 of 20 bills that are wrong on the paper, against 18. The values stay marked either way.
+- **On receipts the trial's result did not come back.** Enlarged parts repeated 8 of 12 misread numbers, as many as today's second reading. In the trial it was 12 against 26 of 49, on pages picked
+  for their errors. So it stays out of the receipt rules.
+
+**Fixed after that score.** Neither fix is in the table at the top.
+
+- **A GSTIN put together from second-choice characters is no longer accepted if more than one character changed.** One wrong GSTIN in 36 fits the check character by chance. On the
+  100 new invoices it happened three times: one repair was right, two were wrong. All three are now only offered. Repairs that another reading confirms stay: on 300 invoice pages, 90 of 94 gave the
+  printed GSTIN. In the other 4 Patram had read the buyer's GSTIN as the seller's, and another rule held those back.
+- **A "rounding" of more than 2% of the total is no rounding.** On three receipts Patram took the cash paid for the total and the change for the rounding, so the sum worked.
+- With both, the same pages give 0 wrong values on the invoices and 52 on the receipts. We had seen them by then, so this is not a test result.
+
+**The same evening: settle, check again, save** (`patram_trust/finish.py`). A person confirms, corrects or empties only the marked values. Then the sums run once more, because a typing slip is a
+silent error too: on four demo bills we changed one digit in numbers and GSTINs 318 times, and all were noticed except the 30 in values that no sum on that receipt contains. A bill with an open value
+cannot be saved. Excel gets the bills, their lines, and who decided each value; Tally gets a purchase entry. **Not tried yet:** the entry follows Tally's published sample, but we have no Tally to import
+it into.
+
+**26 December: the tool remembers suppliers** (`patram_trust/memory.py`). A GSTIN or a name is in no sum, so a person has to compare it. But shops buy from the same suppliers again and again. A bill that a
+person has finished teaches the tool the names and GSTINs on it. A marked value is then confirmed only if name **and** GSTIN are the known ones; otherwise the known GSTIN is offered as one click, never
+filled in. A bill with the same supplier and invoice number as an earlier one gets a warning. The memory stays in the browser and can be cleared. `python scripts/score_memory.py`:
+
+| | marked before | confirmed by the memory | wrongly | known one offered |
+|---|---|---|---|---|
+| GSTINs, 180 stress pages of 20 suppliers that come again | 50 | 11 | **0** | 39 |
+| Names, same pages | 11 | 6 | **0** | 1 |
+| GSTINs and names, 100 suppliers that never came before | 35 | 0 | **0** | 0 |
+
+- It also questioned two names our checks had accepted wrongly. On 10 pages the printed GSTIN itself is wrong, and the memory offered the right one, which nothing on the page could.
+- The same invoice a second time was noticed on 172 of 172 pages once the marked values were right; no two different invoices were called the same.
+- On 134 real pharmacy bills the seller's GSTIN is marked on 73. In the order of the pile, 4 would be confirmed and 23 offered, with only the GSTINs our checks had accepted. We have no answer key for these.
+- We knew these pages when we wrote the rules, so this is a check of the idea and not a first score. It is in none of the results at the top.
+
+**The same day: Hindi, and one gap closed.** The demo page and all reasons can be read in Hindi. The Hindi was written with an AI model; **a Hindi speaker still has to read it**. And "Tamil Nadu (13)" was accepted
+as the place of supply because only the name was compared: now the code next to it has to fit as well (Tamil Nadu is 33). No published number changed.
+The demo showed another gap: a misread rounding of more than a rupee made the page blame the bill. It no longer does; such a misread is corrected or goes to a person, as before.
+
+**26 December, later: money first, mandi units, odd files.** None of this changes a decision on an invoice or a receipt, and no published score of theirs moved.
+
+- **What decides money or tax comes first** (`patram_trust/stakes.py`). The report and the demo list doubtful amounts, GSTINs, numbers, dates and HSN codes before names and descriptions, and say so when only names are left.
+  A name that nothing confirms still goes to a person.
+- **Mandi slips in other units** (`patram_trust/slip.py`): weights in quintals or tonnes, rates per kg or per 20 kg, and bags x weight of one bag. Patram often misreads the word after a number: it wrote "per kg" for
+  "per quintal" on 6 of our 17 slips. So a converted value is accepted only if the page text shows the unit **and** net weight x rate = amount works with it. Wide limits stop numbers of the wrong size, such
+  as bags that weigh more than a tenth of the load.
+- **Two gaps found on the way.** Quintals misread as kg could pass for two of the three weights, because 18.6 - 0.6 = 18 holds in any unit. And of two readings one rupee apart either could pass, because the sum allows for
+  rounding. Both go to a person now. On our 17 slips that costs one right value, 101 accepted instead of 102, and still none wrong.
+- **Tested on made-up readings** (`tests/test_slip_units.py`, 5,400 of them, none wrong and accepted) **and on one slip that Patram really read.** Asked for kg, Patram converted the quintals itself and got all three weights
+  wrong (22 quintals became 1,100 kg). The page text had the printed numbers, and the sums chose them. One drawn slip is an example, not a score.
+
+**Tried and dropped, 25 December:** one score learned from all signals together (logistic regression on the 120 design receipts). It gave no reliable gain over token probability alone.
+
+**27 December: Hindi vowel signs count.** Comparing two names, our code dropped vowel signs, so मुंगफली and मूंगफली looked the same. The slip scorer had called four misread names right (real handwriting, ordinary digits: 6 of 18
+names right, not 9), and the demo said of its slip that everything was read rightly. Both are corrected. No wrong value had been accepted, because names on slips always go to a person. The rules for receipts compare names more
+strictly now as well.

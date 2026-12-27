@@ -2,7 +2,7 @@
 
     python scripts/make_writeup.py            # needs one of: tectonic, latexmk, pdflatex (on the PATH, or its path in the variable TEX)
 
-Without LaTeX on this computer: upload docs/writeup.tex, docs/tradeoff.png and docs/demo.png to overleaf.com and save the PDF as docs/writeup.pdf.
+Without LaTeX on this computer: upload docs/writeup.tex, docs/tradeoff.png, docs/demo.png and docs/demo_slip.png to overleaf.com and save the PDF as docs/writeup.pdf.
 """
 import os
 import re
