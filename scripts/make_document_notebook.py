@@ -3,7 +3,7 @@
     python scripts/make_document_notebook.py                         # -> notebooks/check_document_kaggle.ipynb
     python scripts/make_document_notebook.py --trial a.jpg b.png     # -> outputs/day6/document_trial.ipynb, these pages inside
 
-The code is inside the notebook, so it needs no dataset of ours. The document stays in the user's own private notebook.
+The code and one sample invoice are inside the notebook, so it needs no dataset of ours. The document stays in the user's own private notebook.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.make_reading_notebook import notebook  # noqa: E402
 from scripts.make_teammate_notebooks import CHECK  # noqa: E402
 
+SAMPLE = ROOT / "docs/demo/images/inv_0037.jpg"          # synthetic
 ABOUT = """# Check your own bill with Patram 1.5
 
 A photo, scan or PDF of a GST invoice, a trade bill, a mandi slip or any receipt. You get every value with a status, **accept**, **check** or
@@ -25,7 +26,7 @@ A photo, scan or PDF of a GST invoice, a trade bill, a mandi slip or any receipt
 
 1. **Settings > Accelerator > GPU T4 x2**, and Internet on.
 2. **Add-ons > Secrets:** `HF_TOKEN`, your Hugging Face token, after accepting the terms on the page of bharatgenai/Patram1.5-7B.
-3. **Add Input > Upload** your documents as a private dataset. Keep this notebook private too.
+3. **Add Input > Upload** your documents as a private dataset. Keep this notebook private too. Without a document it reads a sample invoice of ours.
 4. **Run All.** Loading takes about 3 minutes, then 1 to 2 minutes per page.
 
 The kind of bill is recognised by its text. If the guess is wrong, set `KIND` below to `"gst"`, `"trade"`, `"slip"` or `"receipt"`."""
@@ -42,9 +43,9 @@ for name, data in SAMPLES.items():
     with open(f"samples/{name}", "wb") as fh:
         fh.write(base64.b64decode(data))
 KINDS_OF_FILE = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".pdf")
-DOCS = sorted(glob.glob("samples/*")) or [p for p in sorted(glob.glob("/kaggle/input/**/*", recursive=True)) if p.lower().endswith(KINDS_OF_FILE)]
-assert DOCS, "No document found: Add Input > Upload"
-print(len(DOCS), "documents")'''
+DOCS = [p for p in sorted(glob.glob("/kaggle/input/**/*", recursive=True)) if p.lower().endswith(KINDS_OF_FILE)]
+print(len(DOCS), "documents of yours" if DOCS else "documents of yours, so Patram reads our sample. For your own: Add Input > Upload, then Run All again")
+DOCS = DOCS or sorted(glob.glob("samples/*"))'''
 LOAD = '''!pip install -q transformers==4.57.6 accelerate einops huggingface_hub pypdfium2
 from huggingface_hub import snapshot_download
 from patram_trust import runner
@@ -89,5 +90,5 @@ if __name__ == "__main__":
     a = ap.parse_args()
     path = ROOT / ("outputs/day6/document_trial.ipynb" if a.trial else "notebooks/check_document_kaggle.ipynb")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(build(a.trial), indent=1), encoding="utf-8")
+    path.write_text(json.dumps(build(a.trial or [SAMPLE]), indent=1), encoding="utf-8")
     print(path.relative_to(ROOT), f"{path.stat().st_size / 1e6:.2f} MB")

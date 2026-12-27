@@ -5,6 +5,18 @@
 Entry for the Patram Innovision Hackathon by BharatGen, Track 3, "Zero silent errors". [Two-page write-up](docs/writeup.pdf) · [What we changed](docs/changes.md) · [What got through, and why](docs/failures.md) ·
 [Lab notes, day by day](docs/lab-notes.md)
 
+## For judges
+
+| You have | Do this | You see |
+|---|---|---|
+| **1 minute** | `python scripts/demo.py`, then the five numbered buttons at the top of the page | A misread caught, one you plant yourself, a bill that is itself wrong, and what still gets past us |
+| **1 more** | On the same page: "Compute every published number again" (or `python scripts/evaluate.py --check`) | All our tables, from Patram's saved answers, compared line by line with what we published |
+| **5 minutes** | On the same page: "5. Your own bill". Paste a Patram API key, choose a photo or a PDF | Patram reads it live; every value with a status and a reason; Excel at the end |
+| **No key, but Kaggle** | [notebooks/check_document_kaggle.ipynb](notebooks/check_document_kaggle.ipynb), on their free GPUs, with a Hugging Face token; the notebook says how | The same report from the open weights. Without a document of yours it reads our sample |
+
+Python 3.12 or newer is all it takes: **nothing to install**, no GPU. Only reading a new bill needs a key. The page also runs from any static web server, on a phone too: Python then works inside the browser,
+and the key goes only to BharatGen.
+
 ## The problem
 
 A small grain trader pays on paper: a farmer on a **handwritten** slip, a supplier on a **printed** GST invoice. Someone types those numbers into the books, or an AI reads them. One wrong digit looks just like a right one.
@@ -44,7 +56,7 @@ Every value gets a status, **accept**, **review** or **abstain**, with the reaso
 | **Remembers suppliers** | Confirms or offers a known GSTIN, and warns before a bill is entered twice |
 | **Asks whether the document makes sense** | [Warns](#does-the-document-make-sense) about pages that are no bill and values that cannot be true |
 | **Reads mandi units** | Kilograms, quintals, tonnes, rates per kg or per 20 kg, bags x weight of one bag |
-| **Runs where you are** | Your GPU, Kaggle's free ones, or BharatGen's API. The checks alone need nothing but Python, or a browser |
+| **Runs where you are** | Your GPU, Kaggle's free ones, or BharatGen's API. With an API key even the reading needs nothing but a browser |
 | **Can be checked** | One command recomputes every number here from Patram's saved answers. [Your own bill](#check-your-own-document), and a [test with new bills](#is-it-ready-one-command-bills-nobody-has-seen) |
 
 ## Try it, no GPU needed
@@ -189,7 +201,7 @@ It turns a crooked page level, has Patram read it, recognises the kind of bill f
 `--kind` overrules it), and writes `reports/bill.html`: the page next to what to check, each with its reason, and what is wrong on the paper itself.
 Raw answers and decisions are kept in `reports/bill.json`.
 
-**Without a GPU:** create a key on the API keys page of [BharatGen's playground](https://playground.bharatgen.com) and put it in a file `.env` next to this README: `PATRAM_API_KEY=...` (git ignores
+**Without a GPU:** the easiest way is step 5 on the demo page. For the commands above, create a key on the API keys page of [BharatGen's playground](https://playground.bharatgen.com) and put it in a file `.env` next to this README: `PATRAM_API_KEY=...` (git ignores
 that file). The page is then sent to BharatGen's server. An invoice takes 8 to 16 questions.
 **The API answers like the open weights** (`scripts/try_api.py`, 26 December, 10 synthetic invoices drawn by chance): 321 of 322 fields were the same as on our GPUs. The other one, a Z read as 2 in a
 GSTIN, was caught by its check character and corrected. The page text was the same on 8 of 10; the two others were laid out differently. 297 values were accepted, all of them right. It took 26 to 68
@@ -342,6 +354,7 @@ We found no reliable figure for how often small Indian businesses mistype bills,
 | `docs/people_test/` | A small test with people, prepared and not done yet: does checking only the marked values save time, and do more errors stay in? |
 | `scripts/record_demo.py`, `docs/video_script.md` | Records the demo for the video, and how the video is made |
 | `scripts/demo.py`, `docs/demo/` | The demo. The page also works from any static web server; the checks then run in the browser |
+| `docs/demo/reader.js`, `patram_trust/upload.py` | Somebody's own bill on that page: read through Patram's API from inside the browser, without a server of ours |
 | `scripts/check_document.py` | Your own bill, on a GPU or through the API |
 | `scripts/smoke_test.py` | Is this computer ready? New bills through the whole command |
 | `patram_trust/sense.py`, `scripts/score_sense.py` | Does the document make sense? A warning beside the decisions, and how often it is wrong |
