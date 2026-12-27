@@ -10,3 +10,4 @@ reports/
 .claude/
 !docs/demo/code.zip
 !results/saved_answers.zip
+/handover/
