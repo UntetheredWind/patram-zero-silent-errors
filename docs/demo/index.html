@@ -73,6 +73,7 @@ footer{max-width:1480px;margin:auto;padding:0 28px 40px;color:var(--soft);font-s
 @media(max-width:1480px){.tour,.own{margin-left:28px;margin-right:28px}}
 @media(max-width:900px){.tour,.own{margin-left:14px;margin-right:14px}main{grid-template-columns:minmax(0,1fr)}figure{position:static}figure img{max-height:60vh}header,nav,main,footer{padding-left:14px;padding-right:14px}}
 @media(max-width:600px){thead{display:none}table,tbody,tr,td{display:block}tr{padding:8px 0;border-bottom:1px solid var(--line)}td{border:none;padding:3px 10px}td:first-child{font-weight:600}.fix button{padding:7px 12px;font-size:14px}}
+.portal{border-left-color:var(--accent)}.portal summary{cursor:pointer;font-weight:600}.portal textarea{width:100%;box-sizing:border-box;font:inherit;margin:6px 0}.portal ol{margin:8px 0;padding-left:20px}.portal code{user-select:all}
 </style>
 <header>
   <button id="lang" lang="hi">हिन्दी</button>
@@ -106,6 +107,7 @@ footer{max-width:1480px;margin:auto;padding:0 28px 40px;color:var(--soft);font-s
       <div id="verdict" class="verdict"></div>
       <div id="paper"></div>
       <div id="odd"></div>
+      <div id="portal"></div>
       <div class="tabs" role="tablist"><button role="tab" id="t-save" aria-selected="true" data-t>Check and save</button><button role="tab" id="t-fool" aria-selected="false" data-t>Try to fool it</button></div>
       <div class="play" id="save">
         <p id="todo"></p>
@@ -202,6 +204,7 @@ function draw() {
   $("verdict").replaceChildren(text, make("small", {textContent: d.paper.length ? T("{0} of {1} values need a look; the bill itself is wrong", look, rows.length) : say(d, "why")}));
   $("paper").replaceChildren(...say(d, "paper").map(p => make("div", {className: "paper"}, make("b", {textContent: T("Wrong on the paper itself, not misread:") + " "}), p)));
   drawOdd(mode === "save" ? state.odd : d.odd, d.page === "accept" && !d.paper.length);
+  drawPortal();
   if (mode === "save") return drawSave();
   const place = r => r.key in changes ? 0 : r.decision !== "accept" ? 1 + isText(r) : r.key in now.misread ? 3 : 4;
   $("rows").replaceChildren(...[...rows].sort((a, b) => place(a) - place(b)).map(line));
@@ -213,6 +216,31 @@ function drawOdd(odd, only) {          // beside the decisions: it changes none 
     ? make("div", {className: "paper odd"}, make("b", {textContent: T("Does this document make sense?")}), make("ul", {}, ...odd.map(o => make("li", {}, make("b", {textContent: T(LEVEL[o.level]) + " "}), say(o, "text")))),
         make("small", {textContent: T("Either the document is odd, or Patram misread it. No value was changed or held back because of this.")}))
     : make("p", {className: "key", textContent: T("Does this document make sense?") + " " + T("Nothing odd found. This does not show that the document is genuine: nobody asked the seller or the GST portal.")}));
+}
+const FOUND = /* words */ {stop: "Stop:", contradiction: "Does not agree:", unusual: "Look:", fine: "✓ Agrees:"};
+function drawPortal() {          // whether a GSTIN belongs to the seller only the GST portal can say: a person asks it, the page compares the answer with the bill
+  const box = $("portal"), value = k => (mode === "save" ? state.rows : latest.after.rows).find(r => r.key === k)?.value;
+  if (now.reading.kind !== "gst") { box.replaceChildren(); box.dataset.id = ""; return; }
+  if (box.dataset.id === now.id) return;          // keep what was pasted while values are settled
+  box.dataset.id = now.id;
+  const text = make("textarea", {id: "pasted", rows: 4, spellcheck: false, placeholder: T("Paste the portal's answer here")}), said = make("div", {id: "portal-said"});
+  text.setAttribute("aria-label", T("Paste the portal's answer here"));
+  const code = make("code", {textContent: show(value("seller_gstin")) || T("(not read)")});
+  const copy = make("button", {textContent: T("Copy"), onclick: () => navigator.clipboard?.writeText(code.textContent)});
+  const go = make("button", {className: "main", id: "compare", textContent: T("Compare with the bill"), onclick: async () => {
+    const rows = mode === "save" ? state.rows : latest.after.rows;
+    try {
+      const a = await ask({portal: {pasted: text.value, values: Object.fromEntries(rows.map(r => [r.key, r.value])), memory}});
+      said.replaceChildren(make("ul", {}, ...a.found.map(f => make("li", {className: f.level === "fine" ? "accept" : "review"}, make("b", {textContent: T(FOUND[f.level]) + " "}), say(f, "text")))));
+      if (a.memory) said.append(make("button", {id: "remember", textContent: T("Remember this supplier in this browser"), onclick: e => { memory = a.memory; keep("patram-memory", JSON.stringify(memory)); e.target.replaceWith(T("Remembered. On the next bill this name and GSTIN need no second look.")); judge(); }}));
+    } catch (e) { said.textContent = T("That did not work: {0}", e.message); }
+  }});
+  box.replaceChildren(make("details", {className: "paper portal"}, make("summary", {textContent: T("Is the seller registered under this name? Ask the GST portal")}),
+    make("ol", {}, make("li", {}, T("Open the GST portal's search (no login needed):") + " ", make("a", {href: "https://services.gst.gov.in/services/searchtp", target: "_blank", rel: "noopener noreferrer", textContent: "Search Taxpayer"})),
+      make("li", {}, T("Type the seller's GSTIN and the letters in the picture:") + " ", code, " ", copy),
+      make("li", {textContent: T("Select the whole answer, copy it, and paste it below.")})),
+    text, make("div", {className: "row"}, go), said,
+    make("small", {textContent: T("You do the search yourself: the portal asks for the letters in a picture so that a person searches, and we do not get around that. The pasted text stays in your browser.")})));
 }
 const same = (a, b) => show(a) === show(b);
 const isText = r => r.stakes === "text" ? 1 : 0;          // names and descriptions come after what decides money or tax
@@ -256,7 +284,7 @@ function drawSave() {
     return make("tr", {className: open || odd.has(r.key) && bad ? "open" : r.key in settled ? "changed" : ""}, make("td", {textContent: say(r, "field")}), value, status, make("td", {textContent: say(r, "why")}));
   }));
   const parties = new Set((memory.parties || []).map(p => p.who + p.gstin)).size, saved = (memory.bills || []).length;
-  $("known").replaceChildren(...(saved ? [T("Remembered in this browser only: {0} suppliers and buyers, {1} finished bills.", parties, saved) + " ",
+  $("known").replaceChildren(...(saved || parties ? [T("Remembered in this browser only: {0} suppliers and buyers, {1} finished bills.", parties, saved) + " ",
     make("button", {textContent: T("Forget all"), onclick: () => { memory = {}; keep("patram-memory", null); judge(); }})] : []));
 }
 const ENDS = /* words */ {corrected: "{0} corrected", held: "{0} held for a person", through: "{0} got through"};
@@ -434,7 +462,7 @@ function frame() {          // everything around the bill, in the language chose
     lang === "hi" ? T("The Hindi was written with an AI model.") : ""].join(" ");
 }
 $("lang").onclick = () => {
-  lang = lang === "hi" ? "en" : "hi"; keep("patram-lang", lang); frame();
+  lang = lang === "hi" ? "en" : "hi"; keep("patram-lang", lang); frame(); $("portal").dataset.id = "";
   if (!now) return;
   $("saved").textContent = ""; $("played").replaceChildren(); $("note").textContent = T(now.note);
   [...$("pick").children].forEach(b => b.dataset.id && b.setAttribute("aria-pressed", b.dataset.id === now.id));

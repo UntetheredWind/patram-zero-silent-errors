@@ -247,6 +247,25 @@ def other_pan(p):
         return f"the PAN {sorted(pans)[0]} is not the one inside the seller's GSTIN", ["seller_gstin"]
 
 
+# FSSAI's own questions and answers on licensing (Q43, Q112; read in the version of 21 July 2022): the number has 14 digits, a licence starts with 1 and a
+# registration with 2, and every food business must print it on cash receipts, invoices, cash memos and bills (order 15(31)2020/FoSCoS/RCD/FSSAI of 8 June 2021).
+# Reports differ on the first day, October 2021 or January 2022, so the later one is used. The other digits are not checked: FSSAI does not publish them in full.
+FSSAI = re.compile(r"(?i)\bf\.?\s?s\.?\s?s\.?\s?a\.?\s?i\b\.?[^\n\d]{0,24}?(\d[\d \-]{2,22}\d)(?![\d/])")
+FOOD = r"(?i)\b(?:restaurant|restro|dhaba|sweets?|mithai|bakery|bakers|caterers?|catering|canteen|food court|tiffin|biryani|dosa|thali)\b|भोजनालय|रेस्टोरेंट|ढाबा|मिष्ठान|मिठाई|हलवाई"
+FOOD_ORDER = date(2022, 1, 1)
+
+
+def food_licence(p):
+    for m in FSSAI.finditer(p.text):
+        digits = re.sub(r"\D", "", m[1])
+        if len(digits) != 14 or digits[0] not in "12":
+            return f"the food licence (FSSAI) number {digits} has {len(digits)} digits and starts with {digits[0]}; it must have 14 and start with 1 or 2: misprinted or misread", []
+    india = re.search(r"(?i)\b(?:cgst|sgst|gstin|rs|inr|rupees)\b|₹|रुप", p.text)
+    after = p.days and min(p.days) >= FOOD_ORDER
+    if india and after and not re.search(r"(?i)\bf\.?\s?s\.?\s?s\.?\s?a\.?\s?i\b|food (?:licen[cs]e|safety)", p.text) and any(re.search(FOOD, x) for x in p.lines[:4]):
+        return "a food business, but no food licence (FSSAI) number on the bill; FSSAI's order of June 2021 asks for it on every bill", []
+
+
 # What a sentence must say, and what makes it harmless.
 NOT = r"(?i)\b(?:never|not|don'?t|avoid|beware)\b|कभी न|मत |नहीं"
 SAYS = {
@@ -288,7 +307,7 @@ RULES = {          # id in the pool: (level, rule)
     "D06": ("contradiction", advance), "D09": ("contradiction", deducts_too_much), "F06": ("contradiction", net_above_gross),
     "C04": ("contradiction", due_before_bill), "C07": ("contradiction", expired), "C08": ("contradiction", made_too_late),
     "A04": ("contradiction", words_differ), "A10": ("unusual", above_mrp),
-    "L01": ("contradiction", tax_without_gstin), "L04": ("contradiction", composition), "L25": ("contradiction", other_pan),
+    "L01": ("contradiction", tax_without_gstin), "L04": ("contradiction", composition), "L25": ("contradiction", other_pan), "L11": ("unusual", food_licence),
     **{k: ("stop", _says(k)) for k in SAYS},
 }
 

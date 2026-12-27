@@ -161,3 +161,24 @@ include it: 185 of 23,832 values wrong and accepted, 1,054 wrong from Patram alo
 **27 December: 29 more questions for "does this document make sense?"** From a pool of 242 anomalies ([docs/anomalies](anomalies/README.md)) we took those that a plain rule can decide and explain. The test pages were written
 before the rules. The first count warned about 2.8% of ordinary pages, and most of that was our fault: ".80" was read as 80, a net rate "57.000" as 57,000, the buyer's PAN was held against the seller, a misread GSTIN counted as a missing one,
 and expired medicine sent back to the wholesaler counted as sold. Now it is 1.5%. On the 84 outside invoices the rule for orders to an AI first knew only 3 of 21 wordings; we widened it. No decision and no score changed.
+
+**27 December, evening: one paisa.** The sums allow for rounding, so a total read one paisa off (1,20,008.26 for 1,20,008.25) was accepted, although the second reading showed the right one. Our browser test found this with a
+stand-in for Patram. Now a number that the second reading does not show, while it shows one a paisa or two away, goes to a person (`decide.py`). On the 23,832 saved values this changes nothing: no right value is held back and no
+wrong one stopped. It closes a gap that Patram has not fallen into on our pages.
+
+**Tried and dropped the same evening: quantities on receipts.** A quantity that both readings show is accepted even if quantity x price is not the amount. Sending these to a person stopped none of the wrong values on the CORD and
+SROIE tests, held back about 20 right ones (78.5% accepted instead of 79.4%) and handed four more receipts back whole. On a receipt a line often fails to multiply because of a discount, not a misread. Left as it was.
+
+**27 December, evening: what the wrong amounts were worth** (`scripts/money.py`, also in `results/evaluation.txt`). With the frozen rules of each test: on the seven tests of GST invoices Patram alone read 122 amounts wrong, off by
+Rs 51,78,462 in all. The checks stopped or corrected 114, worth Rs 48,14,198. Of the 8 accepted ones (Rs 3,64,264), 6 are the right number in the wrong line or column and 2 are what should be there where the page prints nothing
+or a misprint; the largest, Rs 2,85,658, is a total the page left blank and Patram worked out. On the slips: 16 amounts, Rs 2,58,780, none accepted. Differences on test pages, most of them made up; not money anyone lost.
+
+**27 December, evening: the food licence number** (L11 of the pool). FSSAI's own [questions and answers](https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf) say that the number has 14
+digits, starting with 1 for a licence and 2 for a registration (Q43), and that every food business must print it on receipts, invoices, cash memos and bills (Q112, order of 8 June 2021). The warning "unusual" comes if a number after
+"FSSAI" is not of that form, or if an Indian bill of 2022 or later names a restaurant, sweet shop, bakery or caterer in its heading and shows none. Reports differ on the first day, October 2021 or January 2022; we took the later
+one. The other digits are not checked. On the 1,780 saved bills it speaks once: a real pharmacy bill with a 15-digit number, misprinted or misread, we cannot tell which. Warnings on pages without a planted trick: 28 of 1,745, 1.6%.
+
+**27 December, evening: the GST portal's answer** (`patram_trust/portal.py`). Whether a GSTIN belongs to the seller, and whether the registration still stands, no check on the page can say. The portal's search asks for the letters in
+a picture; a person fills that in, never the program. The page shows the GSTIN, links to the search and reads the answer the person pastes: registered name against the name on the bill, registration and cancellation against the
+bill's date, composition dealer against the tax charged. An answer about another GSTIN, or a text that is no answer, is said to be that. A supplier for whom everything agrees can be remembered. Tested on made-up answers with the
+labels of the portal's manual, a label per line and all in one line; not yet with an answer copied from the portal itself. No decision and no score changed.

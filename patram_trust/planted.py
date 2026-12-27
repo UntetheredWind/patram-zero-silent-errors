@@ -157,6 +157,13 @@ def _answer(request: dict) -> dict:
     """What the demo page asks: {"reading", "changes": [{"key", "new", "both"}], "trial": n}, or {"finish": ...} to settle and save. Runs on a server or in the browser."""
     if "finish" in request:
         return finish(request["finish"])
+    if "portal" in request:          # what a person copied from the GST portal, compared with the bill
+        from .portal import compare
+        out = compare(request["portal"]["pasted"], request["portal"]["values"], request["portal"].get("who", "seller"))
+        if out["party"] and "memory" in request["portal"]:
+            from .memory import confirm
+            out["memory"] = confirm(request["portal"]["memory"], out["party"])
+        return out
     reading = request["reading"]
     before = judge(reading)
     if request.get("trial"):

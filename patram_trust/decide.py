@@ -25,6 +25,16 @@ LOOKED = ("invoice_number", "invoice_date", "hsn", "description")     # no sum c
 UNRELIABLE = 0.6           # share of doubtful fields at which the page is handed back instead of listing them one by one
 
 
+def _a_paisa_away(value: float, numbers: set[float]) -> float | None:
+    """Sums allow for rounding, so a last digit off by one still "works". If the second reading does not show the value but
+    shows a number one or two paise from it, that number is returned: one of the two readings is wrong."""
+    v = round(abs(value), 3)
+    if v in numbers:
+        return None
+    close = sorted(n for n in numbers if 0 < abs(n - v) <= 0.0201)
+    return close[0] if close else None
+
+
 def decide(rec: dict, markdown: str | None = None, rereads: list[dict] = (), look: list[dict] | None = None) -> dict:
     """{"page": accept | review | abstain, "why": str, "fields": {name: {"decision", "value", "read", "why"}}, "paper": what is
     wrong on the paper itself, in plain words}"""
@@ -73,6 +83,8 @@ def decide(rec: dict, markdown: str | None = None, rereads: list[dict] = (), loo
                 row |= {"decision": "review", "why": "the second reading does not show it"}
             elif k == "grand_total" and markdown and in_total(k, c["value"], markdown) is False:
                 row |= {"decision": "review", "why": "the second reading shows no such total; it may have been worked out, not read"}
+            if row["decision"] == "accept" and c["status"] == "ok" and vals[k] and (near := _a_paisa_away(vals[k], numbers)) is not None:
+                row |= {"decision": "review", "why": f"the second reading shows {near:,.2f}, a paisa away; a sum cannot tell these apart"}
         elif hindi.is_hindi(v) and kind != "place_of_supply":
             row |= {"decision": "review", "why": "Hindi name or description: nothing on the page can confirm it"}
         elif kind in ("invoice_number", "invoice_date", "hsn"):

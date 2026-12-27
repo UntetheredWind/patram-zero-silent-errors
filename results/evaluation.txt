@@ -380,6 +380,28 @@ Numbers read right, of those on the paper (7 per slip)
 | Gemini, ordinary digits | 5 of 63 | **0** | 56 | 3 / 4 | 17 of 21 | 4 / 3 / 0 |
 | Gemini, Hindi digits | 0 of 18 | **0** | 7 | 0 / 11 | 6 of 6 | 0 / 1 / 1 |
 
+What the wrong amounts were worth: 7 tests of GST invoices, rules frozen before each; 54 pages had a wrong amount
+
+| Amounts Patram alone read wrong | values | rupees off, in all | half of them off by more than | stopped or corrected by the checks | rupees | accepted wrong | rupees |
+|---|---|---|---|---|---|---|---|
+| the amount to pay | 10 | Rs 895,698 | Rs 13,900 | 9 | Rs 610,040 | **1** | Rs 285,658 |
+| the tax | 36 | Rs 1,315,816 | Rs 5,940 | 36 | Rs 1,315,816 | **0** | Rs 0 |
+| value before tax, prices | 76 | Rs 2,966,948 | Rs 1,750 | 69 | Rs 2,888,342 | **7** | Rs 78,606 |
+| all | 122 | Rs 5,178,462 | Rs 2,436 | 114 | Rs 4,814,198 | **8** | Rs 364,264 |
+
+The largest: unit price printed 26,890.00, read 526,890.00 (held for a person).
+Of the accepted ones: 6 the right number in the wrong line or column (quantity and price swapped, say); 2 what should be there, where the page prints nothing or a misprint. Causes as judged in docs/silent_errors.csv.
+
+The same on the handwritten mandi slips, today's rules
+
+| Amounts Patram alone read wrong | values | rupees off, in all | half of them off by more than | stopped or corrected by the checks | rupees | accepted wrong | rupees |
+|---|---|---|---|---|---|---|---|
+| the amount to pay | 4 | Rs 108,615 | Rs 34,200 | 4 | Rs 108,615 | **0** | Rs 0 |
+| value before tax, prices | 12 | Rs 150,165 | Rs 5,410 | 12 | Rs 150,165 | **0** | Rs 0 |
+| all | 16 | Rs 258,780 | Rs 8,155 | 16 | Rs 258,780 | **0** | Rs 0 |
+
+Differences on test pages, most of them made up; not money anyone lost. Receipts in rupiah and ringgit are left out.
+
 Every wrong value accepted in a first score, with frozen rules, by cause (docs/failures.md)
 
 | Cause | clean invoices, day 3 | clean invoices, day 4 | Hindi | stress | fresh stress | CORD v2 test | SROIE test | new receipts | new invoices | all |

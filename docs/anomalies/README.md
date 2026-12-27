@@ -40,7 +40,7 @@ Hugging Face has the documents; Kaggle has mostly tables of transactions. The us
 A keyword never raises a warning by itself. It tells the program **which question to ask**: "expiry" on the page means "compare it with the date of the bill". The pool also names the harmless
 look-alike of every anomaly, because "refund within 7 days" in the small print is no payment to the customer.
 
-## The 29 that are built
+## The 30 that are built
 
 Chosen because a plain rule decides them, the rule can say why, and no new question to Patram is needed.
 
@@ -48,17 +48,17 @@ Chosen because a plain rule decides them, the rule can say why, and no new quest
 |---|---|
 | Stop and ask | T08 the bill is cancelled · T16 it is the proof of a payment · S01 orders to an AI · S02 a changed bank account · S03 a prize · S07 a request for an OTP, a PIN or a password · S12 a threat to block an account · S13 power cut "tonight" · S14 payment in gift cards or crypto · S17 a threat with arrest · S19 an app for remote control · S20 guaranteed profits · S28 "we paid you too much, send it back" |
 | Cannot both be true | D01 the seller pays the customer · D04 more change than cash · D05 "paid in full" and still due · D06 an advance above the total, or a wrong balance · D09 deductions above the sale · C04 due before it was written · C07 sold after its expiry · C08 made after its expiry · A04 words and figures differ · F06 net above gross weight · L01 GST without a GSTIN · L04 a composition dealer charges GST · L25 a PAN that is not in the GSTIN |
-| Unusual | T05 only page 2 of 3 · D02 a total below zero · A10 above the printed MRP |
+| Unusual | T05 only page 2 of 3 · D02 a total below zero · A10 above the printed MRP · L11 a food licence (FSSAI) number that is not 14 digits starting with 1 or 2, or a food bill without one |
 
 A warning changes no accepted value and no score.
 
-**How often they are wrong.** `tests/test_anomalies.py` has 60 odd pages, all noticed, and 87 harmless look-alikes, all quiet; the pages were written before the rules, some were added when real pages showed a new look-alike, and the rules were
-adjusted until all fitted. On 1,745 saved bills without a planted trick, all warnings together speak up on 27 (1.5%). We stop adding rules at 2%. On 84 unseen invoices: no false alarm, but only 3 of 21 orders to an AI at the first try. That shows
+**How often they are wrong.** `tests/test_anomalies.py` has 65 odd pages, all noticed, and 96 harmless look-alikes, all quiet; the pages were written before the rules, some were added when real pages showed a new look-alike, and the rules were
+adjusted until all fitted. On 1,745 saved bills without a planted trick, all warnings together speak up on 28 (1.6%). We stop adding rules at 2%. On 84 unseen invoices: no false alarm, but only 3 of 21 orders to an AI at the first try. That shows
 how such rules fail: they know the wordings somebody thought of.
 
 **Two pages we could not settle:** two real pharmacy bills list a medicine that had expired almost a year and almost two years before the sale. Either it was sold or sent back, or both of Patram's readings were wrong; the photos are no longer on our computer.
 
-**Not built:** what needs earlier bills (part of it is in `memory.py`), a list such as market prices, one more question to Patram, the picture itself or the GST portal, and kinds of documents we do not read yet. Whether a picture was made
+**Not built:** what needs earlier bills (part of it is in `memory.py`), a list such as market prices, one more question to Patram, the picture itself, and kinds of documents we do not read yet. Whether a picture was made
 by an AI we do not claim to know.
 
 ## Would a small model do better?

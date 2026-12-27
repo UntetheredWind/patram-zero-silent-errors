@@ -95,6 +95,29 @@ def main() -> None:
         page.wait_for_function("/What got through/.test(document.getElementById('played').textContent)", timeout=60_000)
         print("  step 4:", text("#played").replace("\n", " "))
 
+        # the seller, compared with what a person copied from the GST portal (made up here: the portal is not opened)
+        page.click("#steps button:nth-child(1)")
+        page.wait_for_function("now.id === 'inv_0037' && latest && !document.getElementById('busy').textContent")
+        page.click("#t-save")
+        page.wait_for_function("mode === 'save' && state && !document.getElementById('busy').textContent")
+        seller = page.evaluate("Object.fromEntries(state.rows.filter(r => r.key.startsWith('seller')).map(r => [r.key, r.value]))")
+        answer = lambda name, status="Active": (f"GSTIN/UIN\n{seller['seller_gstin']}\nLegal Name of Business\n{name}\nTrade Name\n{name}\n"  # noqa: E731
+                                                f"Effective Date of registration\n01/07/2017\nGSTIN / UIN  Status\n{status}\nTaxpayer Type\nRegular\n")
+        page.click("#portal summary")
+        assert seller["seller_gstin"] in text("#portal code") and page.locator("#portal a").get_attribute("href").startswith("https://services.gst.gov.in/")
+        for pasted, said, known in ((answer("SOMEBODY ELSE AND SONS"), "Does not agree", False), (answer(seller["seller_name"], "Cancelled suo-moto"), "cancelled", False),
+                                    ("nothing useful", "does not read like", False), (answer(seller["seller_name"].upper()), "Agrees", True)):
+            page.fill("#pasted", pasted)
+            page.click("#compare")
+            page.wait_for_function(f"document.getElementById('portal-said').textContent.includes({json.dumps(said)})")
+            assert page.locator("#remember").count() == known, (said, text("#portal-said"))
+        page.click("#remember")
+        page.wait_for_function("(memory.parties || []).some(p => p.from === 'portal') && !document.getElementById('busy').textContent")
+        assert "Forget all" in text("#known") and json.loads(page.evaluate("localStorage.getItem('patram-memory')"))["parties"][0]["gstin"] == seller["seller_gstin"]
+        page.locator("#portal").screenshot(path=str(ROOT / "outputs/portal_box.png")) if (ROOT / "outputs").is_dir() else None
+        page.evaluate("memory = {}; localStorage.removeItem('patram-memory')")
+        print("  GST portal:", text("#portal-said").replace("\n", " ")[:160])
+
         # a bill of one's own: no key, a wrong key, a photo, a PDF
         photo, pdf = Path(tmp) / "my bill (1).png", Path(tmp) / "two pages.pdf"
         bills["photo"]["image"].rotate(3, expand=True, fillcolor="white").save(photo)
@@ -123,9 +146,8 @@ def main() -> None:
                 from patram_trust.document import judge
                 truth, rows = bills[name]["truth"], {r["key"]: r for r in judge(x)["rows"]}
                 taken = [k for k in truth if truth[k] not in (None, 0) and k in rows and rows[k]["decision"] == "accept"]
-                # Known gap: one paisa in a total passes as rounding (pdf-2: 1,20,008.26 for 1,20,008.25), although the page text shows the right one.
-                paisa = lambda k: isinstance(truth[k], float) and abs(rows[k]["value"] - truth[k]) < 0.011  # noqa: E731
-                assert len(taken) >= 8 and all(right("gst", k, rows[k]["value"], truth[k]) or paisa(k) for k in taken), (name, len(taken))
+                # pdf-2 is read with a total one paisa off (1,20,008.26 for 1,20,008.25); the sums allow that as rounding, the second reading must not.
+                assert len(taken) >= 8 and all(right("gst", k, rows[k]["value"], truth[k]) for k in taken), (name, len(taken), [k for k in taken if not right("gst", k, rows[k]["value"], truth[k])])
             print(f"  {file.name}: {len(asked) - count} questions, {text('#reading')}")
         assert "accepted" in text("#ours")
 

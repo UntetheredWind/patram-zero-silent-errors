@@ -189,7 +189,8 @@ The table of first scores never changes. The full log says what each change brou
 | A doubtful value is asked for alone, with `<IDK>` | "Cannot be read" instead of an invented number |
 | Settle, check the sums again, save; remember suppliers | A person's typing slip in a sum or a GSTIN is noticed too; 17 marked names and GSTINs confirmed, none wrongly |
 | Money first, mandi units, unreadable files, "does this make sense?" | No decision on an invoice or receipt changed |
-| Tried and dropped: step-by-step reasoning, two images in one question, pointing at one column, a learned score | None was reliably better on our pages |
+| A total one paisa off goes to a person; a food licence number; the GST portal's answer | No saved value changed its decision; one more warning on 1,780 saved bills |
+| Tried and dropped: step-by-step reasoning, two images in one question, pointing at one column, a learned score, holding back quantities whose line does not multiply | None was reliably better on our pages |
 
 ## Check your own document
 
@@ -243,17 +244,23 @@ table that adds up. So the report and the demo now carry a separate warning (`pa
 - it cannot be true: a date that is in the future, not in the calendar or before GST began, an HSN chapter or service code that does not exist, 17% GST, an example GSTIN, the same GSTIN for seller and buyer, an invoice
   number longer than the 16 characters [Rule 46](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter6/rule46_v1.00.html) allows, or a GST invoice without number, date or seller.
 
-**29 more questions come from a pool of 242 anomalies** that we collected from public datasets, fraud guides and GST rules ([docs/anomalies](docs/anomalies/README.md), each with its keywords and its harmless look-alike). A keyword
+**30 more questions come from a pool of 242 anomalies** that we collected from public datasets, fraud guides and GST rules ([docs/anomalies](docs/anomalies/README.md), each with its keywords and its harmless look-alike). A keyword
 never warns by itself; it decides what is compared. Goods sold after their expiry or above the printed MRP, a bill due before it was written, an advance above the total, "we will pay you", GST charged without a GSTIN or by a
-composition dealer, and the usual tricks: a changed bank account, a request for an OTP, orders to an AI. Each warning has a level: *stop and ask*, *cannot both be true*, or *unusual*.
+composition dealer, a food licence number that cannot be one, and the usual tricks: a changed bank account, a request for an OTP, orders to an AI. Each warning has a level: *stop and ask*, *cannot both be true*, or *unusual*.
 
-`python scripts/score_sense.py` counts the warnings on 1,780 saved pages that are bills (134 of them, the pharmacy bills, are not in the repository): 62 pages. On 35 of these the warning is right, because an order to an AI is
-printed there. **The other 27 are 1.5% of the remaining 1,745 pages**, and three of them really print "THIS IS NOT A RECEIPT". These pages have been seen while we wrote the rules. The first count on unseen pages, the 84 outside
+`python scripts/score_sense.py` counts the warnings on 1,780 saved pages that are bills (134 of them, the pharmacy bills, are not in the repository): 63 pages. On 35 of these the warning is right, because an order to an AI is
+printed there. **The other 28 are 1.6% of the remaining 1,745 pages**, and three of them really print "THIS IS NOT A RECEIPT". These pages have been seen while we wrote the rules. The first count on unseen pages, the 84 outside
 invoices, gave no false alarm but found only 3 of the 21 orders to an AI that Patram had written down. With a wider rule it finds all 21, which is no longer a test. The rest we only tried on pages written by hand, as if Patram
-had read them perfectly: 8 of 9 pages that are no bill, 60 of 60 odd pages, and none of 87 look-alikes. The rules were adjusted until these fitted.
+had read them perfectly: 8 of 9 pages that are no bill, 65 of 65 odd pages, and none of 96 look-alikes. The rules were adjusted until these fitted.
 
 **What it cannot do: say that a document is genuine.** A careful fake with sensible values gives no warning, whether a person or an AI made it. A strange name such as "Donald Duck" gives none either. We have no detector for
 AI-made pictures and do not claim one. The report never says more than "nothing odd found", and whether a seller exists only the [GST portal](https://www.gst.gov.in) can tell.
+
+**So the page lets a person ask the GST portal** (`patram_trust/portal.py`). The portal's search by GSTIN needs no login, but it asks for the letters in a picture, so that a person and not a program searches. We do not get
+around that. The demo page shows the seller's GSTIN, links to the search, and takes the answer the person copies back. It then compares the registered name with the name on the bill, the days of registration and of cancellation with
+the date of the bill, and a composition dealer with the tax charged. If all agree, the supplier can be remembered in the browser, and the next bill with this name and GSTIN needs no second look. Nothing is sent anywhere.
+`tests/test_portal.py` reads answers that we made up with the labels of [the portal's manual](https://tutorial.gst.gov.in/userguide/taxpayersdashboard/Search_Taxpayer_manual.htm), in two layouts.
+**It has not been tried with an answer copied from the real portal yet.**
 
 ### When something is missing
 
@@ -306,6 +313,8 @@ On a bill that is neither, only the core runs, so more goes to review.
 
 ## Data and licences
 
+**Our code: [Apache License 2.0](LICENSE).** Patram 1.5 and the data sets below keep their own licences.
+
 No model was trained on any of this. Benchmark test pages were read and scored once.
 
 | Data | Used for | Licence, as listed |
@@ -332,6 +341,10 @@ No model was trained on any of this. Benchmark test pages were read and scored o
 
 ## Why it matters
 
+- **In our own tests the misread amounts were worth Rs 51.8 lakh.** On the seven tests of GST invoices Patram alone read 122 amounts wrong on 54 pages, off by Rs 51,78,462 in all: half of them by more than Rs 2,436,
+  the largest by Rs 5 lakh (a price of 26,890 read as 5,26,890). The checks stopped or corrected 114 of them. The 8 that were accepted are not misread money: 6 are the right number in the wrong line or column, such as
+  quantity and price swapped, and 2 are what should be there where the page prints nothing or a misprint. On the handwritten slips 16 amounts were off by Rs 2.6 lakh, 4 of them the amount to pay, and none was accepted.
+  These are differences on test pages, most of them made up, not money anyone lost (`python scripts/money.py`; the receipts in rupiah and ringgit are left out).
 - **Filed GST data contains the errors we check for.** India's national auditor found over 4.63 lakh GSTR-1 records with
   tax above 28% of the taxable value, then the highest rate, and 8.28 lakh records where CGST and SGST differed by more than
   Rs 1,000 (2017-18 to 2019-20). It pointed to missing validation at data entry as a possible cause.
@@ -362,6 +375,8 @@ We found no reliable figure for how often small Indian businesses mistype bills,
 | Path | What |
 |---|---|
 | `scripts/evaluate.py` | The one evaluation script: first scores with the frozen rules, then every table with today's rules |
+| `scripts/money.py` | By how many rupees the misread amounts were off, and how much of that the checks stopped |
+| `patram_trust/portal.py` | Reads the answer a person copies from the GST portal and compares it with the bill |
 | `docs/people_test/` | A small test with people, prepared and not done yet: does checking only the marked values save time, and do more errors stay in? |
 | `scripts/record_demo.py`, `docs/video_script.md` | Records the demo for the video, and how the video is made |
 | `scripts/demo.py`, `docs/demo/` | The demo. The page also works from any static web server; the checks then run in the browser |

@@ -18,6 +18,7 @@ from .gst import is_valid_gstin
 from .repair import edits
 
 WHO = ("seller", "buyer")
+PORTAL = "the same name and GSTIN that you compared with the GST portal"
 
 
 def plain_name(v) -> str:
@@ -44,10 +45,10 @@ def recall(rows: list[dict], memory: dict) -> list[dict]:
         gstin, name = plain_code(g["value"] or g["read"]), plain_name(n["value"] or n["read"])
         same_number, same_name = [x for x in known if x["gstin"] == gstin], [x for x in known if name and alike(plain_name(x["name"]), name)]
         if same_number:
-            if any(plain_name(x["name"]) == name for x in same_number):
+            if exact := [x for x in same_number if plain_name(x["name"]) == name]:
                 for r in (g, n):
                     if r["by"] is None:
-                        r |= {"by": "memory", "why": "the same name and GSTIN as on an earlier bill you finished"}
+                        r |= {"by": "memory", "why": PORTAL if any(x.get("from") == "portal" for x in exact) else "the same name and GSTIN as on an earlier bill you finished"}
             else:
                 x = same_number[-1]
                 close = alike(plain_name(x["name"]), name)
@@ -96,3 +97,10 @@ def learn(memory: dict, rows: list[dict], ticket: str, clean: bool) -> dict:
     if e:
         bills = [b for b in bills if (b["ticket"], b["seller"], b["number"]) != (e["ticket"], e["seller"], e["number"])] + [e]
     return {"parties": parties, "bills": bills}
+
+
+def confirm(memory: dict, party: dict) -> dict:
+    """The memory after a person compared this name and GSTIN with the GST portal (portal.compare agreed)."""
+    x = {"who": party["who"], "gstin": plain_code(party["gstin"]), "name": str(party["name"]), "from": "portal"}
+    parties = [p for p in memory.get("parties", []) if (p["who"], p["gstin"], plain_name(p["name"])) != (x["who"], x["gstin"], plain_name(x["name"]))]
+    return {"parties": parties + [x], "bills": list(memory.get("bills", []))}
