@@ -37,7 +37,8 @@ ENGLISH = {"photo": 24, "scan": 12, "clean": 4}
 NAME, HOURS = "patram_6_outside_invoices", 8          # no new page is started after this many hours
 
 READ = '''# Every page as the document command reads it, one line per page. Nothing is scored here.
-import hashlib, io, zipfile
+import hashlib, http.client, io, zipfile
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from patram_trust import document
 from patram_trust.straighten import LIMIT, straighten
@@ -45,13 +46,15 @@ def fetch(p):
     for wait in (5, 20, 60, 0):
         try:
             data = urllib.request.urlopen(BASE + p["path"], timeout=60).read()
-            assert hashlib.sha256(data).hexdigest() == p["sha256"], "not the page that was chosen"
+            if hashlib.sha256(data).hexdigest() != p["sha256"]:
+                raise OSError(f"{p['path']} is not the page that was chosen")
             return Image.open(io.BytesIO(data)).convert("RGB")
-        except OSError as e:
+        except (OSError, http.client.HTTPException):          # a download that breaks off is no OSError
             if not wait:
                 raise
             time.sleep(wait)
-images = {p["id"]: fetch(p) for p in PAGES}          # all of them first, so that a missing page stops the run at once
+with ThreadPoolExecutor(6) as pool:          # all of them first, so that a missing page stops the run at once
+    images = dict(zip([p["id"] for p in PAGES], pool.map(fetch, PAGES)))
 print(len(images), "pages fetched")
 ask = lambda image, prompt, budget: runner.ask(model, processor, image, prompt, max_new_tokens=budget)
 left = 0

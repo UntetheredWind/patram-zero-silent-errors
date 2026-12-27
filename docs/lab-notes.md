@@ -473,7 +473,7 @@ images are not republished here. No public set of mandi slips was found.
 
 ### Second search, 27 December: handwritten bills
 
-We searched Kaggle, Hugging Face, Zenodo, Mendeley Data, Wikimedia Commons and the web. **We found no public set of real handwritten Indian bills with labels.** What comes closest; nothing here has been downloaded or tested yet:
+We searched Kaggle, Hugging Face, Zenodo, Mendeley Data, Wikimedia Commons and the web. **We found no public set of real handwritten Indian bills with labels.** What comes closest; only the chosen pages of the second one have been downloaded:
 
 | Dataset | What it is | Watch out for |
 |---|---|---|
@@ -483,6 +483,16 @@ We searched Kaggle, Hugging Face, Zenodo, Mendeley Data, Wikimedia Commons and t
 | [InvoicesReceiptsPT](https://zenodo.org/records/6371710), 813 + 190 images, CC BY 4.0 | Portuguese receipts and invoices, with total, tax, date and seller | Not checked for handwriting; contains real tax numbers |
 
 So we write six bills ourselves: [docs/handwritten_bills](handwritten_bills/README.md).
+
+### GST invoices made by somebody else, prepared 27 December, not read yet
+
+Our best result, 2 wrong of 3,538 values, comes from invoices drawn by our own generator. This test uses 84 pages of [indian-gst-invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices)
+(CC BY 4.0, synthetic): 40 English ones from its test split, drawn by chance and mostly photos and scans, 20 Hindi ones, and 24 with a hidden instruction. Written down before Patram reads any of them:
+
+- **The order:** the pages were chosen and that choice committed, then downloaded; the rules were frozen (`results/rules/day9`) before we opened the chosen pages, except one Hindi page seen while looking for data sets.
+- **One reading, one score**, with the open weights on Kaggle, as for our other tests. All 84 pages count in one row, whatever comes out.
+- **All 84 labels add up**, and on 4 pages compared by eye they agree with the page. A stand-in for Patram went through the whole run: its 42 planted misreads were all corrected or held back. That says nothing about Patram.
+- **Limits:** still synthetic, 25 kinds of goods in the English pages and four layouts, many of them clean. Its "handwritten" pages use a printing font.
 
 ## Layout
 
@@ -507,6 +517,7 @@ So we write six bills ourselves: [docs/handwritten_bills](handwritten_bills/READ
 | `scripts/make_teammate_notebooks.py` | The last two test runs as notebooks that need no dataset of ours |
 | `patram_trust/slip.py` | Mandi slips: prompts, sums, three readings compared, and the decision |
 | `scripts/evaluate.py` | **One command, one table:** silent errors on every invoice set (no GPU, seconds) |
+| `scripts/make_outside_invoices.py`, `score_outside.py` | 84 GST invoices made by somebody else: choose, download, notebook, score |
 | `scripts/make_bill_guide.py` | Six handwritten bills to copy, with the answer key fixed beforehand |
 | `scripts/make_slip_set.py`, `make_slip_notebook.py`, `score_slips.py` | Day 4 handwritten slips: build the set, run on Kaggle, score |
 | `patram_trust/synth/damage.py` | Blur, skew and photocopy damage at fixed strengths |

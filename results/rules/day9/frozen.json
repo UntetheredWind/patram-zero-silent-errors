@@ -1,0 +1,25 @@
+{
+ "frozen_at": "2026-12-27 08:52:40",
+ "sha256": {
+  "patram_trust/alone.py": "9f93c0d823926f19b9601a523abfb11144524755c1e266db0cb5f36524340d03",
+  "patram_trust/bill.py": "40afeffc04baaabd6d22fc7735560df4c29f9a7862b2e9bd4737a7bb0d8c9d75",
+  "patram_trust/checks.py": "e51261dfb48ecbdf5e4b8036cef68f1432f8e5415306ac401617d4c9991022e9",
+  "patram_trust/decide.py": "ad4c11331be6260a395698d908703b4ac9c8e70f05b7391dcb92ef38b15e5630",
+  "patram_trust/discover.py": "267c51415f987eaea0146a0c66104bfc0053cb148d5ad282b542d49e414b3c83",
+  "patram_trust/doubt.py": "7e5aa62e4c7ef1d6a7c90eae8e37454d4d74dc874926f45adb5ca65201adb680",
+  "patram_trust/document.py": "ffea67d361c2fcd14adbd2c115045a8b9c82528a6b03c23dfe9b14bfeb787a25",
+  "patram_trust/extract.py": "868e00129fe7cb014fe8374f018802ac78df85059d1248b28e20b4c88d947476",
+  "patram_trust/gst.py": "e465df1779107668c0fa22b0509315b1d35d49d69d00b5b79781d07edc0c1eda",
+  "patram_trust/hindi.py": "be7ae5b4600907cbe560dd5d3d6c5713fb1614ce3a711050c0a43c73fc13f8e8",
+  "patram_trust/ledger.py": "ca579a701706e44810e171f0af44132039e0fa8006cc43011c74d53d0e011b9f",
+  "patram_trust/locate.py": "9bc10324d7ceae56d8839bd7e412fbcaa82f0a0041a93c4546ecdf3fe67d7f5d",
+  "patram_trust/look.py": "f896f9f7ac0f3505299fe8b57fbaa15c09cf8d40e8e722d91b05cbe025119311",
+  "patram_trust/names.py": "380feb5aaa7f9640c44f664ef35acbdca601e522a5bf849a7e141efc8b2c4fdd",
+  "patram_trust/paper.py": "5ef110c00a09f68f34769b0486412e6117919b63386d544ac9cb1182e9d262b7",
+  "patram_trust/repair.py": "ba96589a0734b1d60b127afb48012e7b6bd05d0a27a9c71a80c5bd0acd24f503",
+  "patram_trust/reread.py": "5fb436f00ccbce10a326c8a22ecf1fd5f92321226950d1bf9970f17355eb8b6d",
+  "patram_trust/score.py": "f5455be6fb508d307fd6ae9ee231ed8ff5826e7eb00b9a6c568f6eeb8d2e1fa4",
+  "patram_trust/signals.py": "70ffb4e8b600f4977994e259f321487612678f3c196091896b59394bdcfed881",
+  "patram_trust/straighten.py": "e42bc0c3e3d2c4f47174f60ec1fdbff2d9e4af91e0cb12bc3db38a4686d1fbf6"
+ }
+}
