@@ -262,7 +262,7 @@ What gets through (numbers, slip number and date; names always go to a person):
   measured on the same slips, so it is not an independent result.
 - **All 4 slips with a wrong number on the paper** (3 planted, 1 the writer's own slip of the pen) were held back.
 - **Hindi digits in real handwriting are out of reach** for Patram today. The system says so instead of guessing.
-- **Real names are unreliable:** 9 of 18 right on the ordinary-digit slips. No check can confirm them, so all go to a person.
+- **Real names are unreliable:** 6 of 18 right on the ordinary-digit slips (until 27 December we wrote 9: the comparison ignored Hindi vowel signs). No check can confirm them, so all go to a person.
 - 8 slips are a small sample, and one photo is sideways. Turning it upright did not help.
 
 ## Day 4, first test: can Patram read Hindi, copies and handwriting?

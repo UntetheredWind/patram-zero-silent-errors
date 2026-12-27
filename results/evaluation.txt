@@ -341,10 +341,10 @@ Numbers read right, of those on the paper (7 per slip)
 
 | Slips | plain wrong (numbers, slip no., date) | silent errors with checks | accepted right | held back wrong / right | names read right (all go to a person) | slips accept / review / abstain |
 |---|---|---|---|---|---|---|
-| real, ordinary digits | 6 of 54 | **0** | 38 | 6 / 10 | 9 of 18 | 1 / 4 / 1 |
+| real, ordinary digits | 6 of 54 | **0** | 38 | 6 / 10 | 6 of 18 | 1 / 4 / 1 |
 | real, Hindi digits | 15 of 18 | **0** | 0 | 15 / 3 | 2 of 6 | 0 / 0 / 2 |
 | turned upright | 7 of 9 | **0** | 0 | 7 / 2 | 0 of 3 | 0 / 0 / 1 |
-| Gemini, ordinary digits | 5 of 63 | **0** | 56 | 3 / 4 | 18 of 21 | 4 / 3 / 0 |
+| Gemini, ordinary digits | 5 of 63 | **0** | 56 | 3 / 4 | 17 of 21 | 4 / 3 / 0 |
 | Gemini, Hindi digits | 0 of 18 | **0** | 7 | 0 / 11 | 6 of 6 | 0 / 1 / 1 |
 
 Every wrong value accepted in a first score, with frozen rules, by cause (docs/failures.md)

@@ -65,6 +65,7 @@ def flat(answer: dict | None) -> dict[str, object]:
     return {k: None if v in ("", "null", "-") else v for k, v in out.items()}
 
 
+_SIGNS = "\u0900-\u0963\u0970-\u0dff"          # to Python, vowel signs are no letters: without this, two different Hindi words can look the same
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 _DATE = re.compile(r"(?<![\d.])(\d{1,4})\s?[-/.' ]\s?(\d{1,2}|[A-Za-z]{3,9})\.?,?\s?[-/.' ]\s?(\d{4}|\d{2})(?!\d)|([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})")
 
@@ -86,8 +87,8 @@ def dates(v) -> list[tuple]:
 
 
 def plain(s) -> str:
-    """Letters and digits only: line breaks, commas and 'SDN.BHD.' for 'SDN BHD' make no difference."""
-    return re.sub(r"[\W_]+", "", re.sub(r"<[^>]+>", " ", str(s or "")).lower())
+    """Letters and digits only: line breaks, commas and 'SDN.BHD.' for 'SDN BHD' make no difference. Vowel signs of Indian scripts count as letters."""
+    return re.sub(rf"[^\w{_SIGNS}]+|_", "", re.sub(r"<[^>]+>", " ", str(s or "")).lower())
 
 
 def page_numbers(page: str | None) -> list[float]:
@@ -164,7 +165,7 @@ UNRELIABLE = 0.6           # as for invoices: share of doubtful values at which 
 
 
 def _text(s) -> str:
-    return re.sub(r"[^\w]+", " ", re.sub(r"<[^>]+>", " ", str(s)).lower()).strip()
+    return re.sub(rf"[^\w{_SIGNS}]+", " ", re.sub(r"<[^>]+>", " ", str(s)).lower()).strip()
 
 
 def _own(f: dict) -> str:

@@ -8,6 +8,7 @@ in both readings alike, which is the hard case.
 from __future__ import annotations
 
 import copy
+import json
 import random
 import sys
 from collections import Counter
@@ -16,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from patram_trust.batch import read_jsonl  # noqa: E402
-from patram_trust.bill import dates, decide_bill, flat, number, sums  # noqa: E402
+from patram_trust.bill import _text, dates, decide_bill, flat, number, plain, sums  # noqa: E402
 from scripts.score_receipts import SROIE, rows_of, same, score, truth  # noqa: E402
 
 
@@ -110,5 +111,13 @@ def main() -> None:
     assert rows_of(None, next(iter(keys.values())))[0]
 
 
+def vowel_signs() -> None:
+    assert plain("मुंगफली") != plain("मूंगफली") and _text("मूंगफली, 5 kg") == "मूंगफली 5 kg"
+    assert plain("SDN.BHD.") == plain("sdn bhd") and plain("A_b, 1") == "ab1" and _text("Tea <br> 2") == "tea 2"
+    demo = json.loads((ROOT / "docs/demo/examples.json").read_text(encoding="utf-8"))
+    assert next(x for x in demo if x["id"] == "gemini_02")["misread"] == {"crop": "मूंगफली"}, "the demo must not call this slip read rightly"
+
+
 if __name__ == "__main__":
+    vowel_signs()
     main()

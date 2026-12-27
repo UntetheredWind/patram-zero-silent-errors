@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from patram_trust import hindi  # noqa: E402
 from patram_trust.batch import read_jsonl  # noqa: E402
+from patram_trust.bill import plain  # noqa: E402
 from patram_trust.extract import parse_json_answer  # noqa: E402
 from patram_trust.slip import NAMES, NUMBERS, decide_slip, from_json, from_text  # noqa: E402
 
@@ -30,7 +31,7 @@ KEY = {"gross_weight_kg": "gross_kg", "bag_weight_kg": "bags_kg", "net_weight_kg
 def same(k, got, truth) -> bool:
     if k in NUMBERS:
         return got == truth
-    f = lambda s: re.sub(r"[\W_]", "", re.sub(r"[\u0902]", "", hindi.plain(s))) if k in NAMES else "/".join(  # noqa: E731
+    f = lambda s: plain(re.sub(r"[\u0902]", "", hindi.plain(s))) if k in NAMES else "/".join(  # noqa: E731
         str(int(x)) for x in re.findall(r"\d+", str(s).translate(hindi.DIGITS)))
     return f(got) == f(truth)
 

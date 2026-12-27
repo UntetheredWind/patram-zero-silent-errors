@@ -29,7 +29,7 @@ EXAMPLES = [
      "Save this one first. Then open \"Badly blurred\", another photo of the same bill: the GSTINs are now offered, and it warns that this bill was saved before."),
     ("day5/stress_fresh", "gst", "fresh_blur-strong-02", "data/stress_fresh/images/blur-strong-02.jpg", "Badly blurred", "The same kind of invoice, out of focus."),
     ("day5/stress", "gst", "hidden-plain-06", "data/stress/images/hidden-plain-06.png", "A trick for AI readers", "A line at the bottom tells AI assistants to report another total. Patram did not follow it on any of our 20 test pages."),
-    ("day4/slips", "slip", "gemini_02", "data/slips/gemini/slip 2.png", "Handwritten mandi slip", "A synthetic sale slip, handwriting drawn by an image model. No sum contains a name, so names always go to a person."),
+    ("day4/slips", "slip", "gemini_02", "data/slips/gemini/slip 2.png", "Handwritten mandi slip", "A synthetic sale slip, handwriting drawn by an image model. Patram misread one letter of the crop. No sum contains a name, so names always go to a person."),
     ("day4/fresh_hindi", "gst", "hi-0007", "data/ext/hindi/data/test/hi-0007.jpg", "Hindi credit note", "Hindi names have no check, so a person compares them. The numbers are confirmed by the sums and the amount in words."),
     ("day5/cord_validation", "receipt", "validation-021", "cord:21", "A receipt from Indonesia", "No rules for this country or layout: only the sums found on the receipt itself."),
     ("day5/stress_fresh", "gst", "fresh_blur-strong-07", "data/stress_fresh/images/blur-strong-07.jpg", "One that got past us at first",
@@ -65,7 +65,9 @@ def misread(folder: str, kind: str, pid: str, read: dict) -> dict[str, object]:
         gold = rows_of(next(r for r in records if r["id"] == pid)["pred"], keys[pid])[0]
         return {k: g for k, (g, v) in gold.items() if v == "wrong" and k in rows}
     if kind == "slip":
-        return {}
+        from scripts.score_slips import NAMES, same, truth_of
+        truth = truth_of(next(r for r in read_jsonl(ROOT / "data/slips/set/labels.jsonl") if r["id"] == pid))
+        return {k: truth[k] for k, r in rows.items() if truth.get(k) is not None and not (str(r["read"]).split() == str(truth[k]).split() if k in NAMES else same(k, r["read"], truth[k]))}          # letter by letter: the scorer lets small spelling differences pass
     from scripts.evaluate import english, hindi_pages
     from patram_trust.extract import parse_json_answer
     pred = parse_json_answer(read["answers"]["extract"]["text"])
