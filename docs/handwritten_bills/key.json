@@ -1,0 +1,285 @@
+[
+ {
+  "id": "bill_1",
+  "language": "English",
+  "digits": "1 2 3",
+  "seller": "GUPTA HARDWARE STORE",
+  "number": "318",
+  "date": "05/12/2026",
+  "items": [
+   {
+    "name": "GI wire",
+    "quantity": 5,
+    "unit": "kg",
+    "rate": 92,
+    "amount": 460
+   },
+   {
+    "name": "Nails 3 inch",
+    "quantity": 2,
+    "unit": "kg",
+    "rate": 85,
+    "amount": 170
+   },
+   {
+    "name": "Tarpaulin 12 x 18",
+    "quantity": 3,
+    "unit": "pcs",
+    "rate": 640,
+    "amount": 1920
+   },
+   {
+    "name": "Rope",
+    "quantity": 40,
+    "unit": "m",
+    "rate": 14,
+    "amount": 560
+   }
+  ],
+  "totals": {
+   "total": 3110
+  },
+  "hide": [
+   "Anil Verma",
+   "55501 23418"
+  ],
+  "writer": null,
+  "note": ""
+ },
+ {
+  "id": "bill_2",
+  "language": "English",
+  "digits": "1 2 3",
+  "seller": "BALAJI ROAD LINES",
+  "number": "77",
+  "date": "09/12/2026",
+  "items": [
+   {
+    "name": "Wheat",
+    "quantity": 85,
+    "unit": "quintal",
+    "rate": 42,
+    "amount": 3570
+   },
+   {
+    "name": "Loading",
+    "quantity": null,
+    "unit": null,
+    "rate": null,
+    "amount": 340
+   },
+   {
+    "name": "Toll",
+    "quantity": null,
+    "unit": null,
+    "rate": null,
+    "amount": 260
+   }
+  ],
+  "totals": {
+   "total": 4170,
+   "advance": 2000,
+   "balance": 2170
+  },
+  "hide": [
+   "Mohan Yadav",
+   "22 Station Road, Rampur",
+   "55502 71869",
+   "MP 00 AB 4471"
+  ],
+  "writer": null,
+  "note": ""
+ },
+ {
+  "id": "bill_3",
+  "language": "English",
+  "digits": "1 2 3",
+  "seller": "SAI ENGINEERING WORKS",
+  "number": "1042",
+  "date": "12/12/2026",
+  "items": [
+   {
+    "name": "Motor rewinding",
+    "quantity": 1,
+    "unit": null,
+    "rate": 1850,
+    "amount": 1850
+   },
+   {
+    "name": "Bearing 6204",
+    "quantity": 2,
+    "unit": null,
+    "rate": 145,
+    "amount": 290
+   },
+   {
+    "name": "Belt B-56",
+    "quantity": 2,
+    "unit": null,
+    "rate": 210,
+    "amount": 420
+   },
+   {
+    "name": "Labour",
+    "quantity": null,
+    "unit": null,
+    "rate": null,
+    "amount": 350
+   }
+  ],
+  "totals": {
+   "subtotal": 2910,
+   "discount": 110,
+   "total": 2800
+  },
+  "hide": [
+   "Farhan Shaikh",
+   "55503 90642",
+   "farhan@example"
+  ],
+  "writer": null,
+  "note": ""
+ },
+ {
+  "id": "bill_4",
+  "language": "English",
+  "digits": "1 2 3",
+  "seller": "LAXMI BAG STORE",
+  "number": "56",
+  "date": "15/12/2026",
+  "items": [
+   {
+    "name": "Jute bags 50 kg",
+    "quantity": 120,
+    "unit": null,
+    "rate": 38,
+    "amount": 4560
+   },
+   {
+    "name": "Plastic bags",
+    "quantity": 200,
+    "unit": null,
+    "rate": 11.5,
+    "amount": 2300
+   },
+   {
+    "name": "Sewing thread",
+    "quantity": 6,
+    "unit": null,
+    "rate": 65,
+    "amount": 390
+   }
+  ],
+  "totals": {
+   "total": 7520
+  },
+  "sums_give": {
+   "total": 7250
+  },
+  "hide": [
+   "Sunita Sharma",
+   "Ward 7, Rampur",
+   "55504 18356"
+  ],
+  "writer": null,
+  "note": ""
+ },
+ {
+  "id": "bill_5",
+  "language": "Hindi",
+  "digits": "1 2 3",
+  "seller": "श्री राम किराना स्टोर",
+  "number": "204",
+  "date": "18/12/2026",
+  "items": [
+   {
+    "name": "चावल",
+    "quantity": 10,
+    "unit": "किलो",
+    "rate": 48,
+    "amount": 480
+   },
+   {
+    "name": "तुअर दाल",
+    "quantity": 3,
+    "unit": "किलो",
+    "rate": 156,
+    "amount": 468
+   },
+   {
+    "name": "सरसों तेल",
+    "quantity": 2,
+    "unit": "लीटर",
+    "rate": 165,
+    "amount": 330
+   },
+   {
+    "name": "चीनी",
+    "quantity": 5,
+    "unit": "किलो",
+    "rate": 44,
+    "amount": 220
+   },
+   {
+    "name": "जीरा 250 ग्राम",
+    "quantity": null,
+    "unit": null,
+    "rate": null,
+    "amount": 90
+   }
+  ],
+  "totals": {
+   "total": 1588,
+   "advance": 1000,
+   "balance": 588
+  },
+  "hide": [
+   "कविता देवी",
+   "55505 36027"
+  ],
+  "writer": null,
+  "note": ""
+ },
+ {
+  "id": "bill_6",
+  "language": "Hindi",
+  "digits": "१ २ ३",
+  "seller": "नर्मदा हमाल समूह",
+  "number": "45",
+  "date": "21/12/2026",
+  "items": [
+   {
+    "name": "भराई",
+    "quantity": 180,
+    "unit": "बोरी",
+    "rate": 7,
+    "amount": 1260
+   },
+   {
+    "name": "उतराई",
+    "quantity": 95,
+    "unit": "बोरी",
+    "rate": 6,
+    "amount": 570
+   },
+   {
+    "name": "सिलाई",
+    "quantity": 180,
+    "unit": "बोरी",
+    "rate": 2,
+    "amount": 360
+   }
+  ],
+  "totals": {
+   "total": 2190,
+   "advance": 500,
+   "balance": 1690
+  },
+  "hide": [
+   "राजू वर्मा",
+   "५५५०६ ८२६१४"
+  ],
+  "writer": null,
+  "note": ""
+ }
+]

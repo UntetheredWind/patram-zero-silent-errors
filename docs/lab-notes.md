@@ -471,6 +471,19 @@ All six are listed as CC BY 4.0. For SROIE that is what the copy states about th
 could not confirm it there. Real bills can show real businesses' GSTINs, so they are used for testing only and their
 images are not republished here. No public set of mandi slips was found.
 
+### Second search, 27 December: handwritten bills
+
+We searched Kaggle, Hugging Face, Zenodo, Mendeley Data, Wikimedia Commons and the web. **We found no public set of real handwritten Indian bills with labels.** What comes closest; nothing here has been downloaded or tested yet:
+
+| Dataset | What it is | Watch out for |
+|---|---|---|
+| [BanglaFinDoc](https://data.mendeley.com/datasets/8vdh8pktj4/1), 334 images, CC BY 4.0 | Described as half-handwritten Bangla financial documents, with goods, quantity, price and total marked | Boxes only, no text: we would have to write the answers ourselves. We do not know how well Patram reads Bangla |
+| [indian-gst-invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices), CC BY 4.0 | Synthetic GST invoices by somebody else: 197 test pages, 20 Hindi, 20 Kannada, 24 with hidden instructions, complete answers | Its "handwritten bill book" is a rounded printing font, not handwriting |
+| [invoice-extraction-benchmark](https://huggingface.co/datasets/drew-ipp/invoice-extraction-benchmark), 181 documents, CC BY 4.0 | 8 pages of an invoice book, 45 simulated phone photos, 13 hard ones, with answers and a scorer | Handwriting fonts; made by a company that sells such a product |
+| [InvoicesReceiptsPT](https://zenodo.org/records/6371710), 813 + 190 images, CC BY 4.0 | Portuguese receipts and invoices, with total, tax, date and seller | Not checked for handwriting; contains real tax numbers |
+
+So we write six bills ourselves: [docs/handwritten_bills](handwritten_bills/README.md).
+
 ## Layout
 
 | Path | What |
@@ -494,6 +507,7 @@ images are not republished here. No public set of mandi slips was found.
 | `scripts/make_teammate_notebooks.py` | The last two test runs as notebooks that need no dataset of ours |
 | `patram_trust/slip.py` | Mandi slips: prompts, sums, three readings compared, and the decision |
 | `scripts/evaluate.py` | **One command, one table:** silent errors on every invoice set (no GPU, seconds) |
+| `scripts/make_bill_guide.py` | Six handwritten bills to copy, with the answer key fixed beforehand |
 | `scripts/make_slip_set.py`, `make_slip_notebook.py`, `score_slips.py` | Day 4 handwritten slips: build the set, run on Kaggle, score |
 | `patram_trust/synth/damage.py` | Blur, skew and photocopy damage at fixed strengths |
 | `scripts/make_stress_set.py`, `make_stress_notebook.py`, `score_stress.py` | Day 5 stress sets: build the pages, run on Kaggle, score |
