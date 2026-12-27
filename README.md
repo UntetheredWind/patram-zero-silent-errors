@@ -140,7 +140,8 @@ From the [feature map of its playground](https://playground.bharatgen.com/vision
 | Step-by-step reasoning | "Does this bill add up?" | Left out: 5 of 12 misprinted bills found, 4 of 10 correct ones blamed |
 | Two images in one question, pointing at one column | As a second look | Left out: 18 of 33 and 23 of 31 misreads repeated |
 | Stating its own confidence | "Mark what you are not sure of" | Left out: 3 of 111 wrong values marked |
-| Redaction, document classification, image quality, matching keys by meaning | | Not tried. We recognise the kind of bill by its text, with rules |
+| Redaction ("What to hide") | The 18 handwritten slips, asked as the playground asks: "..., but redact every piece of personal information" | Left out: nothing was hidden on any page, and the farmer's name stayed on all 16 where it could be read. Told to replace every person's name, Patram did so on 2 of 4 pages (`python scripts/score_redaction.py`) |
+| Document classification, image quality, matching keys by meaning | | Not tried. We recognise the kind of bill by its text, with rules |
 | Charts, diagrams, formulas, screens to HTML | | Not used: bills have none |
 
 The trials are in [docs/changes.md](docs/changes.md), with the rules for success written before any answer was seen.

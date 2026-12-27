@@ -182,3 +182,12 @@ one. The other digits are not checked. On the 1,780 saved bills it speaks once: 
 a picture; a person fills that in, never the program. The page shows the GSTIN, links to the search and reads the answer the person pastes: registered name against the name on the bill, registration and cancellation against the
 bill's date, composition dealer against the tax charged. An answer about another GSTIN, or a text that is no answer, is said to be that. A supplier for whom everything agrees can be remembered. Tested on made-up answers with the
 labels of the portal's manual, a label per line and all in one line; not yet with an answer copied from the portal itself. No decision and no score changed.
+
+**27 December, night: Patram's redaction, tried on the slips** (`scripts/score_redaction.py`, 18 questions through the API, the rule written into the script before the first answer). A trader who passes a slip on should not have to pass on
+whose slip it is. The playground shows redaction under "OCR 3.0 > What to hide", on a printed electricity bill: the usual question, "but redact every piece of personal information". Asked that way for our 18 handwritten slips,
+Patram wrote [REDACTED] on none. The farmer's name stayed on all 16 pages where the plain reading had it; the answer is simply one more reading of the page (111 of 116 numbers the same as in the plain reading, 4 different, 1
+missing). Our rule was: no name left, no number lost or changed. Not passed, so the pipeline does not use it. Replacing the name the JSON answer gave in the plain page text, which needs no further question, leaves it on 2 of the
+16 pages, where the page text spells the name differently.
+Looked at afterwards, on 4 of the pages, and no part of the rule: the same request as HTML, as in the playground's example, hid nothing either (one answer ran out in styling before the slip's text). "Replace the name of every person
+with [REDACTED]" hid the farmer on 2 pages and left the name on 2. So on a handwritten Hindi slip Patram does not take a farmer's name for personal information by itself, and told so, it follows only sometimes.
+All names on these slips are invented.

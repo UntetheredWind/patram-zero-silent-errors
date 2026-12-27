@@ -380,6 +380,21 @@ Numbers read right, of those on the paper (7 per slip)
 | Gemini, ordinary digits | 5 of 63 | **0** | 56 | 3 / 4 | 17 of 21 | 4 / 3 / 0 |
 | Gemini, Hindi digits | 0 of 18 | **0** | 7 | 0 / 11 | 6 of 6 | 0 / 1 / 1 |
 
+Patram's redaction on the handwritten mandi slips (18 pages; asked: "Parse this document to Markdown, but redact every piece of personal information.")
+
+| | Patram's redaction | our own masking of the plain reading |
+|---|---|---|
+| pages with the farmer's name still readable (it was readable on 16 before) | **16** | 2 |
+| numbers, slip numbers and dates the plain reading showed (116): kept / lost / changed | 111 / **1** / **4** | 116 / 0 / 0 |
+| values our slip rules accept with this text as the page text, and wrong among them | 101, 0 wrong | 101, 0 wrong |
+
+Pages where Patram wrote [REDACTED] at all: 0 of 18. The trader's name, a business: hidden on 0 of the 9 pages that showed it.
+Rule fixed beforehand (no name left, no number lost or changed): NOT passed, so we do not offer it for sharing a slip.
+
+Looked at afterwards, no part of the rule: the same request in other words, on 4 of the pages.
+  "Read this slip as HTML, but redact every piece of personal information.": [REDACTED] written on 0 of 4, the farmer's name still readable on 3, 1 answer never reached the slip's text
+  "Parse this document to Markdown. Replace the name of every person with [REDACTED].": [REDACTED] written on 2 of 4, the farmer's name still readable on 2
+
 What the wrong amounts were worth: 7 tests of GST invoices, rules frozen before each; 54 pages had a wrong amount
 
 | Amounts Patram alone read wrong | values | rupees off, in all | half of them off by more than | stopped or corrected by the checks | rupees | accepted wrong | rupees |

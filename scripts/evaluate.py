@@ -159,7 +159,7 @@ def tables(only: str | None) -> None:
         for x in results[0]["silent"]:
             print("silent:", *x)
     else:
-        from scripts import compare_routes, failures, money, recheck_features, score_enlarged, score_bills, score_doubt, score_fallback, score_fresh, score_outside, score_paper, score_receipts, score_slips, score_stress, score_unread_receipts
+        from scripts import compare_routes, failures, money, recheck_features, score_enlarged, score_redaction, score_bills, score_doubt, score_fallback, score_fresh, score_outside, score_paper, score_receipts, score_slips, score_stress, score_unread_receipts
         score_stress.print_tables()
         score_paper.main()
         score_fresh.main()
@@ -176,6 +176,8 @@ def tables(only: str | None) -> None:
         score_doubt.main()
         print("\nHandwritten mandi slips (18; the rules were designed on these)")
         score_slips.main([])
+        print()
+        score_redaction.main([])
         money.main([])
         print("\nEvery wrong value accepted in a first score, with frozen rules, by cause (docs/failures.md)\n")
         failures.main([])

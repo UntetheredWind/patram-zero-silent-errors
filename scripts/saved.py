@@ -26,7 +26,7 @@ FILES = [
     "outputs/day5/cord_validation/*_raw.jsonl", "outputs/day5/cord_test/*_raw.jsonl", "outputs/day5/sroie_train/*_raw.jsonl", "outputs/day5/sroie_test/*_raw.jsonl",
     "data/synth_clean/labels/*.json", "data/synth_holdout/labels/*.json", "data/synth_fresh/labels/*.json",
     "data/stress/labels/*.json", "data/stress/manifest.jsonl", "data/stress_fresh/labels/*.json", "data/stress_fresh/manifest.jsonl",
-    "outputs/day9/outside_invoices.jsonl", "data/outside_invoices/labels/*.json",
+    "outputs/day9/outside_invoices.jsonl", "data/outside_invoices/labels/*.json", "outputs/day11/*_raw.jsonl",
     "data/reading_test/labels.jsonl", "data/fresh_hindi/labels.jsonl", "data/slips/set/labels.jsonl",
     "data/cord/validation.jsonl", "data/cord/test.jsonl", "data/sroie/train.jsonl", "data/sroie/test.jsonl",
 ]
