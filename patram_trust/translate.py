@@ -39,6 +39,7 @@ REASONS = [
     ("not the GSTIN this name had on an earlier bill: another branch, or a mistake", "पिछले बिल पर इस नाम का GSTIN दूसरा था: कोई और शाखा है, या गलती"),
     ('on an earlier bill this GSTIN belongs to "{0}"', 'पिछले बिल पर यह GSTIN "{0}" का है'),
     ("the same name and GSTIN that you compared with the GST portal", "नाम और GSTIN वही हैं जो आपने GST पोर्टल से मिलाए थे"),
+    ("the GST portal answered that this GSTIN is invalid: compare the number with the paper; if it was read right, nobody is registered under it", "GST पोर्टल ने कहा कि यह GSTIN अमान्य है: नंबर को कागज़ से मिलाइए; अगर सही पढ़ा गया है, तो इस नंबर पर कोई पंजीकृत नहीं है"),
     ('this does not read like the portal\'s answer; copy everything from "Legal Name of Business" down to "Principal Place of Business"', 'यह पोर्टल का जवाब नहीं लगता; "Legal Name of Business" से "Principal Place of Business" तक सब कॉपी करें'),
     ("the portal's answer is about {0}, the bill says {1}: search for the bill's number, or the bill's number was misread", "पोर्टल का जवाब {0} के बारे में है, बिल पर {1} है: बिल वाला नंबर खोजें, या बिल का नंबर गलत पढ़ा गया है"),
     ('the pasted text does not show which GSTIN it is about; copy the line "GSTIN/UIN" as well', 'चिपकाए गए पाठ में यह नहीं दिखता कि यह किस GSTIN का है; "GSTIN/UIN" वाली लाइन भी कॉपी करें'),

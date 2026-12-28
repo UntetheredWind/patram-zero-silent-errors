@@ -2,7 +2,7 @@
 
     python tests/test_portal.py
 
-The pasted answers are made up, laid out with the labels of the portal's manual: once a label per line, once everything in one line with tabs.
+The pasted answers are made up (but for the portal's reply to a number it does not know, which is its own), laid out with the labels of the portal's manual: once a label per line, once everything in one line with tabs.
 Nothing here opens a connection, and nothing fills in the portal's picture puzzle: a person does the search.
 """
 import sys
@@ -59,6 +59,7 @@ def main() -> None:
     assert levels(lines(**{"GSTIN / UIN  Status": "Inactive"})) == ["unusual", "fine"]
     assert levels(lines(**{"Effective Date of registration": "01/01/2027"})) == ["contradiction", "fine", "fine"]
     assert levels(lines(**{"Taxpayer Type": "Composition"})) == ["contradiction", "fine", "fine"]
+    assert levels("The GSTIN/UIN that you have entered is invalid. Please enter a valid GSTIN/UIN.") == ["contradiction"]          # the real portal's words, 28 December 2026, for a made-up number
 
     # not enough to say anything, and that is said
     assert levels("Dear Sir, please find the bill attached.") == ["unusual"] and levels("") == ["unusual"]
@@ -74,7 +75,7 @@ def main() -> None:
     rows = [{"key": "seller_gstin", "value": G, "read": G, "by": None, "why": "x"}, {"key": "seller_name", "value": "M/s. Sharma Traders", "read": "M/s. Sharma Traders", "by": None, "why": "x"}]
     known = recall(rows, confirm({}, out["party"]))
     assert [r["by"] for r in known] == ["memory", "memory"] and "GST portal" in known[0]["why"] and to_hindi(known[0]["why"])
-    print("the GST portal's answer is read in two layouts; 5 bills agree with it, 9 do not, 6 pasted texts are not enough\nok")
+    print("the GST portal's answer is read in two layouts; 5 bills agree with it, 10 do not, 6 pasted texts are not enough\nok")
 
 
 if __name__ == "__main__":

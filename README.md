@@ -65,7 +65,7 @@ Every value gets a status, **accept**, **review** or **abstain**, with the reaso
 | 4 | **Lets a person finish the bill** | Settle only the marked values, money first. The sums run again on what was typed. Save to Excel, or as a Tally entry (not tried in Tally yet) |
 | 3 | **Remembers suppliers** | Confirms or offers a known GSTIN, and warns before a bill is entered twice |
 | 3 | **Asks whether the document makes sense** | [Warns](#does-the-document-make-sense) about pages that are no bill, orders to an AI reader, and values that cannot be true |
-| 3 | **Lets you ask the GST portal** | You search the seller's GSTIN yourself; the page compares the portal's answer with the bill (not yet tried with a real answer) |
+| 3 | **Lets you ask the GST portal** | You search the seller's GSTIN yourself; the page compares the portal's answer with the bill (tried once on the real portal, with a made-up number; not yet with a registered seller) |
 | 1 | **Reads mandi units** | Kilograms, quintals, tonnes, rates per kg or per 20 kg, bags x weight of one bag |
 |  | **Runs where you are** | Your GPU, Kaggle's free ones, or BharatGen's API. With an API key even the reading needs nothing but a browser |
 |  | **Can be checked** | One command recomputes every number here from Patram's saved answers. [Your own bill](#check-your-own-document), and a [test with new bills](#is-it-ready-one-command-bills-nobody-has-seen) |
@@ -299,7 +299,7 @@ AI-made pictures and do not claim one. The report never says more than "nothing 
 around that. The demo page shows the seller's GSTIN, links to the search, and takes the answer the person copies back. It then compares the registered name with the name on the bill, the days of registration and of cancellation with
 the date of the bill, and a composition dealer with the tax charged. If all agree, the supplier can be remembered in the browser, and the next bill with this name and GSTIN needs no second look. Nothing is sent anywhere.
 `tests/test_portal.py` reads answers that we made up with the labels of [the portal's manual](https://tutorial.gst.gov.in/userguide/taxpayersdashboard/Search_Taxpayer_manual.htm), in two layouts.
-**It has not been tried with an answer copied from the real portal yet.**
+**Tried once on the real portal, 28 December 2026:** we searched the made-up GSTIN of an example invoice, the portal answered that the number is invalid, and the page first took that for a copying mistake. It now warns that nobody is registered under the number. **It has not been tried with the answer for a registered seller yet.**
 
 ### When something is missing
 

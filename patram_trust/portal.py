@@ -85,6 +85,9 @@ def compare(pasted: str, values: dict, who: str = "seller") -> dict:
     def add(level, text, *keys):
         found.append({"level": level, "text": text, "keys": list(keys)})
 
+    if re.search(r"GSTIN\s*/\s*UIN that you have entered is invalid", str(pasted or ""), re.I):          # the portal's own words for a number it does not know
+        add("contradiction", "the GST portal answered that this GSTIN is invalid: compare the number with the paper; if it was read right, nobody is registered under it", f"{who}_gstin")
+        return {"said": said, "found": found, "agrees": False, "party": None}
     if not ({"legal", "status", "since"} & set(said)):
         add("unusual", "this does not read like the portal's answer; copy everything from \"Legal Name of Business\" down to \"Principal Place of Business\"")
         return {"said": said, "found": found, "agrees": False, "party": None}
