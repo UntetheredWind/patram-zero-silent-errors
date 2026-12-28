@@ -15,6 +15,7 @@ Paths such as `outputs/day5/...` are files of our own runs; `python scripts/save
 - [x] Day 5, part 2: fresh stress pages, Patram's own doubt, CORD (see below); SROIE and real pharmacy bills (scores in the README)
 - [x] After that: a command for anyone's own document, the demo, Patram's newer features, 350 new pages with the final rules, settling and saving, the memory of suppliers. All of this is in the
   README under "What we changed after the first scores".
+- [x] 27 December: a small model that reads one sentence, tried and dropped. It is not in the checks; numbers in [changes.md](changes.md).
 
 ## Day 5, part 1: stress sets
 
@@ -522,6 +523,7 @@ on two T4 GPUs, 2.5 minutes a page. No page was looked at and no rule changed be
 | `patram_trust/slip.py` | Mandi slips: prompts, sums, three readings compared, and the decision |
 | `scripts/evaluate.py` | **One command, one table:** silent errors on every invoice set (no GPU, seconds) |
 | `scripts/make_outside_invoices.py`, `score_outside.py` | 84 GST invoices made by somebody else: choose, download, notebook, score |
+| `patram_trust/sentence.py`, `scripts/train_sentence.py`, `make_sentence_notebook.py`, `tests/test_sentence.py` | A small looped model that reads one sentence: tried and dropped, no weights here. The code to repeat it |
 | `scripts/make_bill_guide.py` | Six handwritten bills to copy, with the answer key fixed beforehand |
 | `scripts/make_slip_set.py`, `make_slip_notebook.py`, `score_slips.py` | Day 4 handwritten slips: build the set, run on Kaggle, score |
 | `patram_trust/synth/damage.py` | Blur, skew and photocopy damage at fixed strengths |

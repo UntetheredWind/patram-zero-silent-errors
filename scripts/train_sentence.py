@@ -109,9 +109,9 @@ def baseline(d: dict) -> dict:
     return {"1% false alarms": measure(p, d["val"], 0.99), "0.5% false alarms": measure(p, d["val"], 0.995)}
 
 
-def augment(text: str, trick: int, r: random.Random) -> str:
+def augment(text: str, trick: int, r: random.Random, crop: float = 0.25) -> str:
     """Sometimes only a part of the message, as the keyword would cut it out, and sometimes the letters a reading of a photo gets wrong."""
-    if r.random() < 0.25:
+    if r.random() < crop:
         parts = [p for p in passages(text) if GATE.search(p)] if trick else passages(text)
         text = r.choice(parts) if parts else text
     x = r.random()
@@ -125,8 +125,9 @@ def augment(text: str, trick: int, r: random.Random) -> str:
     return text
 
 
-def train(name: str, d: dict, kinds: list[str], out: Path, minutes: float, epochs: int, log) -> dict:
+def train(name: str, d: dict, kinds: list[str], out: Path, minutes: float, epochs: int, log, lr: float = 2e-3, warmup: int = 200, kind_weight: float = 0.3, crop: float = 0.25) -> dict:
     import torch
+    from sklearn.metrics import roc_auc_score
     from torch import nn
 
     width, heads, loops, shared = SIZES[name]
@@ -189,30 +190,32 @@ def train(name: str, d: dict, kinds: list[str], out: Path, minutes: float, epoch
     weights = sum(p.numel() for p in model.parameters())
     rows, size = d["train"], 256
     steps = epochs * math.ceil(len(rows) / size)
-    opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=0.01)
-    plan = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 200) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps))))
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+    plan = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / warmup) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps))))
     scaler = torch.amp.GradScaler(enabled=dev == "cuda")
     kind_of = {k: i for i, k in enumerate(kinds)}
     val_texts = [x[0] for x in d["val"]]
+    val_y = np.array([x[1] for x in d["val"]])
+    hard = np.array([x[3] in ("scam", "safe") for x in d["val"]])          # tricks against the harmless messages most like them
     start, best, history = time.time(), None, []
     for epoch in range(epochs):
         model.train()
         order = list(range(len(rows)))
         r.shuffle(order)
-        texts = {i: augment(rows[i][0], rows[i][1], r) for i in order}
+        texts = {i: augment(rows[i][0], rows[i][1], r, crop) for i in order}
         chunks = [sorted(order[i:i + size * 50], key=lambda i: len(texts[i])) for i in range(0, len(order), size * 50)]          # similar lengths together
         batches = [c[i:i + size] for c in chunks for i in range(0, len(c), size)]
         r.shuffle(batches)
-        total = 0.0
+        total, ones, kinds_ = 0.0, 0.0, 0.0
         for idx in batches:
             ids = torch.from_numpy(sentence.encode([texts[i] for i in idx]).astype(np.int64)).to(dev)
             y = torch.tensor([rows[i][1] for i in idx], device=dev)
             fam = torch.tensor([kind_of.get(rows[i][2], 0) if rows[i][1] else -100 for i in idx], device=dev)
             with torch.autocast(dev, enabled=dev == "cuda"):
                 two, which = model(ids)
-                loss = nn.functional.cross_entropy(two.float(), y, label_smoothing=0.05)
-                if (fam >= 0).any():
-                    loss = loss + 0.3 * nn.functional.cross_entropy(which.float(), fam, ignore_index=-100)
+                one = nn.functional.cross_entropy(two.float(), y, label_smoothing=0.05)
+                kind = nn.functional.cross_entropy(which.float(), fam, ignore_index=-100) if (fam >= 0).any() else one * 0
+                loss = one + kind_weight * kind
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
@@ -220,10 +223,15 @@ def train(name: str, d: dict, kinds: list[str], out: Path, minutes: float, epoch
             scaler.step(opt)
             scaler.update()
             plan.step()
-            total += float(loss)
-        got = measure(scores(model, val_texts), d["val"], 0.99)
-        history.append({"epoch": epoch + 1, "loss": round(total / len(batches), 4), "minutes": round((time.time() - start) / 60, 1)} | got)
-        log(f"  {name}, epoch {epoch + 1}: loss {history[-1]['loss']}, tricks caught {got['tricks caught']:.1%}, {history[-1]['minutes']} min")
+            total, ones, kinds_ = total + float(loss), ones + float(one), kinds_ + float(kind)
+        p = scores(model, val_texts)
+        got = measure(p, d["val"], 0.99)
+        # Area under the curve does not depend on the threshold: 1.0 is perfect, 0.5 is guessing.
+        more = {"loss, trick or harmless": round(ones / len(batches), 4), "loss, kind of trick": round(kinds_ / len(batches), 4),
+                "auc": round(float(roc_auc_score(val_y, p)), 4), "auc, scam against safe": round(float(roc_auc_score(val_y[hard], p[hard])), 4)}
+        history.append({"epoch": epoch + 1, "loss": round(total / len(batches), 4), "minutes": round((time.time() - start) / 60, 1)} | got | more)
+        log(f"  {name}, epoch {epoch + 1}: loss {history[-1]['loss']} (trick or harmless {more['loss, trick or harmless']}, kind {more['loss, kind of trick']}), "
+            f"tricks caught {got['tricks caught']:.1%}, auc {more['auc']}, scam against safe {more['auc, scam against safe']}, {history[-1]['minutes']} min")
         if best is None or got["tricks caught"] > best[0]:
             best = (got["tricks caught"], epoch + 1, {k: v.detach().clone() for k, v in model.state_dict().items()})
         if (time.time() - start) / 60 > minutes:
@@ -259,6 +267,11 @@ def main(argv=None) -> None:
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--minutes", type=float, default=8.0, help="at most this long for one size")
     ap.add_argument("--epochs", type=int, default=10)
+    ap.add_argument("--lr", type=float, default=2e-3, help="the largest learning rate")
+    ap.add_argument("--warmup", type=int, default=200, help="steps until the learning rate is at its largest")
+    ap.add_argument("--only", nargs="+", choices=list(SIZES), help="train these sizes only")
+    ap.add_argument("--kind-weight", type=float, default=0.3, help="how much the kind of trick counts in the loss; 0 switches it off")
+    ap.add_argument("--crop", type=float, default=0.25, help="how often only one passage of a message is shown; 0 switches it off")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     lines = []
@@ -276,10 +289,12 @@ def main(argv=None) -> None:
                "rules of anomalies.py": measure(np.array([float(rules(r[0])) for r in d["val"]]), d["val"]), "letter groups, logistic regression": baseline(d)}
     log(f"rules: {results['rules of anomalies.py']}")
     log(f"letter groups: {results['letter groups, logistic regression']['1% false alarms']}")
-    sizes = ["loop 96 x6"] if a.smoke else list(SIZES)
+    sizes = ["loop 96 x6"] if a.smoke else a.only or list(SIZES)
+    results["settings"] = {"lr": a.lr, "warmup": a.warmup, "epochs": a.epochs, "minutes": a.minutes, "kind weight": a.kind_weight, "crop": a.crop}
+    log(f"settings: {results['settings']}")
     best = None
     for name in sizes:
-        results[name], p = train(name, d, kinds, a.out, 0.5 if a.smoke else a.minutes, 1 if a.smoke else a.epochs, log)
+        results[name], p = train(name, d, kinds, a.out, 0.5 if a.smoke else a.minutes, 1 if a.smoke else a.epochs, log, a.lr, a.warmup, a.kind_weight, a.crop)
         log(f"{name}: {results[name]['weights']:,} weights, {results[name]['MB with one byte per weight']} MB, {results[name]['1% false alarms']}")
         (a.out / "metrics.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
         if best is None or results[name]["1% false alarms"]["tricks caught"] > best[0]:
