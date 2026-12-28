@@ -1,9 +1,12 @@
-"""Record the demo for the video: clicks through the real page at speaking pace. No sound; you add your voice.
+"""Record the demo for the video: clicks through the eight-step tour on the real page at speaking pace.
 
-    python scripts/record_demo.py --bill photo.jpg          # with a live reading through the Patram API (needs a key)
-    python scripts/record_demo.py                           # without that scene
+    python scripts/record_demo.py                           # silent, you add your voice; step 8 only shows the form
+    python scripts/record_demo.py --bill photo.jpg          # step 8 reads this bill live through the Patram API (needs a key)
+    uv run --isolated --no-project --python 3.12 --with kokoro --with pip --with "torch==2.8.*" --with playwright --with numpy --with pillow \
+        --with opencv-python-headless python -u scripts/record_demo.py --voice          # Kokoro speaks it, and each scene lasts as long as its line
 
-Writes to outputs/video/: demo.mp4 (silent, 1920 x 1080), voice.md (what to say, and when) and demo.srt (subtitles). Needs Microsoft Edge or Google Chrome.
+Writes to outputs/video/: demo.mp4 (1920 x 1080), voice.md (what to say, and when) and demo.srt (subtitles). With --voice demo.mp4 has the voice
+and demo_silent.mp4 is the picture alone; this needs ffmpeg. Needs Microsoft Edge or Google Chrome.
 Everything on screen is real: the page, the checks, the output of evaluate.py. Only the waiting for the API is cut, and the picture says so.
 """
 from __future__ import annotations
@@ -13,6 +16,7 @@ import asyncio
 import base64
 import html
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -25,6 +29,8 @@ sys.path.insert(0, str(ROOT))
 from playwright.async_api import async_playwright  # noqa: E402
 
 OUT, SIZE, PACE = ROOT / "outputs/video", (1440, 810), 2.15          # words a second
+AFTER, LIMIT = 0.45, 178.0          # with --voice: seconds a scene stays after its line; the film may not be longer (the hackathon allows 3:00)
+PORTAL = "The GSTIN/UIN that you have entered is invalid. Please enter a valid GSTIN/UIN."          # the real portal's words for our made-up number
 POINTER = """addEventListener('DOMContentLoaded', () => {
   const p = document.createElement('div'); p.id = 'pointer';
   p.innerHTML = '<svg width="26" height="32" viewBox="0 0 26 32"><path d="M2 2v24l6-6 4 10 5-2-4-9h9z" fill="#111" stroke="#fff" stroke-width="2"/></svg>';
@@ -37,10 +43,10 @@ POINTER = """addEventListener('DOMContentLoaded', () => {
 class Film:
     """Frames of the page with their time in the film. Time spent in `cut()` is not in it."""
 
-    pace = PACE
+    pace, voice = PACE, None          # voice: speak() of scripts/voice_demo.py with --voice
 
     def __init__(self, page, session):
-        self.page, self.session, self.frames, self.off, self.gone, self.spoken = page, session, [], False, 0.0, []
+        self.page, self.session, self.frames, self.off, self.gone, self.spoken, self.voiced, self.cue = page, session, [], False, 0.0, [], [], None
         self.at = (700.0, 420.0)
 
     async def roll(self) -> None:
@@ -77,12 +83,22 @@ class Film:
             await self.page.mouse.click(x, y)
 
     async def say(self, text: str, *moves) -> None:
-        """One scene: the moves start at once, and the scene lasts as long as it takes to say the text."""
-        begin = self.now()
+        """One scene: the moves start at once, and the scene lasts as long as it takes to say the text.
+        If a move clicks a button of the tour, the words start as the pointer sets off for it and not before: the voice does not run far ahead of the picture."""
+        begin, self.cue = self.now(), None
         for m in moves:
             await m() if callable(m) else await asyncio.sleep(m)
         text = text() if callable(text) else text
-        end = begin + len(text.split()) / self.pace + 1.0
+        begin = self.cue if self.cue is not None else begin
+        if self.voice:
+            await asyncio.sleep(0.2)          # the last frames of the moves arrive before the cut
+            marks: list = []
+            sound = asyncio.ensure_future(asyncio.to_thread(self.voice, text, marks))
+            await self.cut(sound)          # making the speech is not part of the film
+            self.voiced.append((sound.result(), marks))
+            end = max(self.now(), begin + marks[-1][1]) + AFTER
+        else:
+            end = begin + len(text.split()) / self.pace + 1.0
         while self.now() < end:
             await asyncio.sleep(0.05)
         self.spoken.append((begin, self.now(), text))
@@ -90,7 +106,6 @@ class Film:
 
 async def act(film: Film, home: str, bill: Path | None, table: str, team: str, repo: str) -> None:
     page = film.page
-    pick = lambda title: page.locator("#pick button", has_text=title).first  # noqa: E731
     find = page.locator
     settled = lambda: page.wait_for_function("document.getElementById('busy').textContent === '' && !document.getElementById('result').hidden")  # noqa: E731
 
@@ -105,51 +120,96 @@ async def act(film: Film, home: str, bill: Path | None, table: str, team: str, r
     def ring(selector: str, on: bool = True):
         return page.evaluate("([s, on]) => document.querySelectorAll(s).forEach(e => { e.style.outline = on ? '3px solid #d9480f' : ''; e.style.outlineOffset = '3px'; })", [selector, on])
 
-    async def open_bill(title: str):
-        await ring("#played", False)
+    async def step(n: int, shows: str):
+        """Click button n of the tour and wait until the page shows what that step is there for; a step that does not get there stops the recording."""
+        await ring("#played, #paper .paper, #odd .paper, #portal details, #portal-said li, #fool .sw, #wrong li, #rows tr", False)
+        await page.evaluate("document.querySelector('#portal details')?.removeAttribute('open')")          # step 5's answer must not stay in the next steps' picture
         await top()
-        await pick(title).evaluate("e => e.scrollIntoView({behavior: 'smooth', block: 'nearest', inline: 'center'})")          # the row of bills is wider than the page
-        await asyncio.sleep(0.5)
-        await film.go(pick(title))
-        await settled()
-        assert await pick(title).get_attribute("aria-pressed") == "true", f"{title} is not open"
+        button = find("#steps button").nth(n - 1)
+        film.cue = film.now()          # the words start as the pointer sets off for the button
+        await film.go(button)
+        await page.wait_for_function(f"!document.getElementById('busy').textContent && ({shows})", timeout=60000)
+        print(f"reached: {await button.inner_text()}", flush=True)
+        await asyncio.sleep(0.8)
 
-    # off camera: the page is loaded, and the supplier's bill is finished, as on another day
+    counts = {}
+
+    async def count():
+        await page.wait_for_selector("#played .key b", timeout=60000)
+        counts["n"] = [int(x.split()[0]) for x in await find("#played .key b").all_inner_texts()]
+        await ring("#played")
+
+    def counted() -> str:
+        return "{} corrected, {} held for a person, {} got through.".format(*counts["n"][:2], counts["n"][2] or "none")
+
+    # off camera: the page is loaded, on the ordinary invoice
     await page.goto(home)
     await settled()
-    await pick("A bill to remember").click()
-    await settled()
-    await find("#xlsx").click()
-    await page.wait_for_function("document.getElementById('saved').textContent !== ''")
-    await pick("An ordinary invoice").click()
+    await find("#pick button", has_text="An ordinary invoice").click()
     await settled()
     await page.mouse.move(*film.at)
     await asyncio.sleep(0.5)
     await film.roll()
 
-    await film.say("This is an ordinary GST invoice. Patram 1.5 read 36 values from it. One of them is wrong. Nothing tells you that, or which one. In a shop, that number goes straight into the books.",
-                   3.5, lambda: film.go(find("#plain"), False), lambda: ring(".two .box:first-child"), 5, lambda: ring(".two .box:first-child", False))
-    await film.say("Our checks find it. Patram read 88,080. But 14 times 5,220 is 73,080, the totals agree, and Patram's second reading shows it too. So it is corrected, with the reason next to it.",
-                   lambda: film.go(find("#t-fool")), 0.8, lambda: look("#rows tr"), lambda: ring("#rows tr:first-child"), lambda: film.go(find("#rows tr").first, False, 0.75), 7, lambda: ring("#rows tr:first-child", False))
-    played = {}
+    await film.say("A wrong number can reach your books in four ways. Patram 1.5 read this invoice. One value is wrong, and nothing says so.",
+                   2.5, lambda: film.go(find("#plain"), False), lambda: ring(".two .box:first-child"), 4, lambda: ring(".two .box:first-child", False))
+    await film.say("First, Patram misreads. Here the sums did not fit, and another of Patram's own readings showed the right amount. So the number is corrected, and the page says so.",
+                   lambda: step(1, "now.id === 'inv_0037' && mode === 'fool' && !document.getElementById('result').hidden"), lambda: look("#rows tr"),
+                   lambda: ring("#rows tr:first-child"), lambda: film.go(find("#rows tr").first, False, 0.75))
+    got = {}
+
+    async def fooled():
+        got["one"] = await page.evaluate("Object.values(latest.outcomes)[0]")
+        await look("#rows tr")
+        await ring("#rows tr:first-child")
 
     async def hundred():
+        await look(".tabs", "start")
         await film.go(find("#many"))
-        await page.wait_for_selector("#played .key b", timeout=60000)
-        played["n"] = [int(x.split()[0]) for x in await find("#played .key b").all_inner_texts()]
-        await ring("#played")
+        await count()
 
-    await film.say(lambda: "Let us try to fool it. I change one digit, as if Patram had misread it. Caught. Now a hundred times: {} corrected, {} held for a person, {} got through.".format(*played["n"][:2], played["n"][2] or "none"),
-                   lambda: look(".tabs"), 1.2, lambda: film.go(find("#one")), 4.2, hundred)
-    await film.say("Sometimes the reader is right and the bill is wrong. 283 times 1,000 is not 2 lakh 86 thousand. A language model may quietly repair that. We tell you to dispute the bill.",
-                   lambda: open_bill("The bill itself is wrong"), lambda: ring("#paper .paper"), lambda: film.go(find("#paper .paper").first, False, 0.3))
-    if bill:
-        got = {}
+    told = {"corrected": "It is caught and corrected.", "held": "It is caught, and a person is asked.", "through": "This one got through."}
+    await film.say(lambda: f"Now we do it by hand. One digit is changed, as if Patram had misread it. {told[got['one']]}",
+                   lambda: step(2, "Object.keys(latest?.outcomes || {}).length === 1"), fooled)
+    await film.say(lambda: f"Now a hundred misreads, one at a time. {counted()}", hundred)
+    await film.say("Second, the bill itself is wrong. Patram read it right, but the printed sum does not work out. We correct nothing: that is between you and the seller. All 30 new misprinted bills were held back.",
+                   lambda: step(3, "now.id === 'fresh_misprint-line-04' && document.querySelector('#paper b')"), lambda: look(".two", "start"),
+                   lambda: ring("#paper .paper"), lambda: film.go(find("#paper .paper").first, False, 0.3))
+    await film.say("Third, the paper is not what it seems. A line on this invoice gives orders to AI readers. Patram did not follow it, and the page warns you.",
+                   lambda: step(4, "now.id === 'hidden-plain-06' && /orders to an AI reader/.test(document.getElementById('odd').textContent)"),
+                   lambda: ring("#odd .paper"), lambda: film.go(find("#odd li").first, False, 0.3))
+    await film.say("No sum can tell whether this GSTIN belongs to this seller. So you search the GST portal and paste its answer, and the page compares.",
+                   lambda: step(5, "now.id === 'inv_0037' && document.querySelector('#portal details')?.open"),
+                   lambda: ring("#portal details"), lambda: film.go(find("#pasted"), False))
 
+    async def paste():
+        await ring("#portal details", False)
+        await film.go(find("#pasted"))
+        await find("#pasted").fill(PORTAL)
+        await film.go(find("#compare"))
+        await page.wait_for_selector("#portal-said li", timeout=60000)
+        warning = await find("#portal-said").inner_text()
+        assert "this GSTIN is invalid" in warning, f"the page did not warn about the portal's answer: {warning}"
+        await look("#portal-said")
+        await ring("#portal-said li")
+
+    await film.say("Tried on the real portal, it called our made-up number invalid, and the page warns.", paste)
+    await film.say("Fourth, the person fixing it slips. Somebody typed too much into the total. The sums run again on what was typed, and the bill cannot be saved until someone has looked.",
+                   lambda: step(6, "mode === 'save' && state?.problems.length && document.getElementById('xlsx').disabled"), lambda: look("#wrong"),
+                   lambda: ring("#wrong li"), lambda: film.go(find("#wrong li").first, False, 0.3))
+    await film.say("Now, what still gets past us. Patram reads every bill twice, and sometimes it makes the same mistake both times. We plant that here, a hundred times, one value at a time.",
+                   lambda: step(7, "document.querySelector('#played .key b')"), lambda: look(".tabs", "start"), lambda: ring("#fool .sw"))
+    await film.say(lambda: f"{counted()} Where no sum touches a value, like a date or a code, the mistake passes. That is why we do not claim zero.",
+                   count, lambda: look("#played"))
+
+    if not bill:
+        await film.say("Last, your own bill. Add a Patram API key, and a photo or a PDF. Patram reads it live, with no GPU.",
+                       lambda: step(8, "!document.getElementById('own').hidden"), lambda: ring("#own"), lambda: film.go(find("#go"), False))
+    else:
         async def live():
-            await top()
-            await film.go(pick("Your own bill"), False)
-            await page.set_input_files("input[type=file]", str(bill))
+            await step(8, "true")
+            await page.evaluate("tab('save', false)")
+            await page.set_input_files("#pick input[type=file]", str(bill))
             await asyncio.sleep(3)
             got["s"] = 3 + await film.cut(page.wait_for_function("document.getElementById('busy').textContent === '' || /failed/i.test(document.getElementById('busy').textContent)", timeout=300000))
             assert await find("#busy").inner_text() == "", await find("#busy").inner_text()
@@ -159,44 +219,26 @@ async def act(film: Film, home: str, bill: Path | None, table: str, team: str, r
             await film.go(find("#ours"), False)
             await ring(".two .box:last-child")
 
-        await film.say(lambda: f"Now a bill from outside the demo. Patram reads it live, through BharatGen's API, so no GPU is needed. {got['text'].replace(',', ' and').replace('0 to check', 'none to check')}.", 1.5, live, 3)
+        await film.say(lambda: f"Last, your own bill. Patram reads it live, through BharatGen's API, so no GPU is needed. {re.sub(r'\b0 to check', 'none to check', got['text'].replace(',', ' and'))}.", live, 3)
         await page.evaluate("document.getElementById('cutnote').remove()")
-    known = find(".fix button", has_text="Known:")
-
-    async def settle_rest():
-        while await find("#rows tr.open .fix button").count() and not await find("#wrong input").count():
-            await page.evaluate("document.querySelector('#rows tr.open .fix button').click()")
-            await settled()
-            await asyncio.sleep(0.35)
-
-    await film.say("This photo is badly blurred. But the supplier is known from an earlier bill, so its GSTIN is one click. And look: this bill was saved before, so do not pay it twice. The reasons come in Hindi too. Then it goes to Excel.",
-                   lambda: open_bill("Badly blurred"), lambda: film.go(find("#t-save")), settled, lambda: look(".tabs", "start"), 0.6, lambda: film.go(known.first), settled, 0.8, lambda: film.go(known.first), settled, 0.4, settle_rest,
-                   lambda: ring("#wrong li"), lambda: film.go(find("#wrong li"), False, 0.3), 2.2, lambda: page.evaluate("document.getElementById('lang').click()"), 3.2,
-                   lambda: film.go(find("#wrong input")), 0.4, lambda: film.go(find("#xlsx")), 1.0)
-    await page.evaluate("document.getElementById('lang').click()")
 
     sheet = lambda body: f"<!doctype html><meta charset=utf-8><style>body{{margin:0;height:100vh;box-sizing:border-box;font-family:system-ui,'Segoe UI'}}</style>{body}"  # noqa: E731
     pointer = POINTER.replace("addEventListener('DOMContentLoaded', () => {", "(() => {", 1).rstrip(";").removesuffix("})") + "})();"
-    await page.set_content(sheet(f"<body style='background:#14171c;color:#dfe3e8;padding:60px 60px'><pre style='font:17px/1.9 Consolas,monospace;margin:0;white-space:pre-wrap'>{table}</pre>"))
+    await page.set_content(sheet(f"<body style='background:#14171c;color:#dfe3e8;padding:60px 40px'><pre style='font:15px/1.9 Consolas,monospace;margin:0;white-space:pre-wrap'>{table}</pre>"))
     await page.evaluate(pointer)
-    await film.say("Does it work beyond a demo? We froze our rules before Patram read each test, and scored once. On 24,000 values, Patram alone gave 1,054 wrong ones without a warning. 185 got past us. "
-                   "With the final rules, on 84 invoices we did not make: 88 wrong, and none got past us. One command recomputes this in seconds.", 8, lambda: ring("#all"), 6, lambda: ring("#all", False), lambda: ring("#new"))
-    await page.goto(home)
-    await settled()
-
-    async def code():
-        row = find("#rows tr", has=page.locator("input[aria-label='line 2, HSN']")).first
-        await row.evaluate("e => { e.scrollIntoView({behavior: 'smooth', block: 'center'}); e.style.outline = '3px solid #d9480f'; }")
-        await asyncio.sleep(0.8)
-        await film.go(row, False, 0.35)
-
-    await film.say("This one got past us at first: an HSN code, misread the same way twice. No sum contains it. We list all 185, each with its cause.",
-                   lambda: open_bill("One that got past us"), code)
+    await film.say("These are the results. Ten tests. For each one we froze our rules before Patram read it, and scored once.")
+    await film.say("In all, 23,832 values. Patram alone got 1,054 wrong, with no warning. Our checks stopped more than four in five of those: 185 still got through. "
+                   "And 90.7% of all values needed no person.", lambda: ring("#all"))
+    await film.say("On 84 invoices we did not make ourselves, none got past us.", lambda: ring("#all", False), lambda: ring("#new"))
+    await film.say("One command recomputes every number here.", lambda: ring("#new", False), lambda: ring("#same"))
+    card = lambda body: sheet(f"<body style='background:#f6f4ef;display:grid;place-content:center;text-align:center;color:#1c1b1a'>{body}")  # noqa: E731
+    await page.set_content(card("<p style='font-size:30px;margin:0'>Asked to mark its own doubts, Patram marked</p><h1 style='font-size:150px;margin:20px 0'>3 of 111</h1>"
+                                "<p style='font-size:30px;margin:0'>wrong values.</p>"))
+    await film.say("One more number. Asked to mark its own doubts, Patram marked only 3 of 111 wrong values.")
     lines = "".join(f"<div style='font-size:22px;color:#5d5a55;margin-top:10px'>{html.escape(x)}</div>" for x in (team, repo) if x)
-    await page.set_content(sheet("<body style='background:#f6f4ef;display:grid;place-content:center;text-align:center;color:#1c1b1a'><h1 style='font-size:64px;margin:0'>Zero silent errors</h1>"
-                                 f"<p style='font-size:28px;margin:18px 0 26px'>Patram reads. The bill checks.<br>A person looks only where it matters.</p>{lines}"))
-    await film.say("We also told Patram to mark what it was unsure of. It marked 3 of 111 wrong values. So do not ask the model if it is right. Let the bill prove it. "
-                   "Patram reads. The bill checks. A person looks only where it matters.")
+    await page.set_content(card("<h1 style='font-size:64px;margin:0'>Zero silent errors</h1>"
+                                f"<p style='font-size:28px;margin:18px 0 26px'>Patram reads. The bill checks.<br>A person looks only where it matters.</p>{lines}"))
+    await film.say("So let the bill prove it. Patram reads. The bill checks. A person looks only where it matters.")
 
 
 JOIN = """async ([frames, end]) => {
@@ -271,14 +313,16 @@ async def join(film: Film) -> Path:
 def texts(film: Film) -> None:
     clock = lambda t: f"{int(t // 60)}:{int(t % 60):02}"  # noqa: E731
     stamp = lambda t: f"{int(t // 3600):02}:{int(t % 3600 // 60):02}:{int(t % 60):02},{int(t % 1 * 1000):03}"  # noqa: E731
-    say = ["# What to say\n", "Play demo.mp4 without sound and read along. The numbers are the ones in this recording.\n", "| From | Say |", "|---|---|"] + [f"| {clock(a)} | {t} |" for a, _, t in film.spoken]
+    picture = "demo_silent.mp4" if film.voiced else "demo.mp4 without sound"
+    say = ["# What to say\n", f"Play {picture} and read along. The numbers are the ones in this recording.\n", "| From | Say |", "|---|---|"] + [f"| {clock(a)} | {t} |" for a, _, t in film.spoken]
     (OUT / "voice.md").write_text("\n".join(say) + f"\n\nEnds at {clock(film.spoken[-1][1])}. The limit is 3:00.\n", encoding="utf-8")
     out, n = [], 0
-    for a, b, t in film.spoken:                                     # subtitles of at most 12 words
+    said = [(a + x, a + y, s) for (a, _, _), (_, marks) in zip(film.spoken, film.voiced) for x, y, s in marks]          # each sentence, when it is spoken
+    for a, b, t in said or [(a, b - 0.6, t) for a, b, t in film.spoken]:          # subtitles of at most 12 words
         words, step = t.split(), 12
         for i in range(0, len(words), step):
             n += 1
-            x, y = (a + (b - a - 0.6) * k / len(words) for k in (i, min(i + step, len(words))))
+            x, y = (a + (b - a) * k / len(words) for k in (i, min(i + step, len(words))))
             out.append(f"{n}\n{stamp(x)} --> {stamp(y)}\n{' '.join(words[i:i + step])}\n")
     (OUT / "demo.srt").write_text("\n".join(out), encoding="utf-8")
 
@@ -289,16 +333,42 @@ def real_output() -> str:
     if r.returncode:
         sys.exit("evaluate.py --check does not reproduce the published numbers")
     lines = r.stdout.splitlines()
-    rows = [[c.strip().replace("**", "") for c in x.strip("|").split("|")] for x in lines if x.startswith("|")][:12]
+    rows = [[c.strip().replace("**", "") for c in x.strip("|").split("|")] for x in lines if x.startswith("|")][:13]
     rows = [r for r in rows if not set("".join(r)) <= {"-"}]
     rows[0] = ["test, scored once with frozen rules", "", "values", "wrong, Patram alone", "wrong, with our checks", "accepted", "right"]
-    keep = [[r[0][:62], *r[2:]] for r in rows]
+    keep = [[r[0][:78], *r[2:]] for r in rows]
+    assert keep[-1][0] == "All", "the first table of evaluate.py has changed"
+    outside = [r for r in keep if r[0].startswith("84 ")]          # the words of the film name these numbers: the table must show them
+    assert len(keep) == 12 and {"23,832", "1,054", "185", "90.7%"} <= set(keep[-1]) and len(outside) == 1 and outside[0][3] == "0", "the film's words no longer match the table"
     wide = [max(len(r[i]) for r in keep) for i in range(len(keep[0]))]
     text = []
     for r in keep:
         line = html.escape("  ".join(c.ljust(w) if i == 0 else c.rjust(w) for i, (c, w) in enumerate(zip(r, wide))))
-        text.append(f"<span id=all>{line}</span>" if r[0] == "All" else f"<span id=new>{line}</span>" if r[0].startswith("100 new") else line)
-    return "<b style='color:#7ee787'>&gt; python scripts/evaluate.py --check</b>\n\n" + "\n".join(text) + f"\n\n{html.escape(lines[-1])}"
+        text.append(f"<span id=all>{line}</span>" if r[0] == "All" else f"<span id=new>{line}</span>" if r[0].startswith("84 ") else line)
+    return "<b style='color:#7ee787'>&gt; python scripts/evaluate.py --check</b>\n\n" + "\n".join(text) + f"\n\n<span id=same>{html.escape(lines[-1])}</span>"
+
+
+def with_voice(film: Film, picture: Path) -> Path:
+    """The speech laid under the picture, each line at the start of its scene."""
+    import numpy as np
+    from scripts.voice_demo import RATE
+    length = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(picture)]))
+    track = np.zeros(int(length * RATE), dtype=np.float32)
+    for (begin, _, _), (sound, _) in zip(film.spoken, film.voiced):
+        at = int(begin * RATE)
+        part = sound[:len(track) - at]
+        track[at:at + len(part)] += part
+    out = OUT / "demo.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(picture), "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
+                    "-t", f"{length:.3f}", str(out)], input=track.tobytes(), check=True)
+    return out
+
+
+def timing(film: Film) -> None:
+    print(f"{'scene':>5}  {'start':>6}  {'speech':>6}  {'scene':>6}  {'silence after':>13}  first words")
+    for i, ((a, b, t), (_, marks)) in enumerate(zip(film.spoken, film.voiced), 1):
+        print(f"{i:>5}  {a:6.1f}  {marks[-1][1]:6.1f}  {b - a:6.1f}  {b - a - marks[-1][1]:13.1f}  {t[:40]}")
 
 
 def main() -> None:
@@ -308,8 +378,13 @@ def main() -> None:
     ap.add_argument("--pace", type=float, default=PACE, help="words a second")
     ap.add_argument("--team", default="")
     ap.add_argument("--repo", default="")
+    ap.add_argument("--voice", action="store_true", help="speak the words with Kokoro (scripts/voice_demo.py); each scene lasts as long as its line")
+    ap.add_argument("--no-join", action="store_true", help="only walk through, for tuning: no film is written")
     a = ap.parse_args()
     Film.pace = a.pace
+    if a.voice:
+        from scripts.voice_demo import speak
+        Film.voice = staticmethod(speak)
     OUT.mkdir(parents=True, exist_ok=True)
     from scripts import demo
     server = demo.main(["--no-browser", "--port", "0"] + (["--api"] if a.bill else []))
@@ -317,8 +392,19 @@ def main() -> None:
     film = asyncio.run(record(f"http://127.0.0.1:{server.server_port}/", a, real_output()))
     server.shutdown()
     texts(film)
-    print(f"{len(film.frames)} frames, {film.spoken[-1][1]:.0f} s; now joining them, which takes as long again", flush=True)
+    end = film.spoken[-1][1]
+    long = a.voice and end + 0.3 > LIMIT          # the joined film is 0.3 s longer than its last scene
+    if long or a.no_join:
+        if a.voice:
+            timing(film)
+        if long:
+            sys.exit(f"the film would be {end + 0.3:.1f} s long, the most is {LIMIT:.0f}: shorten the words")
+        return print(f"{end:.1f} s; not joined")
+    print(f"{len(film.frames)} frames, {end:.0f} s; now joining them, which takes as long again", flush=True)
     path = asyncio.run(join(film))
+    if a.voice:
+        path = with_voice(film, path.replace(OUT / f"demo_silent{path.suffix}"))
+        timing(film)
     print(f"{path.relative_to(ROOT)}, {path.stat().st_size / 1e6:.0f} MB")
 
 
