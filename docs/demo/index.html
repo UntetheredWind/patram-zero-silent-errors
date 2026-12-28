@@ -461,7 +461,7 @@ function frame() {          // everything around the bill, in the language chose
   }
   $("foot").textContent = [T("Patram's answers were saved from real runs of Patram 1.5 7B at full precision. A changed value keeps the high confidence Patram had in the right one, so nothing gives it away."),
     server ? T("The checks run on this computer.") : T("The checks run in your browser; nothing is sent anywhere."),
-    T("Invoices and the slip are synthetic. Hindi credit note: hyperbots-inc/synthetic-hindi-business-documents, CC BY 4.0. Receipt: CORD v2, CC BY 4.0."),
+    T("The invoices are synthetic. The slip was written by hand for our test, with made-up names. Hindi credit note: hyperbots-inc/synthetic-hindi-business-documents, CC BY 4.0. Receipt: CORD v2, CC BY 4.0."),
     lang === "hi" ? T("The Hindi was written with an AI model.") : ""].join(" ");
 }
 $("lang").onclick = () => {

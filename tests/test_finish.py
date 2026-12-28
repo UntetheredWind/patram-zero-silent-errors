@@ -61,17 +61,22 @@ def saving() -> None:
 
 def typing_slips() -> None:
     """A person changes one digit while settling a number or a GSTIN of a GST invoice, a slip or a receipt: do the final sums notice?"""
-    rng, seen, missed = random.Random(3), 0, []
-    for name, kind in (("inv_0037", "gst"), ("hidden-plain-06", "gst"), ("gemini_02", "slip"), ("validation-021", "receipt")):
+    rng, seen, missed, near = random.Random(3), 0, [], []
+    for name, kind in (("inv_0037", "gst"), ("hidden-plain-06", "gst"), ("real_06", "slip"), ("validation-021", "receipt")):
         rows = settle(EXAMPLES[name], {})
         fine = {r["key"]: r["read"] for r in rows if r["by"] is None}
+        if name == "real_06":                                         # Patram took the net weight for the bags: as read, the slip's sums do not hold; a person puts it right first
+            assert problems(kind, settle(EXAMPLES[name], fine)), name
+            fine |= {"net_weight_kg": 1300, "bag_weight_kg": 25}
         assert not problems(kind, settle(EXAMPLES[name], fine)), name
         for r in rows * 6:
             if r["by"] in ("checks", "repair") and r["value"] not in (None, 0) and (is_number(kind, r["key"]) or r["key"].endswith("gstin")):
                 new = one_digit(r["value"], rng)
                 seen += 1
-                missed += [] if problems(kind, settle(EXAMPLES[name], fine | {r["key"]: new})) else [(name, r["key"])]
-    print(f"typing slips in numbers and GSTINs: {seen - len(missed)} of {seen} noticed; the others: {sorted(set(missed))}")
+                if not problems(kind, settle(EXAMPLES[name], fine | {r["key"]: new})):
+                    off = abs(int(re.sub(r"\D", "", str(new)) or 0) - int(re.sub(r"\D", "", str(r["value"])) or 0))
+                    (near if off == 1 and is_number(kind, r["key"]) else missed).append((name, r["key"]))          # one unit in the last digit is within the rounding the sums allow
+    print(f"typing slips in numbers and GSTINs: {seen - len(missed) - len(near)} of {seen} noticed; within rounding: {sorted(set(near))}; the others: {sorted(set(missed))}")
     # On that receipt no sum contains a quantity (no price for one piece is printed) or the card payment (no change is printed).
     assert all(n == "validation-021" and (k.endswith("quantity") or k == "card_paid") for n, k in missed) and seen > 250
     assert run("inv_0037", {"grand_total": "abc"}, format="xlsx", insist=True)["refused"] == "One of the entries is not a number"
@@ -89,7 +94,7 @@ def to_tally() -> None:
     assert all((e.findtext("ISDEEMEDPOSITIVE") == "Yes") == (float(e.findtext("AMOUNT")) < 0) for e in v.findall("ALLLEDGERENTRIES.LIST"))
     hindi = {r["key"]: r["read"] for r in run("hi-0007")["bills"][0]["rows"] if r["by"] is None}
     assert "credit note" in run("hi-0007", hindi, format="tally", insist=True)["refused"]
-    assert "Only GST" in run("gemini_02", dict.fromkeys(run("gemini_02")["bills"][0]["open"]), format="tally")["refused"]
+    assert "Only GST" in run("real_06", dict.fromkeys(run("real_06")["bills"][0]["open"]), format="tally")["refused"]
     assert "add up" in run("inv_0037", {"grand_total": 308471}, format="tally", insist=True)["refused"] and "date" in run("inv_0037", {"invoice_date": None}, format="tally")["refused"]
 
 

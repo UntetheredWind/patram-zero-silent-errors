@@ -115,7 +115,7 @@ def vowel_signs() -> None:
     assert plain("मुंगफली") != plain("मूंगफली") and _text("मूंगफली, 5 kg") == "मूंगफली 5 kg"
     assert plain("SDN.BHD.") == plain("sdn bhd") and plain("A_b, 1") == "ab1" and _text("Tea <br> 2") == "tea 2"
     demo = json.loads((ROOT / "docs/demo/examples.json").read_text(encoding="utf-8"))
-    assert next(x for x in demo if x["id"] == "gemini_02")["misread"] == {"crop": "मूंगफली"}, "the demo must not call this slip read rightly"
+    assert next(x for x in demo if x["id"] == "real_06")["misread"] == {"net_weight_kg": 1300, "trader_name": "नर्मदा ट्रेडिंग", "farmer_name": "गोपाल शर्मा"}, "the demo must not call this slip read rightly"
 
 
 if __name__ == "__main__":

@@ -232,3 +232,9 @@ Both come from tests that have been seen since their first score, so neither is 
   Our checks also mark values there that the answer key does not cover, so "all right" can only mean that every value with an answer key is right.
 - **Receipts at about 60% accepted, today's rules.** Wrong among accepted falls from 3.0% to 1.3% on CORD, from 3.1% to 2.0% on SROIE and from 2.8% to 0.9% on the 250 new receipts. Token probability alone, at the same
   share, gives 1.9%, 1.8% and 1.8%: better than our checks on SROIE. The cut-off was picked with the answers known, so a setting chosen beforehand could do worse. Measured only: there is no switch for it.
+
+**28 December, evening: the demo shows a slip written by hand** (`scripts/make_demo.py`, `docs/demo_slip.png`). The example slip on the page was one of the 9 with generated handwriting. It is now `real_06`, one of
+the 8 written by hand for our test, with made-up names. Patram's saved answer is used; nothing was read again. Patram took 1300 kg for the weight of the bags and 25 kg for the net weight, and misread both names.
+The checks accept 5 values and send 7 to a person: 25 kg at Rs 2,150 a quintal does not give Rs 27,950. It is the slip our first rules let through, because 1325 - 1300 = 25 works out. The picture on the page is a
+smaller copy of the photo Patram read. `tests/test_finish.py` now puts the weights right, as a person would, before it plants typing slips on this slip; it also reports apart a change of one unit in the last
+digit of a receipt's total, which is within the rounding the sums allow and is not noticed.

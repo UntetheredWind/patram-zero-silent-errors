@@ -48,11 +48,11 @@ Every value gets a status, **accept**, **review** or **abstain**, with the reaso
 
 **Handwriting, honestly:** mandi slips are the only handwritten bills we tested, 8 written by hand and 9 with generated handwriting. The shared rules would treat another handwritten bill like any receipt; how well, we have not measured.
 
-| A handwritten slip: the sums confirm every number, a person compares the names | A printed bill: plant 100 misreads and see what is caught |
+| A handwritten slip: the sums catch a misread weight, and a person is asked | A printed bill: plant 100 misreads and see what is caught |
 |---|---|
-| ![The demo with a handwritten mandi slip in Hindi: nine numbers accepted, three names to check](docs/demo_slip.png) | ![The demo with an invoice, what the checks decided, and 100 planted misreads](docs/demo.png) |
+| ![The demo with a handwritten mandi slip in Hindi: five values accepted, seven to check, among them the misread net weight](docs/demo_slip.png) | ![The demo with an invoice, what the checks decided, and 100 planted misreads](docs/demo.png) |
 
-*The handwriting in the picture was drawn by an image model. Patram misread one letter of the crop there, and it is among the three values a person is asked about.*
+*The slip was written by hand for our test, with made-up names. Patram took 1300 kg for the bags and 25 kg for the net weight. 25 kg at that rate does not give the amount, so a person is asked. It is the one slip our first rules let through (see the handwriting test below).*
 
 ## What it does
 
