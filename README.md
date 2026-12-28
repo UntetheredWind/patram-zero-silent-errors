@@ -438,7 +438,7 @@ We found no reliable figure for how often small Indian businesses mistype bills,
 | `patram_trust/portal.py` | Reads the answer a person copies from the GST portal and compares it with the bill |
 | `patram_trust/sheet.py`, `scripts/make_mark_sheets.py`, `scripts/score_marks.py` | A paper that is no bill: 20 made-up mark sheets and the sums found on them |
 | `scripts/score_redaction.py` | Patram's redaction, tried on the handwritten slips |
-| `docs/people_test/` | A small test with people, prepared and not done yet: does checking only the marked values save time, and do more errors stay in? |
+| `docs/people_test/` | A small test with people: does checking only the marked values save time, and do more errors stay in? Two people took it, both from the project: 0.9 and 0.7 minutes a bill against 2.8 and 1.1, and 3 and 1 wrong values left against 8 and 8. A first impression, no proof; its limits are in the folder |
 | `scripts/record_demo.py`, `docs/video_script.md` | Records the demo for the video, and how the video is made |
 | `scripts/demo.py`, `docs/demo/` | The demo. The page also works from any static web server; the checks then run in the browser |
 | `docs/demo/reader.js`, `patram_trust/upload.py` | Somebody's own bill on that page: read through Patram's API from inside the browser, without a server of ours |

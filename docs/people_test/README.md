@@ -23,5 +23,21 @@ impression and no proof; we give no significance test.
 
 **Known limits.** Way B gets no second check of the sums here, which our tool does have. In Way A nobody had marks at all; a person with a calculator may do better.
 
+## Result, 28 December 2026: two people
+
+| Person | on the project | handles bills at work | check everything: minutes per bill | wrong values left | left empty | check the marked values: minutes per bill | wrong values left | left empty |
+|---|---|---|---|---|---|---|---|---|
+| 1 | yes | yes | 2.8 | 8 | 9 | 0.9 | 3 | 10 |
+| 4 | yes | no | 1.1 | 8 | 9 | 0.7 | 1 | 11 |
+
+Checking only the marked values was faster for both (0.9 and 0.7 minutes a bill against 2.8 and 1.1) and left fewer wrong values in (3 and 1 against 8 and 8).
+
+**What this is worth.** A first impression and no proof.
+- Both people worked on the project. Nobody from outside took the test.
+- The numbers 1 and 4 were a mistake of ours: with them both people checked everything on the same half of the bills and the marked values on the other half. So the way of working
+  and the set of bills cannot be told apart here. Numbers 1 and 2 would have swapped the halves. The halves are about equal (10 and 11 misreads), which is all we can say.
+- In "check everything" both people left 8 of the 10 misreads in, and person 4 changed almost nothing. That says how hard unmarked errors are to see, and also that neither person compared every value.
+- Person 1 stopped after the first way and went on later, between two bills, as the rules allow.
+
     python scripts/make_people_test.py     # builds index.html
     python scripts/score_people.py         # reads results/people/*.json
