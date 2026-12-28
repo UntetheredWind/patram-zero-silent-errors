@@ -5,6 +5,10 @@
 Entry for the Patram Innovision Hackathon by BharatGen, Track 3, "Zero silent errors". [Two-page write-up](docs/writeup.pdf) · [What we changed](docs/changes.md) · [What got through, and why](docs/failures.md) ·
 [Lab notes, day by day](docs/lab-notes.md)
 
+**The demo in 2 minutes 44 seconds, with sound:**
+
+https://github.com/user-attachments/assets/8b9cdade-0325-4cf4-80f3-d0f9b2034b16
+
 ## For judges
 
 | You have | Do this | You see |
