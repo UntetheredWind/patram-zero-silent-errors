@@ -199,3 +199,8 @@ Patram read all 528 values right. The rules accepted 497, none wrong, and sent 3
 6 roll numbers that the second reading gave inside a sentence, and the result of that blurred sheet. All four mistakes of the paper were named and no right sheet was blamed. Since nothing was misread, this trial does not show
 the rules stopping a misread on such a page; `tests/test_sheet.py` shows that on hand-written pages. The rules were not changed after the answers. Not connected to the demo page.
 
+**28 December: the problem, said in one piece.** We had built more than "which numbers can be trusted" covers. Now: a silent error is a wrong number that reaches the books with nobody told, and it has four doors. Patram misreads it;
+the bill itself is wrong; the paper is not what it seems; the person fixing it slips. Door 1 is Track 3's question and holds the scores; doors 2 to 4 are its sentence "make failures visible instead of silently approving
+uncertain answers". README, write-up and the demo page say it this way. The page's tour has eight steps, door by door: new are the invoice with orders to an AI reader, the box for the GST portal's answer, and a typing slip in the
+total that the sums catch. No rule and no score changed. The write-up is compiled with Tectonic here and is two pages; the README pictures are from the page as it is now.
+

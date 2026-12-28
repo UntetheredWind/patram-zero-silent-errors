@@ -91,9 +91,18 @@ def main() -> None:
         assert re.search("caught|got through", text("#rows tr:nth-child(1)"))
         page.click("#steps button:nth-child(3)")
         page.wait_for_function("now.id === 'fresh_misprint-line-04' && document.querySelector('#paper b')")
-        page.click("#steps button:nth-child(4)")
+        page.click("#steps button:nth-child(4)")                      # door 3: orders to an AI reader on the page
+        page.wait_for_function("now.id === 'hidden-plain-06' && /orders to an AI reader/.test(document.getElementById('odd').textContent)")
+        page.click("#steps button:nth-child(5)")                      # door 3: the box for the GST portal's answer opens
+        page.wait_for_function("now.id === 'inv_0037' && document.querySelector('#portal details')?.open")
+        page.click("#steps button:nth-child(6)")                      # door 4: 1,000 too much typed into the total
+        page.wait_for_function("mode === 'save' && state?.problems.length && document.getElementById('xlsx').disabled")
+        assert "grand total" in text("#wrong") and "typed by you" in text("#rows"), text("#wrong")
+        page.evaluate("mine(now).settled = {}")
+        page.click("#steps button:nth-child(7)")
         page.wait_for_function("/What got through/.test(document.getElementById('played').textContent)", timeout=60_000)
-        print("  step 4:", text("#played").replace("\n", " "))
+        assert len(page.locator("#steps button").all()) == 8
+        print("  step 7:", text("#played").replace("\n", " "))
 
         # the seller, compared with what a person copied from the GST portal (made up here: the portal is not opened)
         page.click("#steps button:nth-child(1)")
@@ -103,7 +112,7 @@ def main() -> None:
         seller = page.evaluate("Object.fromEntries(state.rows.filter(r => r.key.startsWith('seller')).map(r => [r.key, r.value]))")
         answer = lambda name, status="Active": (f"GSTIN/UIN\n{seller['seller_gstin']}\nLegal Name of Business\n{name}\nTrade Name\n{name}\n"  # noqa: E731
                                                 f"Effective Date of registration\n01/07/2017\nGSTIN / UIN  Status\n{status}\nTaxpayer Type\nRegular\n")
-        page.click("#portal summary")
+        page.locator("#portal details:not([open]) summary").click() if page.locator("#portal details:not([open])").count() else None      # the tour may have opened it already
         assert seller["seller_gstin"] in text("#portal code") and page.locator("#portal a").get_attribute("href").startswith("https://services.gst.gov.in/")
         for pasted, said, known in ((answer("SOMEBODY ELSE AND SONS"), "Does not agree", False), (answer(seller["seller_name"], "Cancelled suo-moto"), "cancelled", False),
                                     ("nothing useful", "does not read like", False), (answer(seller["seller_name"].upper()), "Agrees", True)):
@@ -122,7 +131,7 @@ def main() -> None:
         photo, pdf = Path(tmp) / "my bill (1).png", Path(tmp) / "two pages.pdf"
         bills["photo"]["image"].rotate(3, expand=True, fillcolor="white").save(photo)
         bills["pdf-1"]["image"].save(pdf, save_all=True, append_images=[bills["pdf-2"]["image"]], resolution=110)
-        page.click("#steps button:nth-child(5)")
+        page.click("#steps button:nth-child(8)")
         page.set_input_files("#file", str(photo))
         page.click("#go")
         assert "key first" in text("#reading")

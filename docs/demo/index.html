@@ -78,10 +78,10 @@ footer{max-width:1480px;margin:auto;padding:0 28px 40px;color:var(--soft);font-s
 <header>
   <button id="lang" lang="hi">हिन्दी</button>
   <h1>Zero silent errors</h1>
-  <p data-t>Patram 1.5 reads a bill. Our checks decide which values can be trusted, and say why. Settle the marked values and save the bill, or try to fool the checks with a misread.</p>
+  <p data-t>A wrong number can reach your books by four doors: Patram misreads it, the bill itself is wrong, the paper is not what it seems, or the person fixing it slips. Here each one is stopped or shown to you, with the reason.</p>
 </header>
 <section class="tour">
-  <div class="row"><b data-t>New here? One minute:</b><span id="steps" class="row"></span></div>
+  <div class="row"><b data-t>New here? Two minutes, door by door:</b><span id="steps" class="row"></span></div>
   <p id="told" aria-live="polite" hidden></p>
   <p class="key" data-t>Measured, not promised: in nine tests Patram alone was wrong on 1,054 of 23,832 values, with no warning. With the checks 185 wrong values were still accepted, and 90.7% of all values needed no person.</p>
   <p class="key" id="again" hidden><button id="recompute" data-t>Compute every published number again on this computer (about a minute)</button> <span id="recomputed" aria-live="polite"></span></p>
@@ -402,13 +402,16 @@ async function readHere() {
 }
 $("go").onclick = readHere;
 $("stop").onclick = () => rest(T("Stopped. Questions already asked are used up."));
-const STEP = /* words */ {seen: "1. A misread, caught", fool: "2. Fool it yourself", paper: "3. The bill itself is wrong", past: "4. What still gets past us", own: "5. Your own bill"};
-const SAID = /* words */ {seen: "Patram misread one amount on this invoice and gave no sign of it. The sums did not fit, another of Patram's own readings showed the right amount, and it was corrected. It is the first line with a small note in the table.", fool: "One digit was just changed, as if Patram had misread it. The first line of the table says whether it was caught. Change any value yourself, or press Misread one digit again.", paper: "Here Patram read everything right, but the printed sum is wrong. The checks say so and correct nothing: that is for you and the seller to settle.", past: "The hard case: the same mistake in both of Patram's readings, 100 times. What no sum contains can still get through, and the page says which fields those are. That is why we do not claim zero.", own: "Choose a photo, a scan or a PDF. You get the same page for it, and can save the result to Excel."};
+const STEP = /* words */ {seen: "1. A misread, caught", fool: "2. Fool it yourself", paper: "3. The bill itself is wrong", trick: "4. A trick on the page", seller: "5. Is the seller registered?", slip: "6. A slip while fixing", past: "7. What still gets past us", own: "8. Your own bill"};
+const SAID = /* words */ {seen: "Door 1, Patram misreads. It misread one amount on this invoice and gave no sign of it. The sums did not fit, another of Patram's own readings showed the right amount, and it was corrected. It is the first line with a small note in the table.", fool: "Door 1 again, by your hand. One digit was just changed, as if Patram had misread it. The first line of the table says whether it was caught. Change any value yourself, or press Misread one digit again.", paper: "Door 2, the bill itself is wrong. Patram read everything right, but the printed sum does not work out. The checks say so and correct nothing: that is for you and the seller to settle.", trick: "Door 3, the paper is not what it seems. A line at the bottom of this invoice gives orders to AI readers. Patram did not follow it, and the note under the green bar says what is odd about the page before anything is saved.", seller: "Door 3 again. No sum can tell whether this GSTIN belongs to this seller. In the box that just opened you search the GST portal yourself and paste its answer; the page compares name, registration and cancellation with the bill.", slip: "Door 4, the person fixing it slips. Somebody just typed 1,000 too much into the total. A typed mistake is as silent as a misread one, so the sums ran again on what was typed, and the bill cannot be saved until someone has looked.", past: "What no door stops: the same mistake in both of Patram's readings, 100 times. What no sum contains can still get through, and the page says which fields those are. That is why we do not claim zero.", own: "Choose a photo, a scan or a PDF. You get the same page for it, and can save the result to Excel."};
 const find = id => examples.find(x => x.id === id);
 const DO = {
   seen: async () => { tab("fool", false); await choose(find("inv_0037")); },
   fool: async () => { tab("fool", false); $("both").checked = false; await choose(find("inv_0037")); $("one").click(); },
   paper: async () => { tab("save", false); await choose(find("fresh_misprint-line-04")); },
+  trick: async () => { tab("save", false); await choose(find("hidden-plain-06")); $("odd").scrollIntoView({block: "center"}); },
+  seller: async () => { tab("save", false); await choose(find("inv_0037")); const box = $("portal").querySelector("details"); if (box) { box.open = true; box.scrollIntoView({block: "center"}); } },
+  slip: async () => { tab("save", false); await choose(find("inv_0037")); const total = state.rows.find(r => r.key === "grand_total"); mine(now).settled = {grand_total: String(Number(total.read ?? total.value) + 1000)}; mine(now).insist = false; await judge(); },
   past: async () => { tab("fool", false); $("both").checked = true; await choose(find("inv_0037")); $("many").click(); },
   own: async () => { if (server?.reads) return $("pick").querySelector("input[type=file]").click(); $("own").hidden = false; $("key").focus(); },
 };

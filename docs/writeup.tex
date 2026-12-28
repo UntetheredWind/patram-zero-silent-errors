@@ -46,10 +46,11 @@
 {\color{soft}Patram Innovision Hackathon, Track 3 \,$\cdot$\, \team{} \,$\cdot$\, Code: \repo{} \,$\cdot$\, Demo: \demolink}
 
 \section{Problem}
-A small grain trader pays on paper: a farmer on a \textbf{handwritten} slip, a supplier on a \textbf{printed} GST invoice. Someone types those numbers into the books, or an AI reads them. One wrong digit
-looks just like a right one. In our tests Patram 1.5 alone got 1,054 of 23,832 values wrong, with no warning. Then the farmer is paid the wrong amount, or the tax return is wrong: India's national auditor found 8.28 lakh GST
-records in which CGST and SGST differed by more than Rs~1,000 (CAG Report 5 of 2022). Checking everything again by eye is slow and still misses errors.
-\textbf{How can someone who pays on paper know which numbers to trust, without checking them all?}
+A small grain trader pays on paper: a farmer on a \textbf{handwritten} slip, a supplier on a \textbf{printed} GST invoice. Someone types those numbers into the books, or an AI reads them, and one wrong digit
+looks just like a right one: India's national auditor found 8.28 lakh GST records in which CGST and SGST differed by more than Rs~1,000 (CAG Report 5 of 2022).
+A \textbf{silent error} is a wrong number that reaches the books with nobody told. It has four doors. \textbf{1. Patram misreads it:} 1,054 of 23,832 values in our tests, with no warning.
+\textbf{2. The bill itself is wrong. 3. The paper is not what it seems:} no bill, orders to an AI reader, an unregistered seller. \textbf{4. The person fixing it slips.}
+\textbf{How can Patram read a small business's papers so that no wrong number enters the books without someone being told, and a person looks only where needed?}
 
 \section{The idea: the paper proves itself}
 {\small
@@ -80,7 +81,7 @@ Patram reads the bill as it is, with no fine-tuning and no second model. The che
 \section{How we use Patram 1.5, and what we learned}
 \begin{itemize}
 \item \textbf{Built in:} fields by schema, the page as Markdown, handwriting, Hindi with English, units as written and converted, reading an enlarged part character by character, \texttt{<IDK>}, and token probabilities.
-\textbf{Tried and left out,} because it did worse than what we had: step-by-step reasoning, two images in one question, pointing at one column, its own stated confidence, and redaction: asked to hide personal information on 18 handwritten slips, it hid nothing.
+\textbf{Tried and left out,} because it did worse than what we had: step-by-step reasoning, two images in one question, pointing at one column, its own stated confidence, and redaction (nothing hidden on 18 slips).
 \item \textbf{It knows when it cannot see, if asked for one value at a time.} We covered 60 values. Asked for the whole invoice, Patram invented 30 of them; asked for each alone, none, or one with \texttt{<IDK>}. So every doubtful value is asked for again, alone.
 \item \textbf{It does not know when it has misread.} Told to mark doubtful values, it marked 3 of 111 wrong ones. Its token probability knows more.
 \item \textbf{Reading twice is weak proof.} The second reading repeated 26 of 49 misreads, enlarged parts 12. That helped on invoices; on new receipts it did not.

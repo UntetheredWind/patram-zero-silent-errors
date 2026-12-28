@@ -1,6 +1,6 @@
 # Zero silent errors
 
-**Patram 1.5 reads a bill. Checks around it say which numbers can be trusted, which a person must look at, and why.**
+**No wrong number should reach the books without someone being told.** Patram 1.5 reads a bill. Checks around it accept a value, send it to a person or refuse to answer, and say why.
 
 Entry for the Patram Innovision Hackathon by BharatGen, Track 3, "Zero silent errors". [Two-page write-up](docs/writeup.pdf) · [What we changed](docs/changes.md) · [What got through, and why](docs/failures.md) ·
 [Lab notes, day by day](docs/lab-notes.md)
@@ -9,9 +9,9 @@ Entry for the Patram Innovision Hackathon by BharatGen, Track 3, "Zero silent er
 
 | You have | Do this | You see |
 |---|---|---|
-| **1 minute** | `python scripts/demo.py`, then the five numbered buttons at the top of the page | A misread caught, one you plant yourself, a bill that is itself wrong, and what still gets past us |
+| **1 minute** | `python scripts/demo.py`, then the eight numbered buttons at the top of the page, door by door | A misread caught, one you plant yourself, a bill that is itself wrong, a trick written for AI readers, the seller looked up, a typing slip caught, and what still gets past us |
 | **1 more** | On the same page: "Compute every published number again" (or `python scripts/evaluate.py --check`) | All our tables, from Patram's saved answers, compared line by line with what we published |
-| **5 minutes** | On the same page: "5. Your own bill". Paste a Patram API key, choose a photo or a PDF | Patram reads it live; every value with a status and a reason; Excel at the end |
+| **5 minutes** | On the same page: "8. Your own bill". Paste a Patram API key, choose a photo or a PDF | Patram reads it live; every value with a status and a reason; Excel at the end |
 | **No key, but Kaggle** | [notebooks/check_document_kaggle.ipynb](notebooks/check_document_kaggle.ipynb), on their free GPUs, with a Hugging Face token; the notebook says how | The same report from the open weights. Without a document of yours it reads our sample |
 
 Python 3.12 or newer is all it takes: **nothing to install**, no GPU. Only reading a new bill needs a key. The page also runs from any static web server, on a phone too: Python then works inside the browser,
@@ -20,10 +20,21 @@ and the key goes only to BharatGen.
 ## The problem
 
 A small grain trader pays on paper: a farmer on a **handwritten** slip, a supplier on a **printed** GST invoice. Someone types those numbers into the books, or an AI reads them. One wrong digit looks just like a right one.
-In our tests Patram 1.5 alone got 1,054 of 23,832 values wrong, with no warning. Then the farmer is paid the wrong amount, or the tax return is wrong. Checking everything again by eye is slow and
-[still misses errors](#why-it-matters).
+Then the farmer is paid the wrong amount, or the tax return is wrong. Checking everything again by eye is slow and [still misses errors](#why-it-matters).
 
-**How can someone who pays on paper know which numbers to trust, without checking them all?**
+A **silent error** is a wrong number that reaches the books with nobody told. It comes in by four doors:
+
+| Door | What goes wrong | What stands at the door | Measured |
+|---|---|---|---|
+| **1** | **Patram misreads it.** In our tests 1,054 of 23,832 values, with no warning | The bill's own sums, tax rules, the GSTIN's check character, a second reading, an enlarged look, "I cannot read this", token probability. Every value is **accepted**, sent for **review**, or Patram **abstains** | 185 wrong values still accepted. 90.7% of all values need no person, and 99.1% of those are right |
+| **2** | **The bill itself is wrong.** A misprinted total reads perfectly | If every reading agrees and the sum still fails, the paper is named as wrong, with the numbers, and nothing is "corrected" | All 30 new misprinted bills held back, none of 30 correct ones blamed; 4 of 4 misprinted mark sheets named |
+| **3** | **The paper is not what it seems.** No bill at all, orders to an AI reader hidden on the page, GST charged without a GSTIN, a seller who is not registered, a bill that was entered before | A warning beside the decisions, the GST portal's answer compared with the bill, a memory of suppliers and finished bills | 41 pages gave orders to AI readers: Patram obeyed none. The warning speaks on 1.6% of bills without a trick, and found only 3 of 21 unseen ones at the first try |
+| **4** | **The person fixing it slips.** A typed mistake is as silent as a misread one | The sums run again on what was typed, and nothing open can be saved | A typing slip in a sum or a GSTIN is noticed (`tests/test_finish.py`) |
+
+**How can Patram read a small business's papers so that no wrong number enters the books without someone being told, and a person looks only where one of the four happened?**
+
+Door 1 is Track 3's own question, "accurate enough to trust without a person checking each one", and it is where our scores are. Doors 2 to 4 are the track's other sentence: "make failures visible instead of silently approving
+uncertain answers". "Zero" is the aim, not a claim: we count and publish what still gets through.
 
 ## The idea: the paper proves itself
 
@@ -34,7 +45,6 @@ In our tests Patram 1.5 alone got 1,054 of 23,832 values wrong, with no warning.
 | What is hard | No fixed layout, Hindi, mixed units | Many layouts; names, codes and dates that no sum contains |
 
 Every value gets a status, **accept**, **review** or **abstain**, with the reason, so a person looks only at what is doubtful. Patram is used as it is, with no fine-tuning and no second model.
-"Zero" is the aim, not a claim: we count and publish what still gets through.
 
 **Handwriting, honestly:** mandi slips are the only handwritten bills we tested, 8 written by hand and 9 with generated handwriting. The shared rules would treat another handwritten bill like any receipt; how well, we have not measured.
 
@@ -46,18 +56,19 @@ Every value gets a status, **accept**, **review** or **abstain**, with the reaso
 
 ## What it does
 
-| | |
-|---|---|
-| **Decides every value** | Sums, tax rules, GSTIN check character, two readings, an enlarged look, token probability. Reasons in plain words, in English and Hindi |
-| **Repairs, but only from the page** | A misread is corrected only to a value that another of Patram's own readings of the page shows |
-| **Tells a misread from a wrong bill** | If every reading agrees and the sum still fails, the paper is wrong, and nothing is "corrected" |
-| **Works on layouts it has never seen** | Finds by itself which columns multiply and which numbers add up: tested once on 101 real pharmacy bills in 44 layouts |
-| **Lets a person finish the bill** | Settle only the marked values, money first. The sums run again on what was typed. Save to Excel, or as a Tally entry (not tried in Tally yet) |
-| **Remembers suppliers** | Confirms or offers a known GSTIN, and warns before a bill is entered twice |
-| **Asks whether the document makes sense** | [Warns](#does-the-document-make-sense) about pages that are no bill and values that cannot be true |
-| **Reads mandi units** | Kilograms, quintals, tonnes, rates per kg or per 20 kg, bags x weight of one bag |
-| **Runs where you are** | Your GPU, Kaggle's free ones, or BharatGen's API. With an API key even the reading needs nothing but a browser |
-| **Can be checked** | One command recomputes every number here from Patram's saved answers. [Your own bill](#check-your-own-document), and a [test with new bills](#is-it-ready-one-command-bills-nobody-has-seen) |
+| Door | | |
+|---|---|---|
+| 1 | **Decides every value** | Sums, tax rules, GSTIN check character, two readings, an enlarged look, token probability. Reasons in plain words, in English and Hindi |
+| 1 | **Repairs, but only from the page** | A misread is corrected only to a value that another of Patram's own readings of the page shows |
+| 2 | **Tells a misread from a wrong bill** | If every reading agrees and the sum still fails, the paper is wrong, and nothing is "corrected" |
+| 1 | **Works on layouts it has never seen** | Finds by itself which columns multiply and which numbers add up: tested once on 101 real pharmacy bills in 44 layouts |
+| 4 | **Lets a person finish the bill** | Settle only the marked values, money first. The sums run again on what was typed. Save to Excel, or as a Tally entry (not tried in Tally yet) |
+| 3 | **Remembers suppliers** | Confirms or offers a known GSTIN, and warns before a bill is entered twice |
+| 3 | **Asks whether the document makes sense** | [Warns](#does-the-document-make-sense) about pages that are no bill, orders to an AI reader, and values that cannot be true |
+| 3 | **Lets you ask the GST portal** | You search the seller's GSTIN yourself; the page compares the portal's answer with the bill (not yet tried with a real answer) |
+| 1 | **Reads mandi units** | Kilograms, quintals, tonnes, rates per kg or per 20 kg, bags x weight of one bag |
+|  | **Runs where you are** | Your GPU, Kaggle's free ones, or BharatGen's API. With an API key even the reading needs nothing but a browser |
+|  | **Can be checked** | One command recomputes every number here from Patram's saved answers. [Your own bill](#check-your-own-document), and a [test with new bills](#is-it-ready-one-command-bills-nobody-has-seen) |
 
 ## Try it, no GPU needed
 
