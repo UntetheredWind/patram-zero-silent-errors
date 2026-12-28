@@ -132,6 +132,7 @@ From the [feature map of its playground](https://playground.bharatgen.com/vision
 | Feature | What we did with it | Outcome |
 |---|---|---|
 | Fields by schema (JSON), page as Markdown | First and second reading of every bill | **Built in** |
+| Everything as JSON, without a schema | The second reading of a paper whose fields we do not know: 20 mark sheets | **Tried**: all 528 values right; once the table came column by column |
 | Handwriting, Hindi mixed with English | Mandi slips, Hindi invoices | **Built in**; handwritten Hindi digits are out of reach |
 | Units as printed and units converted | Slips are asked for both ways, and the sums decide | **Built in**: on a slip in quintals Patram's own conversion of all three weights was wrong |
 | Reading a part of the page | Enlarged strips for GSTINs; an enlarged look at both halves of an invoice, character by character | **Built in**: repeats 12 of 49 misreads, the plain second reading 26 |
@@ -312,6 +313,24 @@ How far to trust each kind: the results above. Straightening was measured on GST
 
 On a bill that is neither, only the core runs, so more goes to review.
 
+### A paper that is no bill: mark sheets
+
+Does the idea hold where nothing is bought or sold? We made 20 school and college mark sheets (`scripts/make_mark_sheets.py`; four layouts, one of them in Hindi, six damaged as a poor scan, every name invented), and wrote
+rules that are told nothing about the columns (`patram_trust/sheet.py`): which columns add up across a row, which add up down the page to the row called total, what the percentage is taken of, and whether "PASS" follows from
+the pass marks printed. A number is accepted if such a sum holds and a second reading shows it at the same place. The rules and the measure of success were committed before Patram read a page, then Patram read each page
+three times through the API (`python scripts/score_marks.py`):
+
+| | values | accepted | wrong among the accepted | to a person |
+|---|---|---|---|---|
+| Patram alone, the first reading | 528 | 528 | 0 | 0 |
+| Accept what two readings agree on | 528 | 512 | 0 | 16 |
+| The sums of the page, and the second reading | 528 | 497 | **0** | 31 |
+
+**Patram read all 528 values right, so on these pages the checks had no misread to catch**, and cost 31 looks by a person. What they added: four sheets print a mistake of their own (a total, a row, the percentage, a "PASS" with one
+paper below its pass mark). **All four were named, with the numbers ("60 + 18 is 78, the page prints 88"), and none of the 16 right sheets was blamed.** Patram alone, and two readings that agree, pass those sheets on as printed.
+Of the 31 looks, 14 are on the four faulty sheets, where they belong. The other 17 are our rules' fault: on one sheet Patram wrote the second reading column by column and not row by row, which the rules did not expect,
+and six roll numbers stood in a sentence of the second reading and not alone. We left the rules as frozen. The layouts are ours and printed, so this says that the idea carries over, not how it does on a real board's mark sheets.
+
 ## Data and licences
 
 **Our code: [Apache License 2.0](LICENSE).** Patram 1.5 and the data sets below keep their own licences.
@@ -321,6 +340,7 @@ No model was trained on any of this. Benchmark test pages were read and scored o
 | Data | Used for | Licence, as listed |
 |---|---|---|
 | Our own invoices and slips, synthetic (`scripts/make_invoices.py`, `make_stress_set.py`) | Design, clean tests, stress tests | ours |
+| Our own mark sheets, synthetic (`scripts/make_mark_sheets.py`); no real board, school or pupil | A paper that is no bill | ours |
 | [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2), NAVER Clova | Public benchmark; one receipt in the demo, made smaller | CC BY 4.0 |
 | [SROIE, ICDAR 2019](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE), a copy with corrected labels | Public benchmark | CC BY 4.0 according to that copy; the official page needs an account, so we could not confirm it there |
 | [synthetic-hindi-business-documents](https://huggingface.co/datasets/hyperbots-inc/synthetic-hindi-business-documents), Hyperbots | Hindi tests; one page in the demo, made smaller | CC BY 4.0 |
@@ -378,6 +398,8 @@ We found no reliable figure for how often small Indian businesses mistype bills,
 | `scripts/evaluate.py` | The one evaluation script: first scores with the frozen rules, then every table with today's rules |
 | `scripts/money.py` | By how many rupees the misread amounts were off, and how much of that the checks stopped |
 | `patram_trust/portal.py` | Reads the answer a person copies from the GST portal and compares it with the bill |
+| `patram_trust/sheet.py`, `scripts/make_mark_sheets.py`, `scripts/score_marks.py` | A paper that is no bill: 20 made-up mark sheets and the sums found on them |
+| `scripts/score_redaction.py` | Patram's redaction, tried on the handwritten slips |
 | `docs/people_test/` | A small test with people, prepared and not done yet: does checking only the marked values save time, and do more errors stay in? |
 | `scripts/record_demo.py`, `docs/video_script.md` | Records the demo for the video, and how the video is made |
 | `scripts/demo.py`, `docs/demo/` | The demo. The page also works from any static web server; the checks then run in the browser |

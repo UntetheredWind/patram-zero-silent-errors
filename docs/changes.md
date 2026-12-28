@@ -191,3 +191,11 @@ missing). Our rule was: no name left, no number lost or changed. Not passed, so 
 Looked at afterwards, on 4 of the pages, and no part of the rule: the same request as HTML, as in the playground's example, hid nothing either (one answer ran out in styling before the slip's text). "Replace the name of every person
 with [REDACTED]" hid the farmer on 2 pages and left the name on 2. So on a handwritten Hindi slip Patram does not take a farmer's name for personal information by itself, and told so, it follows only sometimes.
 All names on these slips are invented.
+
+**28 December, early: a paper that is no bill** (`patram_trust/sheet.py`, `scripts/make_mark_sheets.py`, `scripts/score_marks.py`). 20 made-up mark sheets in four layouts, four with a mistake of their own, six damaged. The rules
+find the sums on the page: across a row, down a column to the row called total, the percentage as one total out of another, and pass or fail from the pass marks printed. Commit d320552 holds the rules (frozen copy in
+`results/rules/day11`), the sheets' generator and the measure of success; no page had been read then. Then 60 questions through the API, three a page: the page as Markdown, everything as JSON, and four values asked for by name.
+Patram read all 528 values right. The rules accepted 497, none wrong, and sent 31 to a person: 14 on the four faulty sheets, 10 on one blurred sheet whose second reading came as one list per column and not one object per row,
+6 roll numbers that the second reading gave inside a sentence, and the result of that blurred sheet. All four mistakes of the paper were named and no right sheet was blamed. Since nothing was misread, this trial does not show
+the rules stopping a misread on such a page; `tests/test_sheet.py` shows that on hand-written pages. The rules were not changed after the answers. Not connected to the demo page.
+

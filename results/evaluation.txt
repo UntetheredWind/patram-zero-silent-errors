@@ -395,6 +395,26 @@ Looked at afterwards, no part of the rule: the same request in other words, on 4
   "Read this slip as HTML, but redact every piece of personal information.": [REDACTED] written on 0 of 4, the farmer's name still readable on 3, 1 answer never reached the slip's text
   "Parse this document to Markdown. Replace the name of every person with [REDACTED].": [REDACTED] written on 2 of 4, the farmer's name still readable on 2
 
+A paper that is no bill: 20 made-up mark sheets, 528 values (sums nobody told the program about; rules frozen before the first page was read)
+
+| | values | accepted | wrong among the accepted | to a person |
+|---|---|---|---|---|
+| Patram alone, the first reading | 528 | 528 | **0**, and 0 not read at all | 0 |
+| Accept what two readings agree on | 528 | 512 | **0** | 16 |
+| The sums of the page, and the second reading | 528 | 497 | **0** | 31 |
+
+| | on the sheets | misread or not read by Patram alone | accepted by the sums | wrong among them |
+|---|---|---|---|---|
+| marks in the table | 378 | 0 | 360 | 0 |
+| totals | 70 | 0 | 69 | 0 |
+| percentage | 20 | 0 | 18 | 0 |
+| result | 20 | 0 | 16 | 0 |
+| roll number | 20 | 0 | 14 | 0 |
+| name | 20 | 0 | 20 | 0 |
+
+The paper's own mistakes: 4 of 4 named; of 16 sheets without one, 0 blamed.
+Rules: results/rules/day11/sheet.py, frozen before the pages were read; today's patram_trust/sheet.py is the same file.
+
 What the wrong amounts were worth: 7 tests of GST invoices, rules frozen before each; 54 pages had a wrong amount
 
 | Amounts Patram alone read wrong | values | rupees off, in all | half of them off by more than | stopped or corrected by the checks | rupees | accepted wrong | rupees |
