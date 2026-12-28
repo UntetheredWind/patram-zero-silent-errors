@@ -132,9 +132,35 @@ correct ones; our arithmetic found 12 and blamed none, on bills it had seen befo
 - **Weak spots:** codes, dates and names are in no sum. A misread that appears in both readings passes there. [All 185, by cause](docs/failures.md).
 - **What the 185 are:** 113 names, descriptions and addresses, 39 GSTINs, invoice numbers, dates and HSN codes, and 33 amounts, prices and quantities.
 
+**Whole bills.** A shopkeeper counts bills, not values. These are the same first scores, counted again by bill (`python scripts/evaluate.py`). This is not a new test: all of them have been seen since.
+
+| Bills | our checks: no person, all right | no person, something wrong | a person is asked | Patram alone: all right | something wrong |
+|---|---|---|---|---|---|
+| All ten tests, 1,273 bills | 373 (29%) | **15** | 883 (69%) | 713 (56%) | 511 |
+| 100 new GST invoices, final rules | 46 | **1** | 53 | 39 | 61 |
+| 250 new receipts, final rules | 30 | **4** | 215 | 146 | 74 |
+
+A "bill" is one page or document as Patram read it, so every damaged copy of a stress page counts by itself. That is why there are 1,273 here and 1,091 documents [below](#how-sure-are-these-numbers).
+"A person is asked" means something on the bill is marked. It does not mean the rest is right: 109 of those 883 bills also had a wrong value that got through. So 124 bills in all held a wrong value that
+nobody was told about, against 511 with Patram alone. A few bills are in none of these columns: nothing wrong and nothing marked, only a value left empty. With our checks that is 2 of the 1,273; with Patram alone, 49 (30 of them among the 250 receipts).
+
+On receipts most bills still go to a person. Our checks also mark values that the answer key does not cover, such as many names, quantities and taxes. So on a receipt "all right" can only mean that
+every value with an answer key is right.
+
 ![Share of values accepted against share wrong among them, with our checks and with Patram's token probability alone, on five sets](docs/tradeoff.png)
 
 *The chart uses today's rules. All five sets have been seen since their first score, so quote the table.*
+
+**A strict setting on receipts.** Send more to a person and fewer wrong values get through. Here only about 60% of the values are accepted:
+
+| Public receipts, today's rules | as it is: accepted | wrong among them | 60% accepted, our checks: wrong among them | 60% accepted, token probability alone: wrong among them |
+|---|---|---|---|---|
+| CORD v2 test, 100 | 79.6% | 3.0% | 1.3% | 1.9% |
+| SROIE test, 361 | 79.2% | 3.1% | 2.0% | 1.8% |
+| 250 new receipts | 83.2% | 2.8% | 0.9% | 1.8% |
+
+This is not a new test. The receipts have been seen since their first score, and the cut-off on token probability was picked afterwards, with the answers known. On SROIE, token probability alone does a
+little better than our checks. The strict setting is only measured here: it is not a switch in the page or the scripts.
 
 ## How we use Patram 1.5
 

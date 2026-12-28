@@ -141,6 +141,8 @@ def tables(only: str | None) -> None:
     if not only:
         from scripts import first_scores
         first_scores.main()
+        from scripts import rigour
+        rigour.whole_bills()
         print("\n\nEverything below uses TODAY'S rules. Most of these pages have been seen since, so quote the table above, not these.\n")
     with ProcessPoolExecutor(max_workers=min(3, len(names))) as pool:
         results = list(pool.map(run, names))
@@ -159,12 +161,13 @@ def tables(only: str | None) -> None:
         for x in results[0]["silent"]:
             print("silent:", *x)
     else:
-        from scripts import compare_routes, failures, money, recheck_features, score_enlarged, score_marks, score_redaction, score_bills, score_doubt, score_fallback, score_fresh, score_outside, score_paper, score_receipts, score_slips, score_stress, score_unread_receipts
+        from scripts import compare_routes, failures, money, plot_tradeoff, recheck_features, score_enlarged, score_marks, score_redaction, score_bills, score_doubt, score_fallback, score_fresh, score_outside, score_paper, score_receipts, score_slips, score_stress, score_unread_receipts
         score_stress.print_tables()
         score_paper.main()
         score_fresh.main()
         score_receipts.print_table()
         compare_routes.main()
+        plot_tradeoff.strict()
         score_enlarged.design()
         print("\nThe two tests of 25 December once more, with today's rules (their first scores are in the table at the top)")
         score_enlarged.invoices(score_enlarged.unread_invoices(), False, False)

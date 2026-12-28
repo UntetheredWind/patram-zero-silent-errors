@@ -9,6 +9,13 @@ from scripts import rigour  # noqa: E402
 
 
 def main() -> None:
+    # bill a: every scored value accepted, yet the page says review (a value with no answer key is marked); b: wrong, nobody asked;
+    # c: asked, and a wrong value got through as well; d: only a value left empty, nothing marked
+    ours, alone = rigour.bills_of({"pages": {"a": [3, 0, 3, 0], "b": [3, 1, 3, 1], "c": [3, 1, 2, 1], "d": [3, 0, 2, 0]},
+                                   "person": {"a": True, "b": False, "c": True, "d": False}, "blank": {"a": 0, "b": 0, "c": 0, "d": 1}})
+    assert ours == {"asked": 2, "also": 1, "bad": 1, "empty": 1} and alone == {"good": 1, "bad": 2, "empty": 1}, (ours, alone)
+    held = rigour.by_bill([(None, False, False, "e"), (0.9, True, True, "f"), (0.2, False, True, "f")], lambda r: r[1])
+    assert held == {"empty": 1, "asked": 1}, held
     text = rigour.tables()
     assert text == rigour.OUT.read_text(encoding="utf-8"), "run scripts/rigour.py --publish and check the README"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")

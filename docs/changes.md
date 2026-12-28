@@ -222,3 +222,13 @@ that rule? It is one transformer block used three times (266,136 weights, plain 
 - **Why:** a scam message and an order hidden on a bill are worded differently. On messages the model does beat our rules, but they were never written for messages.
 - **Not built in.** There are no weights in the repository and the checks are as before. The code stays, so that anyone can repeat this. The test part of the scam messages and the bills kept for a last count were never read.
 - **Not tried:** the simple method on bills. It learned from the same messages, so we expect the same gap.
+
+**28 December: whole bills, and a strict setting on receipts** (`scripts/rigour.py`, `scripts/plot_tradeoff.py`, printed by `scripts/evaluate.py`). Two counts from Patram's saved answers. Nothing was read again and no rule changed.
+Both come from tests that have been seen since their first score, so neither is a new test.
+
+- **Whole bills, first scores, frozen rules.** Of 1,273 bills (a damaged copy counts by itself) 373 needed no person and were all right, 15 needed no person and had something wrong, 883 had something marked for a person,
+  and 2 had only a value left empty, with nothing marked. 109 of the 883 also had a wrong value that got through. Patram alone: 713 all right, 511 with something wrong, 49 with nothing wrong but something left empty.
+  Far fewer bills are wrong with nobody told (124 against 511), but fewer than a third need no person at all: one doubtful value is enough to bring a bill to someone. On receipts 86 to 97 bills in 100 go to a person.
+  Our checks also mark values there that the answer key does not cover, so "all right" can only mean that every value with an answer key is right.
+- **Receipts at about 60% accepted, today's rules.** Wrong among accepted falls from 3.0% to 1.3% on CORD, from 3.1% to 2.0% on SROIE and from 2.8% to 0.9% on the 250 new receipts. Token probability alone, at the same
+  share, gives 1.9%, 1.8% and 1.8%: better than our checks on SROIE. The cut-off was picked with the answers known, so a setting chosen beforehand could do worse. Measured only: there is no switch for it.

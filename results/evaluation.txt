@@ -17,6 +17,35 @@ FIRST SCORES: every test scored once, with the rules frozen before Patram read i
 The wrong values are exactly those listed in docs/silent_errors.csv.
 
 
+WHOLE BILLS: the first scores again, counted by bill and not by value. Not a new test: all of these have been seen since their first score.
+A bill is one page or document as read, so every damaged copy counts by itself (the ranges of scripts/rigour.py draw those together: 1,091).
+A person is asked when anything on the page is marked. On receipts that includes values with no answer key, and "all right" can only mean that
+every value with an answer key is right.
+
+| Test, first score | bills | no person needed, all right | no person asked, yet something wrong | a person is asked (of these, a wrong value also got through) | nothing marked, nothing wrong, something left empty | Patram alone: all right | something wrong | nothing wrong, something left empty |
+|---|---|---|---|---|---|---|---|---|
+| 100 clean GST invoices, synthetic | 100 | 95 (95%) | **1** | 4 (4%), 0 | 0 | 64 (64%) | 36 | 0 |
+| 50 clean GST invoices, synthetic | 50 | 48 (96%) | **1** | 1 (2%), 0 | 0 | 34 (68%) | 16 | 0 |
+| 26 Hindi invoices and credit notes, public | 26 | 0 (0%) | **0** | 26 (100%), 12 | 0 | 0 (0%) | 26 | 0 |
+| 142 stress pages: damage, tricks, misprints | 142 | 79 (56%) | **6** | 57 (40%), 9 | 0 | 67 (47%) | 74 | 1 |
+| 60 fresh stress pages, strongest damage | 60 | 12 (20%) | **0** | 47 (78%), 7 | 1 | 22 (37%) | 37 | 1 |
+| 100 CORD v2 test receipts, public benchmark | 100 | 13 (13%) | **1** | 86 (86%), 16 | 0 | 46 (46%) | 40 | 14 |
+| 361 SROIE test receipts, public benchmark | 361 | 9 (2%) | **1** | 351 (97%), 32 | 0 | 260 (72%) | 98 | 3 |
+| 100 new GST invoices, each a different one, synthetic | 100 | 46 (46%) | **1** | 53 (53%), 1 | 0 | 39 (39%) | 61 | 0 |
+| 250 new public receipts, from the unused training parts of CORD and SROIE | 250 | 30 (12%) | **4** | 215 (86%), 32 | 1 | 146 (58%) | 74 | 30 |
+| 84 GST invoices made by somebody else, synthetic, 24 with a hidden instruction | 84 | 41 (49%) | **0** | 43 (51%), 0 | 0 | 35 (42%) | 49 | 0 |
+| All | 1,273 | 373 (29%) | **15** | 883 (69%), 109 | 2 | 713 (56%) | 511 | 49 |
+
+Only the 100 new invoices are set beside simpler methods: on receipts our checks also mark values with no answer key, which those methods never decide.
+
+| Whole bills, 100 new invoices | no person, all right | no person, something wrong | nothing wrong, something left empty | a person is asked |
+|---|---|---|---|---|
+| Patram alone, everything accepted | 39 | 61 | 0 | 0 |
+| Accept what both readings show | 37 | 24 | 0 | 39 |
+| Accept by token probability, cut-off set to our share of errors (chosen with the answers) | 0 | 0 | 0 | 100 |
+| **Our checks** | 46 | 1 | 0 | 53 |
+
+
 Everything below uses TODAY'S rules. Most of these pages have been seen since, so quote the table above, not these.
 
 | Test set | plain Patram: wrong values, all silent | with checks: silent errors | sent to review or abstained (wrong / right) | accepted without a person | repaired right / wrong | pages accept / review / abstain |
@@ -162,6 +191,15 @@ Receipts, changed after the first scores: token probability decides names, addre
 | numbers as well, from 0.33 (not used) | 88.4%, 48 wrong (4.7%) | 83.3%, 51 wrong (4.2%) | 85.6%, 99 wrong (4.5%) | 46 |
 | probability only, from 0.85 | 84.2%, 31 wrong (3.2%) | 71.8%, 32 wrong (3.1%) | 77.3%, 63 wrong (3.1%) | 22 |
 | **new rules, read once** | 82.7%, 28 wrong (3.0%) | 79.4%, 38 wrong (3.3%) | 80.8%, 66 wrong (3.2%) | 12 |
+
+A STRICT SETTING ON RECEIPTS, today's rules. Not a new test: these receipts have been seen since their first score, and the cut-off on token
+probability is picked afterwards, with the answers known, so that about 60% of the values are accepted.
+
+| Public receipts | values | as it is: accepted | wrong among them | strict: accepted | wrong among them | Patram's token probability alone: accepted | wrong among them |
+|---|---|---|---|---|---|---|---|
+| CORD v2 test | 1,148 | 79.6% | 27 (3.0%) | 60.0% | 9 (1.3%) | 60.0% | 13 (1.9%) |
+| SROIE test | 1,444 | 79.2% | 36 (3.1%) | 60.0% | 17 (2.0%) | 60.0% | 16 (1.8%) |
+| 250 new receipts | 2,221 | 83.2% | 52 (2.8%) | 60.0% | 12 (0.9%) | 60.0% | 24 (1.8%) |
 
 The enlarged second look, on the pages used to choose the rules (seen before; not a test)
 

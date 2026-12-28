@@ -42,19 +42,28 @@ def rows_for(rec: dict, rows: dict, right, d: dict) -> list[tuple]:
     return out
 
 
-def collect(name: str) -> list[tuple]:
+def receipts(records: list[dict], pages: dict, keys: dict) -> list[tuple]:
+    from patram_trust.bill import decide_bill
+    from scripts.score_receipts import rows_of, same
     out = []
+    for rec in records:
+        rows, _ = rows_of(rec["pred"], keys[rec["id"]])
+        out += rows_for(rec, rows, lambda k, v: rows[k][0] is not None and same(k.split(".")[-1], v, rows[k][0]),
+                        decide_bill(rec["pred"], pages.get(rec["id"]), token_probs(rec)))
+    return out
+
+
+def collect(name: str) -> list[tuple]:
     if name in ("cord", "sroie"):
-        from patram_trust.bill import decide_bill
-        from scripts.score_receipts import RUN, load, rows_of, same
+        from scripts.score_receipts import RUN, load
         if not (ROOT / f"{RUN}{name}_test/bill_raw.jsonl").exists():
             return []
-        records, pages, keys = load(name, "test")
-        for rec in records:
-            rows, _ = rows_of(rec["pred"], keys[rec["id"]])
-            out += rows_for(rec, rows, lambda k, v: rows[k][0] is not None and same(k.split(".")[-1], v, rows[k][0]),
-                            decide_bill(rec["pred"], pages.get(rec["id"]), token_probs(rec)))
-        return out
+        return receipts(*load(name, "test"))
+    if name == "new receipts":                  # only for strict() below, not in the chart
+        from scripts.score_unread_receipts import SETS as UNREAD
+        from scripts.score_unread_receipts import load
+        return [x for s in UNREAD for x in receipts(*load(s))]
+    out = []
     if name == "stress":
         from scripts.score_stress import DATA, RUN, field_rows, load
         if not (ROOT / RUN / "extract_raw.jsonl").exists():
@@ -99,6 +108,19 @@ def measure(name: str) -> dict | None:
     # The most the confidence cut-off can accept without letting through a larger share of errors than the checks do.
     same = max((x for x, y in alone if dot and y <= dot[1]), default=0.0)
     return {"name": name, "n": n, "alone": alone, "ours": ours, "dot": dot, "silent": taken.count(False), "same_error": same}
+
+
+def strict(share: float = 0.6) -> None:
+    """The public receipts again, accepting only about `share` of the values: the doubted and then the least confident accepted ones go to a person."""
+    print("\nA STRICT SETTING ON RECEIPTS, today's rules. Not a new test: these receipts have been seen since their first score, and the cut-off on token\n"
+          f"probability is picked afterwards, with the answers known, so that about {share:.0%} of the values are accepted.\n\n"
+          "| Public receipts | values | as it is: accepted | wrong among them | strict: accepted | wrong among them | Patram's token probability alone: accepted | wrong among them |\n"
+          "|---|---|---|---|---|---|---|---|")
+    for name, title in (("cord", "CORD v2 test"), ("sroie", "SROIE test"), ("new receipts", "250 new receipts")):
+        s = measure(name)
+        if s:
+            points = (s["dot"], *(min(s[k], key=lambda p: abs(p[0] - share)) for k in ("ours", "alone")))
+            print(f"| {title} | {s['n']:,} | " + " | ".join(f"{x:.1%} | {round(x * y * s['n'])} ({y:.1%})" for x, y in points) + " |")
 
 
 def draw(sets: list[dict], path: Path) -> None:
