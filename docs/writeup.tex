@@ -7,9 +7,9 @@
 \documentclass[a4paper,9pt]{extarticle}
 
 % ---------------------------------------------------------------- fill in here
-\newcommand{\team}{\open{team name}}
-\newcommand{\repo}{\open{repository}}            % \href{https://github.com/...}{github.com/...}
-\newcommand{\demolink}{\open{link}}
+\newcommand{\team}{The Second Reading}
+\newcommand{\repo}{\href{https://github.com/UntetheredWind/patram-zero-silent-errors}{github.com/UntetheredWind/patram-zero-silent-errors}}            % \href{https://github.com/...}{github.com/...}
+\newcommand{\demolink}{\href{https://zero-silent-errors.pages.dev}{zero-silent-errors.pages.dev}}
 
 % ---------------------------------------------------------------- look
 \usepackage[T1]{fontenc}
@@ -43,7 +43,7 @@
 \begin{document}
 
 {\LARGE\bfseries Zero silent errors: let the bill prove the reader right}\\[2pt]
-{\color{soft}Patram Innovision Hackathon, Track 3 \,$\cdot$\, \team{} \,$\cdot$\, Code: \repo{} \,$\cdot$\, Demo: \demolink}
+{\color{soft}Patram Innovision Hackathon, Track 3 \,$\cdot$\, \team{}\\ Code: \repo{} \,$\cdot$\, Demo: \demolink}
 
 \section{Problem}
 A small grain trader pays on paper: a farmer on a \textbf{handwritten} slip, a supplier on a \textbf{printed} GST invoice. Someone types those numbers into the books, or an AI reads them, and one wrong digit
@@ -143,15 +143,16 @@ Token probability, cut-off set to our share of errors & 0.0\% & 0 & 82.3\% & 53\
 \end{minipage}\hfill
 \begin{minipage}[t]{0.465\linewidth}\vspace{0pt}
 \includegraphics[width=0.87\linewidth]{demo_slip.png}
-\caption{A slip in Hindi (handwriting drawn by an image model): the sums confirm all numbers, and a person compares the names. Patram misread a letter of the crop.}
+\caption{A slip written by hand, in Hindi. Patram took 1300\,kg for the bags and 25\,kg for the net weight; the sum then fails, so a person is asked. Our first rules let this one slip through.}
 \vspace{2pt}
-\includegraphics[width=0.87\linewidth,trim=0 390 0 0,clip]{demo.png}
+\includegraphics[width=0.87\linewidth,trim=0 250 0 0,clip]{demo.png}
 \caption{A GST invoice: plant 100 misreads and see what is caught. Runs in a browser, without a GPU.}
 \end{minipage}
 \end{figure}
 
 \section{What got through, and why}
 \textbf{In rupees:} on the invoice tests Patram alone was off by Rs~51.8~lakh on 122 amounts; the checks stopped or corrected 114, and none of the other 8 is a misread amount (6 stand in the wrong line or column, 2 are what should be printed).
+\textbf{Whole bills:} 511 of 1,273 bills held a wrong value with nobody told when Patram read alone, 124 with our checks; 373 (29\%) needed no person and were all right.
 
 All 185 wrong values accepted in the first scores: 113 names, descriptions and addresses, 39 GSTINs, numbers, dates and HSN codes, 33 amounts and quantities. The repository lists each with its cause.
 \begin{itemize}
@@ -163,14 +164,14 @@ We check that a bill agrees with itself, not that it is honest. A separate warni
 
 \section{What the trader gets today, and next steps}
 \begin{itemize}
-\item \textbf{Settle and save.} Only the marked values need a look. The sums then run once more, because a typing slip is a silent error too, and the bill goes to Excel, or as a purchase entry to Tally \open{not tried in Tally yet}, with a list of who decided each value. In English and Hindi.
+\item \textbf{Settle and save.} Only the marked values need a look. The sums then run once more, because a typing slip is a silent error too, and the bill goes to Excel, or as a purchase entry to Tally (not tried in Tally yet), with a list of who decided each value. In English and Hindi.
 \item \textbf{It remembers suppliers.} On 180 test pages it confirmed 17 marked GSTINs and names, none wrongly, offered the known one on 40 more, and it warns before a bill is entered twice.
 \item \textbf{It runs} on one 20~GB GPU or Kaggle's free ones (2.6 minutes per invoice), or through BharatGen's API (about a minute; 321 of 322 fields as on our GPUs). If a server sends no token probabilities, 64\% of invoice values are accepted instead of 92\%, none of them wrong.
 \item \textbf{It is not only for bills.} On 20 made-up mark sheets, sums found on the page accepted 497 of 528 values, none wrong, and named all 4 printed mistakes; Patram misread nothing there.
 \item \textbf{Next:} a week with a grain trader, on their own slips and bills; more handwriting, above all Hindi digits and other kinds of handwritten bills; HSN codes against the goods described.
 \end{itemize}
 
-{\footnotesize\color{soft}\textbf{python scripts/evaluate.py --check} recomputes every result from Patram's saved answers and the frozen rules in about a minute, without a GPU. \textbf{scripts/check\_document.py} reads your own bill;
-\textbf{scripts/smoke\_test.py} tells you first whether your computer is ready. Data: CORD v2, SROIE, Hyperbots' Hindi documents and the pharmacy bills, all listed as CC BY 4.0; the rest is synthetic. No benchmark data was used for training.\par}
+{\footnotesize\color{soft}\textbf{python scripts/evaluate.py --check} recomputes every result from Patram's saved answers and the frozen rules in about a minute, without a GPU. \textbf{scripts/check\_document.py} reads your own bill.
+Data: CORD v2, SROIE, Hyperbots' Hindi documents and the pharmacy bills, all listed as CC BY 4.0; the rest is synthetic. No benchmark data was used for training.\par}
 
 \end{document}

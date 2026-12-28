@@ -9,6 +9,7 @@ Entry for the Patram Innovision Hackathon by BharatGen, Track 3, "Zero silent er
 
 | You have | Do this | You see |
 |---|---|---|
+| **Only a browser** | Open [zero-silent-errors.pages.dev](https://zero-silent-errors.pages.dev) | The same page, live. Python runs inside your browser: nothing to install, and a phone will do |
 | **1 minute** | `python scripts/demo.py`, then the eight numbered buttons at the top of the page, door by door | A misread caught, one you plant yourself, a bill that is itself wrong, a trick written for AI readers, the seller looked up, a typing slip caught, and what still gets past us |
 | **1 more** | On the same page: "Compute every published number again" (or `python scripts/evaluate.py --check`) | All our tables, from Patram's saved answers, compared line by line with what we published |
 | **5 minutes** | On the same page: "8. Your own bill". Paste a Patram API key, choose a photo or a PDF | Patram reads it live; every value with a status and a reason; Excel at the end |
