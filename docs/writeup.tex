@@ -80,7 +80,7 @@ Patram reads the bill as it is, with no fine-tuning and no second model. The che
 \section{How we use Patram 1.5, and what we learned}
 \begin{itemize}
 \item \textbf{Built in:} fields by schema, the page as Markdown, handwriting, Hindi with English, units as written and converted, reading an enlarged part character by character, \texttt{<IDK>}, and token probabilities.
-\textbf{Tried and left out,} because it did worse than what we had: step-by-step reasoning, two images in one question, pointing at one column, its own stated confidence.
+\textbf{Tried and left out,} because it did worse than what we had: step-by-step reasoning, two images in one question, pointing at one column, its own stated confidence, and redaction: asked to hide personal information on 18 handwritten slips, it hid nothing.
 \item \textbf{It knows when it cannot see, if asked for one value at a time.} We covered 60 values. Asked for the whole invoice, Patram invented 30 of them; asked for each alone, none, or one with \texttt{<IDK>}. So every doubtful value is asked for again, alone.
 \item \textbf{It does not know when it has misread.} Told to mark doubtful values, it marked 3 of 111 wrong ones. Its token probability knows more.
 \item \textbf{Reading twice is weak proof.} The second reading repeated 26 of 49 misreads, enlarged parts 12. That helped on invoices; on new receipts it did not.
@@ -150,19 +150,22 @@ Token probability, cut-off set to our share of errors & 0.0\% & 0 & 82.3\% & 53\
 \end{figure}
 
 \section{What got through, and why}
+\textbf{In rupees:} on the invoice tests Patram alone was off by Rs~51.8~lakh on 122 amounts; the checks stopped or corrected 114, and none of the other 8 is a misread amount (6 stand in the wrong line or column, 2 are what should be printed).
+
 All 185 wrong values accepted in the first scores: 113 names, descriptions and addresses, 39 GSTINs, numbers, dates and HSN codes, 33 amounts and quantities. The repository lists each with its cause.
 \begin{itemize}
 \item \textbf{74: right value, wrong place,} such as the original invoice's number on a credit note. \textbf{78: not misread at all:} 61 names cut differently than in the answer key, 17 errors in the key. We still count them.
 \item \textbf{22: misread, and nothing contradicted it.} HSN 998719 read as 996719, in both readings. Codes, dates and names are in no sum and remain our weak spot.
 \item \textbf{7: Patram wrote what should be there,} 4,09,920 where the bill prints 4,07,920. \textbf{4: our own repair was wrong,} two of them blurred GSTINs that fitted the check character by chance.
 \end{itemize}
-We check that a bill agrees with itself, not that it is honest. A separate warning names pages that are no bill and values that cannot be true, such as a date in 2099 (false alarms: 27 of 1,745 bills); a careful fake still passes.
+We check that a bill agrees with itself, not that it is honest. A separate warning names pages that are no bill and values that cannot be true, such as a date in 2099 (false alarms: 28 of 1,745 bills); a careful fake still passes.
 
 \section{What the trader gets today, and next steps}
 \begin{itemize}
 \item \textbf{Settle and save.} Only the marked values need a look. The sums then run once more, because a typing slip is a silent error too, and the bill goes to Excel, or as a purchase entry to Tally \open{not tried in Tally yet}, with a list of who decided each value. In English and Hindi.
 \item \textbf{It remembers suppliers.} On 180 test pages it confirmed 17 marked GSTINs and names, none wrongly, offered the known one on 40 more, and it warns before a bill is entered twice.
 \item \textbf{It runs} on one 20~GB GPU or Kaggle's free ones (2.6 minutes per invoice), or through BharatGen's API (about a minute; 321 of 322 fields as on our GPUs). If a server sends no token probabilities, 64\% of invoice values are accepted instead of 92\%, none of them wrong.
+\item \textbf{It is not only for bills.} On 20 made-up mark sheets, sums found on the page accepted 497 of 528 values, none wrong, and named all 4 printed mistakes; Patram misread nothing there.
 \item \textbf{Next:} a week with a grain trader, on their own slips and bills; more handwriting, above all Hindi digits and other kinds of handwritten bills; HSN codes against the goods described.
 \end{itemize}
 
